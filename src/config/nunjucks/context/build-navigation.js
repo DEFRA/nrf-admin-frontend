@@ -10,6 +10,11 @@ const sections = [
     text: 'Map tile cache',
     href: '/map-tile-cache',
     pathPrefixes: ['/map-tile-cache']
+  },
+  {
+    text: 'SSCL file exchange',
+    href: '/sscl-file-exchange',
+    pathPrefixes: ['/sscl-file-exchange']
   }
 ]
 

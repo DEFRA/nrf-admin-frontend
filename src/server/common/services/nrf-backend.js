@@ -38,3 +38,23 @@ export const deleteRequestFromBackend = async ({ endpointPath }) => {
     throw error
   }
 }
+
+/**
+ * @param {object} params
+ * @param {string} params.endpointPath - backend endpoint, e.g. /sftp/test-file
+ * @param {number} params.timeoutMs - give up waiting for the backend after this
+ * @returns {Promise<object>} Wreck response with a parsed payload
+ */
+export const postRequestToBackend = async ({ endpointPath, timeoutMs }) => {
+  try {
+    const url = `${config.get('backend.apiUrl')}${endpointPath}`
+    return await Wreck.post(url, {
+      json: true,
+      headers: backendHeaders(),
+      timeout: timeoutMs
+    })
+  } catch (error) {
+    logger.error(error, 'Backend post request failed')
+    throw error
+  }
+}
