@@ -7,7 +7,7 @@
     {% set count = receivedCount | int %}
     {{ govukNotificationBanner({
       type: 'success',
-      text: 'SSCL test file ' + testFilename + ' sent to ' + ('the mock SSCL' if mock else 'SSCL') + '. ' + count + ' file' + ('s' if count != 1 else '') + ' received and verified.'
+      text: 'SSCL test file ' + testFilename + ' sent to SSCL. ' + count + ' file' + ('s' if count != 1 else '') + ' received and verified.'
     }) }}
   {% elif notification == notifications.problem %}
     {{ govukNotificationBanner({

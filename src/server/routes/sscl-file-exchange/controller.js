@@ -14,13 +14,12 @@ export const ssclFileExchangeController = {
         received: joi.number().integer().min(0),
         failed: joi
           .string()
-          .pattern(new RegExp(`^(${stepPattern})(,(${stepPattern}))*$`)),
-        mock: joi.boolean()
+          .pattern(new RegExp(`^(${stepPattern})(,(${stepPattern}))*$`))
       })
     }
   },
   handler(request, h) {
-    const { notification, filename, received, failed, mock } = request.query
+    const { notification, filename, received, failed } = request.query
     return h.view('sscl-file-exchange/index', {
       pageTitle: 'SSCL file exchange',
       heading: 'SSCL file exchange',
@@ -29,8 +28,7 @@ export const ssclFileExchangeController = {
       testFilePath: ssclTestFilePath,
       testFilename: filename,
       receivedCount: received,
-      failedSteps: describeFailedSteps(failed),
-      mock
+      failedSteps: describeFailedSteps(failed)
     })
   }
 }

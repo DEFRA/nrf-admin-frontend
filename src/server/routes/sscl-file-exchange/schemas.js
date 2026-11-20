@@ -4,7 +4,6 @@ import joi from 'joi'
  * @typedef {{ ok: boolean }} SsclStepResult
  * @typedef {{
  *   ok: boolean,
- *   mock: boolean,
  *   pushed: SsclStepResult & { filename?: string },
  *   pushFolder: SsclStepResult,
  *   pulled: SsclStepResult & { files?: { status: string }[] }
@@ -17,7 +16,6 @@ const step = joi.object({ ok: joi.boolean().required() }).unknown()
 export const ssclTestExchangeSchema = joi
   .object({
     ok: joi.boolean().required(),
-    mock: joi.boolean().required(),
     pushed: step.keys({ filename: joi.string() }).required(),
     pushFolder: step.required(),
     pulled: step

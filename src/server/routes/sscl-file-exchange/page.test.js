@@ -53,28 +53,16 @@ describe('SSCL file exchange page', () => {
     ).toBeInTheDocument()
   })
 
-  it.each([
-    [
-      'MOVEit',
-      false,
+  it('asks the backend to exchange test files with SSCL and reports success', async () => {
+    stubBackend(() => HttpResponse.json(exchangeResult()))
+
+    const response = await postTestFile()
+
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe(
       `${pagePath}?notification=sscl-test-file-sent&filename=${sentFilename}&received=2`
-    ],
-    [
-      'the mock SSCL',
-      true,
-      `${pagePath}?notification=sscl-test-file-sent&filename=${sentFilename}&received=2&mock=true`
-    ]
-  ])(
-    'asks the backend to exchange test files with %s and reports success',
-    async (_target, mock, location) => {
-      stubBackend(() => HttpResponse.json(exchangeResult({ mock })))
-
-      const response = await postTestFile()
-
-      expect(response.statusCode).toBe(303)
-      expect(response.headers.location).toBe(location)
-    }
-  )
+    )
+  })
 
   it.each([
     [
@@ -136,8 +124,8 @@ describe('SSCL file exchange page', () => {
       `SSCL test file ${sentFilename} sent to SSCL. 1 file received and verified.`
     ],
     [
-      `?notification=sscl-test-file-sent&filename=${sentFilename}&received=2&mock=true`,
-      `SSCL test file ${sentFilename} sent to the mock SSCL. 2 files received and verified.`
+      `?notification=sscl-test-file-sent&filename=${sentFilename}&received=2`,
+      `SSCL test file ${sentFilename} sent to SSCL. 2 files received and verified.`
     ],
     [
       '?notification=sscl-test-file-problem&failed=push,pull',

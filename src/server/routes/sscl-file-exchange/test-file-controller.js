@@ -29,15 +29,11 @@ const outcomeQuery = (exchange) => {
   const received = exchange.pulled.files.filter(
     (file) => file.status === 'received'
   ).length
-  const query = new URLSearchParams({
+  return new URLSearchParams({
     notification: ssclNotifications.sent,
     filename: exchange.pushed.filename,
     received: String(received)
   })
-  if (exchange.mock) {
-    query.set('mock', 'true')
-  }
-  return query
 }
 
 /**
