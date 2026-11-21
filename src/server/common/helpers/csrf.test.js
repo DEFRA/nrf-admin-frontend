@@ -36,9 +36,12 @@ describe('csrf', () => {
   })
 
   describe('skip', () => {
-    it('does not skip browser form routes outside the test environment', () => {
-      expect(csrf.options.skip({ path: '/base-prices/add' })).toBe(false)
-    })
+    it.each(['/base-prices/add', '/sscl-file-exchange/test-file'])(
+      'does not skip the browser form route %s outside the test environment',
+      (path) => {
+        expect(csrf.options.skip({ path })).toBe(false)
+      }
+    )
 
     it('skips every route in the test environment', () => {
       mockConfigGet.mockReturnValue(true)
