@@ -35,6 +35,7 @@ describe('#getQuote', () => {
           }
         ],
         hasLevyHistory: true,
+        requestToUse: { status: 'not-completed', rows: [] },
         emailNotifications: [
           {
             ...singleQuoteFixture[0].emailNotifications[0],

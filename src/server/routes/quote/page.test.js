@@ -14,6 +14,7 @@ import {
   singleQuoteFixture,
   multipleQuotesFixture,
   quoteWithLevyHistoryFixture,
+  quoteWithRequestToUseFixture,
   ineligibleQuoteFixture
 } from '#/test-utils/fixtures/quotes.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
@@ -170,10 +171,16 @@ describe('Quote page', () => {
   })
 
   describe('tabs', () => {
-    it('offers the details and dates, levy, emails sent and EDPs tabs, with details and dates first', async () => {
+    it('offers the details and dates, levy, request to use, emails sent and EDPs tabs, with details and dates first', async () => {
       const document = await loadQuotePageWithQuotes(singleQuoteFixture)
 
-      const tabNames = ['Details & dates', 'Levy', 'Emails sent', 'EDPs']
+      const tabNames = [
+        'Details & dates',
+        'Levy',
+        'Request to use',
+        'Emails sent',
+        'EDPs'
+      ]
       const tabs = tabNames.map((name) => getByRole(document, 'link', { name }))
       const tabLinks = getAllByRole(document, 'link').filter((link) =>
         tabs.includes(link)
@@ -218,6 +225,69 @@ describe('Quote page', () => {
       expect(
         within(document.getElementById('edps')).queryByRole('table')
       ).not.toBeInTheDocument()
+    })
+  })
+
+  it('shows the email the quote was created with in the details and dates tab', async () => {
+    const document = await loadQuotePageWithQuotes(singleQuoteFixture)
+
+    expect(document.getElementById('details-and-dates')).toHaveTextContent(
+      'Created by developer@housebuilder.com'
+    )
+  })
+
+  describe('request to use tab', () => {
+    const loadRequestToUsePanel = async (quote) => {
+      const document = await loadQuotePageWithQuotes([quote])
+      return document.getElementById('request-to-use')
+    }
+
+    it('shows who completed request to use, their organisation and their answers', async () => {
+      const panel = await loadRequestToUsePanel(quoteWithRequestToUseFixture)
+
+      expect(panel).toHaveTextContent('Completed by Sam Developer')
+      expect(panel).toHaveTextContent(
+        'Email address signed.in@housebuilder.com'
+      )
+      expect(panel).toHaveTextContent('Defra ID defra-user-1')
+      expect(panel).toHaveTextContent('Requesting to use the levy as Agent')
+      expect(panel).toHaveTextContent('Organisation Housebuilder Ltd')
+      expect(panel).toHaveTextContent('Organisation Defra ID defra-org-1')
+      expect(panel).toHaveTextContent('Developer name Trevor Barker')
+      expect(panel).toHaveTextContent(
+        'Address 2 Test Road, Floor 3, Leeds, West Yorkshire, LS1 1AA'
+      )
+      expect(panel).toHaveTextContent(
+        'Amendment to an existing planning permission Yes'
+      )
+      expect(panel).toHaveTextContent(
+        'Original permission committed to the levy Yes'
+      )
+      expect(panel).toHaveTextContent('Original NRL reference NRL-000042')
+    })
+
+    it('says the details were not recorded when the certificate predates them', async () => {
+      const panel = await loadRequestToUsePanel({
+        ...singleQuoteFixture[0],
+        commitmentCertificateCreatedAt: '2026-01-02T14:30:00.000Z',
+        user: null
+      })
+
+      expect(panel).toHaveTextContent(
+        'Not recorded. The commitment certificate was created before request to use details were saved.'
+      )
+    })
+
+    it('says when request to use has not been completed', async () => {
+      const panel = await loadRequestToUsePanel({
+        ...singleQuoteFixture[0],
+        commitmentCertificateCreatedAt: null,
+        user: null
+      })
+
+      expect(panel).toHaveTextContent(
+        'Request to use has not been completed for this quote.'
+      )
     })
   })
 

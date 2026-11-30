@@ -41,6 +41,10 @@
                 value: { text: quote.createdAt | formatDateTime }
               } if quote.createdAt,
               {
+                key: { text: "Created by" },
+                value: { text: quote.email.address }
+              } if quote.email and quote.email.address,
+              {
                 key: { text: "Planning application type" },
                 value: { text: quote.planningType }
               } if quote.planningType,
@@ -133,6 +137,17 @@
           {% endif %}
         {% endset %}
 
+        {% set requestToUsePanel %}
+          <h2 class="govuk-heading-m">Request to use</h2>
+          {% if quote.requestToUse.status === "completed" %}
+            {{ govukSummaryList({ rows: quote.requestToUse.rows }) }}
+          {% elif quote.requestToUse.status === "not-recorded" %}
+            <p class="govuk-body">Not recorded. The commitment certificate was created before request to use details were saved.</p>
+          {% else %}
+            <p class="govuk-body">Request to use has not been completed for this quote.</p>
+          {% endif %}
+        {% endset %}
+
         {% set edpsPanel %}
           {% if quote.edps and quote.edps.length %}
             {% for edp in quote.edps %}
@@ -157,6 +172,7 @@
           items: [
             { label: "Details & dates", id: "details-and-dates", panel: { html: detailsPanel } },
             { label: "Levy", id: "quote", panel: { html: quotePanel } },
+            { label: "Request to use", id: "request-to-use", panel: { html: requestToUsePanel } },
             { label: "Emails sent", id: "emails-sent", panel: { html: emailsPanel } },
             { label: "EDPs", id: "edps", panel: { html: edpsPanel } }
           ]
