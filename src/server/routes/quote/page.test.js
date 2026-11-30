@@ -97,7 +97,7 @@ describe('Quote page', () => {
     const panel = within(document.getElementById('details-and-dates'))
     expect(panel.getByText('Quote created')).toBeInTheDocument()
     expect(document.body).toHaveTextContent('23 Mar 2026 at 00:00')
-    expect(document.body).toHaveTextContent('full-planning-permission')
+    expect(panel.getByText('Full planning permission')).toBeInTheDocument()
     expect(document.body).toHaveTextContent('Commitment certificate created at')
     expect(queryByText(document, 'Date submitted')).not.toBeInTheDocument()
   })
@@ -279,8 +279,11 @@ describe('Quote page', () => {
       expect(panel).toHaveTextContent('Organisation Housebuilder Ltd')
       expect(panel).toHaveTextContent('Organisation Defra ID defra-org-1')
       expect(panel).toHaveTextContent('Developer name Trevor Barker')
-      expect(panel).toHaveTextContent(
-        'Address 2 Test Road, Floor 3, Leeds, West Yorkshire, LS1 1AA'
+      expect(
+        within(panel).getByText('Address', { selector: 'dt' })
+          .nextElementSibling
+      ).toContainHTML(
+        '2 Test Road<br>Floor 3<br>Leeds<br>West Yorkshire<br>LS1 1AA'
       )
       expect(panel).not.toHaveTextContent('Amendment')
     })

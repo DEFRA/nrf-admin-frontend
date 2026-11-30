@@ -42,7 +42,7 @@
               } if quote.createdAt,
               {
                 key: { text: "Planning application type" },
-                value: { text: quote.planningType }
+                value: { text: quote.planningType | planningTypeText }
               } if quote.planningType,
               {
                 key: { text: "Boundary type" },

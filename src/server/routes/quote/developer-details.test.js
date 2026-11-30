@@ -19,7 +19,7 @@ describe('getDeveloperDetails', () => {
       Organisation: 'Housebuilder Ltd',
       'Organisation Defra ID': 'defra-org-1',
       'Developer name': 'Trevor Barker',
-      Address: '2 Test Road, Floor 3, Leeds, West Yorkshire, LS1 1AA'
+      Address: '2 Test Road<br>Floor 3<br>Leeds<br>West Yorkshire<br>LS1 1AA'
     })
   })
 
@@ -39,7 +39,7 @@ describe('getDeveloperDetails', () => {
     const text = summaryListRowText(rows)
     expect(text).toMatchObject({
       'Requesting to use the levy as': 'Individual',
-      Address: '1 Test Street, Bristol, BS1 1AA'
+      Address: '1 Test Street<br>Bristol<br>BS1 1AA'
     })
     expect(text).not.toHaveProperty('Organisation')
   })
