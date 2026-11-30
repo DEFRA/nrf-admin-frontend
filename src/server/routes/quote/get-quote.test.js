@@ -35,7 +35,16 @@ describe('#getQuote', () => {
           }
         ],
         hasLevyHistory: true,
-        requestToUse: { status: 'not-completed', rows: [] },
+        developerDetails: {
+          status: 'not-completed',
+          rows: [
+            {
+              key: { text: 'Quote originally created by' },
+              value: { text: 'developer@housebuilder.com' }
+            }
+          ]
+        },
+        amendmentRows: [],
         emailNotifications: [
           {
             ...singleQuoteFixture[0].emailNotifications[0],

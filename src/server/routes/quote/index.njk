@@ -41,10 +41,6 @@
                 value: { text: quote.createdAt | formatDateTime }
               } if quote.createdAt,
               {
-                key: { text: "Created by" },
-                value: { text: quote.email.address }
-              } if quote.email and quote.email.address,
-              {
                 key: { text: "Planning application type" },
                 value: { text: quote.planningType }
               } if quote.planningType,
@@ -56,7 +52,7 @@
                 key: { text: "Commitment certificate created at" },
                 value: { text: (quote.commitmentCertificateCreatedAt | formatDateTime) if quote.commitmentCertificateCreatedAt else "Not created" }
               }
-            ]
+            ].concat(quote.amendmentRows)
           }) }}
         {% endset %}
 
@@ -137,13 +133,12 @@
           {% endif %}
         {% endset %}
 
-        {% set requestToUsePanel %}
-          <h2 class="govuk-heading-m">Request to use</h2>
-          {% if quote.requestToUse.status === "completed" %}
-            {{ govukSummaryList({ rows: quote.requestToUse.rows }) }}
-          {% elif quote.requestToUse.status === "not-recorded" %}
+        {% set developerDetailsPanel %}
+          <h2 class="govuk-heading-m govuk-visually-hidden">Developer details</h2>
+          {{ govukSummaryList({ rows: quote.developerDetails.rows }) }}
+          {% if quote.developerDetails.status === "not-recorded" %}
             <p class="govuk-body">Not recorded. The commitment certificate was created before request to use details were saved.</p>
-          {% else %}
+          {% elif quote.developerDetails.status === "not-completed" %}
             <p class="govuk-body">Request to use has not been completed for this quote.</p>
           {% endif %}
         {% endset %}
@@ -172,7 +167,7 @@
           items: [
             { label: "Details & dates", id: "details-and-dates", panel: { html: detailsPanel } },
             { label: "Levy", id: "quote", panel: { html: quotePanel } },
-            { label: "Request to use", id: "request-to-use", panel: { html: requestToUsePanel } },
+            { label: "Developer details", id: "developer-details", panel: { html: developerDetailsPanel } },
             { label: "Emails sent", id: "emails-sent", panel: { html: emailsPanel } },
             { label: "EDPs", id: "edps", panel: { html: edpsPanel } }
           ]

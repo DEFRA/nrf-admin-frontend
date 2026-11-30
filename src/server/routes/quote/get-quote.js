@@ -4,7 +4,7 @@ import { emailStatusTag } from '#/server/common/helpers/email-status-tag.js'
 import { canDeleteQuote } from '#/server/common/helpers/can-delete-quote.js'
 import { buildLevyHistory } from '#/server/common/helpers/build-levy-history.js'
 import { config } from '#/config/config.js'
-import { getRequestToUseDetails } from './request-to-use-details.js'
+import { getAmendmentRows, getDeveloperDetails } from './developer-details.js'
 
 const logger = createLogger()
 
@@ -28,7 +28,8 @@ export async function getQuote(reference) {
           ...found,
           edps,
           hasLevyHistory: edps.some((edp) => edp.levyHistory.length > 0),
-          requestToUse: getRequestToUseDetails(found),
+          developerDetails: getDeveloperDetails(found),
+          amendmentRows: getAmendmentRows(found),
           emailNotifications: (found.emailNotifications ?? []).map((n) => ({
             ...n,
             statusTag: emailStatusTag(

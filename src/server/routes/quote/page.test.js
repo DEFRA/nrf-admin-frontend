@@ -171,13 +171,13 @@ describe('Quote page', () => {
   })
 
   describe('tabs', () => {
-    it('offers the details and dates, levy, request to use, emails sent and EDPs tabs, with details and dates first', async () => {
+    it('offers the details and dates, levy, developer details, emails sent and EDPs tabs, with details and dates first', async () => {
       const document = await loadQuotePageWithQuotes(singleQuoteFixture)
 
       const tabNames = [
         'Details & dates',
         'Levy',
-        'Request to use',
+        'Developer details',
         'Emails sent',
         'EDPs'
       ]
@@ -228,23 +228,48 @@ describe('Quote page', () => {
     })
   })
 
-  it('shows the email the quote was created with in the details and dates tab', async () => {
-    const document = await loadQuotePageWithQuotes(singleQuoteFixture)
+  it('shows the amendment answers in the details and dates tab', async () => {
+    const document = await loadQuotePageWithQuotes([
+      quoteWithRequestToUseFixture
+    ])
 
-    expect(document.getElementById('details-and-dates')).toHaveTextContent(
-      'Created by developer@housebuilder.com'
+    const panel = document.getElementById('details-and-dates')
+    expect(panel).toHaveTextContent(
+      'Amendment to an existing planning permission Yes'
     )
+    expect(panel).toHaveTextContent(
+      'Original permission committed to the levy Yes'
+    )
+    expect(panel).toHaveTextContent('Original NRL reference NRL-000042')
   })
 
-  describe('request to use tab', () => {
-    const loadRequestToUsePanel = async (quote) => {
+  describe('developer details tab', () => {
+    const loadDeveloperDetailsPanel = async (quote) => {
       const document = await loadQuotePageWithQuotes([quote])
-      return document.getElementById('request-to-use')
+      return document.getElementById('developer-details')
     }
 
-    it('shows who completed request to use, their organisation and their answers', async () => {
-      const panel = await loadRequestToUsePanel(quoteWithRequestToUseFixture)
+    it('has a heading for screen readers', async () => {
+      const panel = await loadDeveloperDetailsPanel(
+        quoteWithRequestToUseFixture
+      )
 
+      expect(
+        within(panel).getByRole('heading', {
+          level: 2,
+          name: 'Developer details'
+        })
+      ).toHaveClass('govuk-visually-hidden')
+    })
+
+    it('shows who created the quote, who completed request to use and the developer they gave', async () => {
+      const panel = await loadDeveloperDetailsPanel(
+        quoteWithRequestToUseFixture
+      )
+
+      expect(panel).toHaveTextContent(
+        'Quote originally created by developer@housebuilder.com'
+      )
       expect(panel).toHaveTextContent('Completed by Sam Developer')
       expect(panel).toHaveTextContent(
         'Email address signed.in@housebuilder.com'
@@ -257,29 +282,26 @@ describe('Quote page', () => {
       expect(panel).toHaveTextContent(
         'Address 2 Test Road, Floor 3, Leeds, West Yorkshire, LS1 1AA'
       )
-      expect(panel).toHaveTextContent(
-        'Amendment to an existing planning permission Yes'
-      )
-      expect(panel).toHaveTextContent(
-        'Original permission committed to the levy Yes'
-      )
-      expect(panel).toHaveTextContent('Original NRL reference NRL-000042')
+      expect(panel).not.toHaveTextContent('Amendment')
     })
 
     it('says the details were not recorded when the certificate predates them', async () => {
-      const panel = await loadRequestToUsePanel({
+      const panel = await loadDeveloperDetailsPanel({
         ...singleQuoteFixture[0],
         commitmentCertificateCreatedAt: '2026-01-02T14:30:00.000Z',
         user: null
       })
 
       expect(panel).toHaveTextContent(
+        'Quote originally created by developer@housebuilder.com'
+      )
+      expect(panel).toHaveTextContent(
         'Not recorded. The commitment certificate was created before request to use details were saved.'
       )
     })
 
     it('says when request to use has not been completed', async () => {
-      const panel = await loadRequestToUsePanel({
+      const panel = await loadDeveloperDetailsPanel({
         ...singleQuoteFixture[0],
         commitmentCertificateCreatedAt: null,
         user: null
