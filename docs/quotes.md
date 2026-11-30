@@ -1,0 +1,184 @@
+# Quotes
+
+The Quotes section is where NRF Digital staff look up any quote, and delete the quotes that were never genuine customer activity.
+
+Both quote pages are read-only views of nrf-backend. Each one calls `GET /quotes`, which returns every quote, with an `x-api-key` header. The detail page does not use the backend's per-quote endpoint: it requires a bearer token the admin session doesn't hold, so the page reads the list and picks out the requested reference.
+
+- [Quotes list](#quotes-list)
+- [Quote detail](#quote-detail)
+- [Who can delete a quote](#who-can-delete-a-quote)
+- [Deleting one quote](#deleting-one-quote)
+- [Deleting several quotes](#deleting-several-quotes)
+- [Source files](#source-files)
+
+## Quotes list
+
+`GET /`
+
+The page heading is "Quotes". It shows one table of every quote. There is no search, filter or paging.
+
+| Column                    | What it shows                                                                                                      |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Date submitted            | When the quote was created                                                                                         |
+| Reference                 | The quote reference, linked to the quote detail page                                                               |
+| Planning application type | The type as the backend stores it, for example `outline-planning-permission`                                       |
+| Red line boundary         | How the boundary was entered: `upload`, with the filename shown on hover, or the input type itself, such as `draw` |
+| Housing units             | The number of housing units in the quote                                                                           |
+| Email                     | The email address the quote was created with                                                                       |
+| Analytics disabled        | "Yes" or "No"                                                                                                      |
+
+When there are no quotes the page says "No quotes have been added yet". If the backend call fails, an error summary replaces the table with "An error occurred getting quotes".
+
+### Selecting quotes to delete
+
+When at least one quote on the page can be deleted (see [Who can delete a quote](#who-can-delete-a-quote)), the table gains a checkbox column. Each deletable quote gets a checkbox, and the header gets a "select all" checkbox that ticks all of them. A "Delete selected" button above the table submits the ticked references to the bulk delete confirmation page.
+
+When no quote can be deleted, the checkboxes and the button are not shown.
+
+### Banners
+
+The delete pages redirect back to the list with a `notification` query parameter. The list shows one banner:
+
+| `notification`                                                | Banner                                                                                                                               |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `quote-deleted`, with `reference`                             | Success. For example "Quote NRL-000001 was deleted."                                                                                 |
+| `quote-delete-not-eligible`                                   | "This quote cannot be deleted because it was not created with an approved internal email address."                                   |
+| `quote-delete-error`                                          | "There is a problem". "Failed to delete the quote. Check the logs for details."                                                      |
+| `quotes-deleted`, with `deletedCount`                         | Success. For example "3 quotes were deleted."                                                                                        |
+| `quotes-delete-partial`, with `deletedCount` and `totalCount` | "There is a problem". For example "2 of 3 selected quotes were deleted. The rest could not be deleted — check the logs for details." |
+| `quotes-delete-failed`                                        | "There is a problem". "No quotes were deleted. Check the logs for details."                                                          |
+| `quotes-delete-not-eligible`                                  | "No quotes were deleted because they were not created with an approved internal email address."                                      |
+| `quotes-bulk-none-selected`                                   | "There is a problem". "Select at least one quote to delete."                                                                         |
+
+## Quote detail
+
+`GET /quote/{reference}`
+
+The heading is the reference, for example "Quote NRL-000001", with a "Back to quotes" link. An unknown reference gives a 404 page: "No quote found with reference NRL-000001". If the backend call fails, the page shows an error summary instead ("An error occurred getting the quote").
+
+The content is in four tabs.
+
+### Details & dates
+
+| Row                               | What it shows                                                                        |
+| --------------------------------- | ------------------------------------------------------------------------------------ |
+| Quote created                     | When the quote was created                                                           |
+| Planning application type         | The type as the backend stores it                                                    |
+| Boundary type                     | How the boundary was entered, with the filename in brackets for an uploaded boundary |
+| Commitment certificate created at | When the commitment certificate was created, or "Not created"                        |
+
+The first three rows appear only when the quote has the value. The commitment certificate row is always shown, so a quote without a certificate reads "Not created".
+
+### Levy
+
+One "Levy calculation history" table for each EDP (Environmental Delivery Plan) that has a levy calculation. Each row is one calculation: the current one and every earlier one, most recently calculated first.
+
+| Column        | What it shows                                                                   |
+| ------------- | ------------------------------------------------------------------------------- |
+| Calculated    | When the levy was calculated                                                    |
+| Journey       | Which journey made the calculation: "Quote journey" or "Request to use journey" |
+| Units         | The number of dwellings priced                                                  |
+| Model version | The version of the calculation model                                            |
+
+The other five columns hold the amounts of that calculation: Original base charge per unit, Base charge per unit, Original base amount, Provisional amount and Inflation adjusted amount. nrf-backend stores them in `quote_edp_results`, and its [database diagram](https://github.com/DEFRA/nrf-backend/blob/main/docs/quote-database-diagram.md) describes each column.
+
+For a calculation recorded before `provisionalAmount` and `inflationAdjustedAmount` existed, the table uses `amountExcludingVat` and `amountInflationAdjusted` instead.
+
+When no EDP has a calculation, the tab says "No levy calculations have been recorded for this quote."
+
+### Emails sent
+
+A table called "Emails sent to user", with one row for each email notification record.
+
+| Column             | What it shows                                                                                            |
+| ------------------ | -------------------------------------------------------------------------------------------------------- |
+| Send requested     | When the send was requested, or "–"                                                                      |
+| Email address      | The quote's email address                                                                                |
+| Email type         | Which email was sent, for example `quote_results`, `resend_quote_link` or `retrieve_quote_link`          |
+| Notify send status | A status tag (see below). When the record has a Notify status URL, a "(view email)" link follows the tag |
+| Retry count        | How many times the backend retried the send                                                              |
+
+| Record                                           | Tag                          |
+| ------------------------------------------------ | ---------------------------- |
+| No email type recorded                           | "Not sent" (grey)            |
+| No notification ID, so the send to Notify failed | "Notify API error" (red)     |
+| Status `delivered`                               | "Delivered" (green)          |
+| Status `permanent-failure`                       | "Permanent failure" (red)    |
+| Status `technical-failure`                       | "Technical failure" (red)    |
+| Status `temporary-failure`                       | "Temporary failure" (yellow) |
+| Status `created` or `sending`                    | "Sending" (blue)             |
+| Any other status                                 | "Awaiting status" (grey)     |
+
+On this page a notification record with no `notificationId` is treated as a failed send.
+
+When the quote has no email notification records, the tab says "No email has been sent for this quote. The levy calculation did not complete."
+
+### EDPs
+
+For each EDP, the tab shows the EDP's name, its start date (for example "EDP start date: 1 January 2026") and, where it has catchments, a list of each catchment with its overlap percentage.
+
+When the quote has no EDPs, the tab says "No EDPs have been recorded for this quote."
+
+### Delete link
+
+When the quote can be deleted, a "Delete quote" button under the tabs leads to the confirmation page. When it cannot, the page shows inset text instead: "This quote cannot be deleted because it was not created with an approved internal email address."
+
+## Who can delete a quote
+
+Whether a quote can be deleted is decided in the admin UI, not by the backend. The backend's delete endpoint does not apply this rule, so the admin UI applies it twice: in what the pages show, and again in each POST handler before anything is sent to the backend.
+
+The rule:
+
+1. Outside production, every quote can be deleted.
+2. In production, a quote can be deleted only when the email address it was created with matches an entry in `QUOTE_DELETE_ELIGIBLE_EMAIL_PATTERNS`. An entry is either a full email address or a domain suffix starting with `@`, such as `@example.gov.uk`. Matching ignores case.
+3. In production, a quote with no email address cannot be deleted.
+4. In production, an empty pattern list means no quote can be deleted.
+
+"In production" means `ENVIRONMENT` is `prod`.
+
+## Deleting one quote
+
+1. The "Delete quote" button on the quote detail page leads to `GET /quote/{reference}/delete`.
+2. The confirmation page repeats the reference and shows a warning: "Deleting this quote is permanent and cannot be undone." It lists what will be deleted:
+   - the quote and its red line boundary
+   - the levy (EDP) results for the quote
+   - any quote link access tokens
+   - email notification records for the quote
+3. "Yes, delete this quote" posts to the same path. The handler fetches the quote again and checks eligibility again, then calls `DELETE /quotes/{reference}` on the backend.
+
+Loading the confirmation page fails with a 502 if the backend cannot be reached, a 404 if the quote does not exist, and a 403 if the quote is not eligible.
+
+The result is a redirect to the quotes list with a banner:
+
+| Outcome                                                                        | Banner key                  |
+| ------------------------------------------------------------------------------ | --------------------------- |
+| Deleted                                                                        | `quote-deleted`             |
+| The quote is missing or no longer eligible, or the backend answered 403        | `quote-delete-not-eligible` |
+| The backend could not be reached, or the delete call failed for another reason | `quote-delete-error`        |
+
+## Deleting several quotes
+
+1. Tick quotes on the quotes list and choose "Delete selected". The form is a GET to `/quotes/delete` with the ticked `references`. It accepts up to 100 references, each in the form `NRL-000001`.
+2. The confirmation page shows only the selected quotes that can be deleted. Unknown or ineligible references are dropped. If none are left, the user is sent back to the list with "Select at least one quote to delete."
+3. As well as the warning and the list above, the confirmation page says: "If any did not have analytics disabled, then audit and Google Analytics events would have been created and will need to be cleaned up or filtered out of reports."
+4. "Yes, delete N quotes" posts the references to `/quotes/delete`. The handler fetches the list again and deletes each eligible selected quote. If the list cannot be fetched, nothing is deleted.
+
+One quote failing does not stop the others. The result is a redirect to the quotes list with a banner:
+
+| Outcome                                   | Banner key                   |
+| ----------------------------------------- | ---------------------------- |
+| Every selected quote deleted              | `quotes-deleted`             |
+| Some deleted, others failed or ineligible | `quotes-delete-partial`      |
+| None deleted, because none was eligible   | `quotes-delete-not-eligible` |
+| None deleted, for any other reason        | `quotes-delete-failed`       |
+
+## Source files
+
+- [src/server/routes/home/](../src/server/routes/home/): the quotes list
+- [src/server/routes/quote/](../src/server/routes/quote/): the quote detail page
+- [src/server/routes/quote/delete/](../src/server/routes/quote/delete/): deleting one quote
+- [src/server/routes/quotes/bulk-delete/](../src/server/routes/quotes/bulk-delete/): deleting several quotes
+- [src/server/common/helpers/can-delete-quote.js](../src/server/common/helpers/can-delete-quote.js): the eligibility rule
+- [src/server/common/helpers/build-levy-history.js](../src/server/common/helpers/build-levy-history.js): the levy calculation history
+- [src/server/common/helpers/email-status-tag.js](../src/server/common/helpers/email-status-tag.js): the Notify status tags
+- [src/server/common/services/nrf-backend.js](../src/server/common/services/nrf-backend.js): calls to nrf-backend
