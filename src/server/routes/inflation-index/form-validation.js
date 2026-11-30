@@ -1,7 +1,7 @@
 import Joi from 'joi'
+import { sanitizedText } from '@defra/nrf-library'
 
 import { validateJiraTicket } from '#/server/common/helpers/jira-ticket.js'
-import { sanitizedText } from '#/server/common/helpers/sanitized-text.js'
 import { toErrors } from '#/server/common/helpers/to-errors.js'
 import { validateCilIndex } from '#/server/common/helpers/validate-cil-index.js'
 import {
@@ -25,9 +25,13 @@ const field = (max) => Joi.string().trim().max(max).allow('').default('')
 export const inflationIndexFormPayloadSchema = Joi.object({
   chargingYear: field(MAX_YEAR_INPUT_LENGTH),
   cilIndex: field(MAX_CIL_INDEX_INPUT_LENGTH),
-  requestor: sanitizedText(MAX_REQUESTOR_LENGTH * TEXT_INPUT_HEADROOM),
+  requestor: sanitizedText(MAX_REQUESTOR_LENGTH * TEXT_INPUT_HEADROOM)
+    .allow('')
+    .default(''),
   jiraTicket: field(MAX_JIRA_TICKET_INPUT_LENGTH),
   comment: sanitizedText(MAX_COMMENT_LENGTH * TEXT_INPUT_HEADROOM)
+    .allow('')
+    .default('')
 })
 
 /**
