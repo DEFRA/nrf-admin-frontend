@@ -20,6 +20,7 @@ Staff sign in with Entra ID. The app listens on port 3000. In the local stack it
 - [Pages and routes](#pages-and-routes)
 - [Services it calls](#services-it-calls)
 - [Configuration](#configuration)
+- [Logs and tracing](#logs-and-tracing)
 - [Local development](#local-development)
   - [In the meta-repo](#in-the-meta-repo)
   - [Standalone](#standalone)
@@ -110,29 +111,50 @@ The header navigation has four sections: Quotes, Base prices, Inflation index an
 | Entra ID        | `OIDC_WELL_KNOWN_CONFIGURATION_URL`                      | Federated credential from `AZURE_IDENTITY_POOL_ID`                                                                                                                        | Staff sign-in                                  |
 | Redis           | `REDIS_HOST`                                             | `REDIS_USERNAME` and `REDIS_PASSWORD`                                                                                                                                     | The sign-in session cache in production        |
 
-Each call to another NRF service also carries the request's tracing header, so a request can be followed across services.
+When `HTTP_PROXY` is set, outbound HTTP calls go through that proxy. The cloud platform reaches the internet through a proxy, and the meta-repo's local stack does the same. The proxy is set up in [`src/server/common/helpers/proxy/setup-proxy.js`](./src/server/common/helpers/proxy/setup-proxy.js).
+
+Tracing is covered under [Logs and tracing](#logs-and-tracing).
 
 ## Configuration
 
 The table lists the variables that change how the service behaves.
 
-| Variable                                                                                                       | What it controls                                                                                                                                                     |
-| -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DISABLE_AUTH`                                                                                                 | When `true`, sign-in is skipped and every request is treated as coming from "Local Dev User". Local development only                                                 |
-| `ENVIRONMENT`                                                                                                  | The CDP environment the app runs in, such as `dev` or `prod`. The rule for deleting quotes applies only when this is `prod`                                          |
-| `QUOTE_DELETE_ELIGIBLE_EMAIL_PATTERNS`                                                                         | A comma-separated list of email addresses and `@domain` entries whose quotes may be deleted in production. An empty list means no quote can be deleted in production |
-| `NRF_BACKEND_API_URL`, `BACKEND_API_KEY`                                                                       | nrf-backend's address, and the key sent to it                                                                                                                        |
-| `NRF_FRONTEND_API_URL`, `FRONTEND_API_KEY`                                                                     | nrf-frontend's address, and the key sent to it                                                                                                                       |
-| `NRF_IMPACT_ASSESSOR_API_URL`, `IMPACT_ASSESSOR_API_KEY`, `DATA_SYNC_TOKEN`                                    | The impact assessor's address, the key sent to it, and the token sent on data sync calls                                                                             |
-| `UPLOAD_API_BEARER_TOKEN`                                                                                      | The token the API routes require. Every API request is rejected while it is empty                                                                                    |
-| `CDP_UPLOADER_URL`, `CDP_UPLOADER_S3_BUCKET`, `CDP_UPLOADER_S3_PATH_PREFIX`, `CDP_UPLOADER_MAX_FILE_SIZE`      | CDP Uploader's address, the bucket and path prefix that uploads go to, and the largest upload allowed, in bytes (104857600 by default)                               |
-| `AWS_REGION`, `AWS_S3_ENDPOINT`                                                                                | Where the uploads API reads the bucket. `AWS_S3_ENDPOINT` points at a local emulator such as floci                                                                   |
-| `AZURE_CLIENT_ID`, `OIDC_WELL_KNOWN_CONFIGURATION_URL`, `AZURE_IDENTITY_POOL_ID`, `ENTRA_ID_TEAM_ADMIN_EMAILS` | Entra ID sign-in: the app registration, the discovery document, the federated credential, and the email addresses allowed to sign in                                 |
-| `REDIS_HOST`, `REDIS_USERNAME`, `REDIS_PASSWORD`                                                               | Redis, used for the sign-in session cache in production                                                                                                              |
+| Variable                                                                                                       | What it controls                                                                                                                                                              |
+| -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DISABLE_AUTH`                                                                                                 | When `true`, sign-in is skipped and every request is treated as coming from "Local Dev User". The API routes then accept requests without their token. Local development only |
+| `ENVIRONMENT`                                                                                                  | The CDP environment the app runs in, such as `dev` or `prod`. The rule for deleting quotes applies only when this is `prod`                                                   |
+| `QUOTE_DELETE_ELIGIBLE_EMAIL_PATTERNS`                                                                         | A comma-separated list of email addresses and `@domain` entries whose quotes may be deleted in production. An empty list means no quote can be deleted in production          |
+| `NRF_BACKEND_API_URL`, `BACKEND_API_KEY`                                                                       | nrf-backend's address, and the key sent to it                                                                                                                                 |
+| `NRF_FRONTEND_API_URL`, `FRONTEND_API_KEY`                                                                     | nrf-frontend's address, and the key sent to it                                                                                                                                |
+| `NRF_IMPACT_ASSESSOR_API_URL`, `IMPACT_ASSESSOR_API_KEY`, `DATA_SYNC_TOKEN`                                    | The impact assessor's address, the key sent to it, and the token sent on data sync calls                                                                                      |
+| `UPLOAD_API_BEARER_TOKEN`                                                                                      | The token the API routes require. Every API request is rejected while it is empty                                                                                             |
+| `CDP_UPLOADER_URL`, `CDP_UPLOADER_S3_BUCKET`, `CDP_UPLOADER_S3_PATH_PREFIX`, `CDP_UPLOADER_MAX_FILE_SIZE`      | CDP Uploader's address, the bucket and path prefix that uploads go to, and the largest upload allowed, in bytes (104857600 by default)                                        |
+| `AWS_REGION`, `AWS_S3_ENDPOINT`                                                                                | Where the uploads API reads the bucket. `AWS_S3_ENDPOINT` points at a local emulator such as floci                                                                            |
+| `AZURE_CLIENT_ID`, `OIDC_WELL_KNOWN_CONFIGURATION_URL`, `AZURE_IDENTITY_POOL_ID`, `ENTRA_ID_TEAM_ADMIN_EMAILS` | Entra ID sign-in: the app registration, the discovery document, the federated credential, and the email addresses allowed to sign in                                          |
+| `REDIS_HOST`, `REDIS_USERNAME`, `REDIS_PASSWORD`                                                               | Redis, used for the sign-in session cache in production                                                                                                                       |
 
 The service refuses to start in production without `BACKEND_API_KEY`, `FRONTEND_API_KEY`, `IMPACT_ASSESSOR_API_KEY`, `DATA_SYNC_TOKEN`, `UPLOAD_API_BEARER_TOKEN`, `CDP_UPLOADER_URL`, `CDP_UPLOADER_S3_BUCKET` and `AZURE_IDENTITY_POOL_ID`.
 
-Every setting is defined in [`src/config/config.js`](./src/config/config.js), with a description and its default. That file is the source of truth.
+Every setting is defined in [`src/config/config.js`](./src/config/config.js), with a description and its default. That file is the source of truth for the defaults. The settings for each deployed environment are held in [cdp-app-config](https://github.com/DEFRA/cdp-app-config), under `services/nrf-admin-frontend/<environment>/nrf-admin-frontend.env`.
+
+## Logs and tracing
+
+Several error banners tell the user to check the logs. Each failed call is logged at `error` level with the error. The log message starts with:
+
+| Failure                                            | Log message                                                                                                                                                                                                                                             |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The quotes list or the quote page cannot be loaded | `Backend request failed`, then `Failed to fetch quotes from backend`                                                                                                                                                                                    |
+| A quote cannot be deleted                          | `Backend delete request failed`, then `Failed to delete quote in backend`                                                                                                                                                                               |
+| A base price call fails                            | `Unable to fetch base prices`, `Unable to add base price`, `Unable to change base price` or `Unable to delete base price`, each followed by `failed - url: …, statusCode: …`                                                                            |
+| An inflation index call fails                      | `Unable to fetch inflation indexes`, `Unable to fetch the inflation index change history`, `Unable to add inflation index`, `Unable to change inflation index` or `Unable to delete inflation index`, each followed by `failed - url: …, statusCode: …` |
+| The map tile cache cannot be cleared               | `Frontend tile cache clear request failed`, then `Failed to clear tile cache`                                                                                                                                                                           |
+| A data sync call fails                             | `Error triggering data sync`, `Error triggering data sync rollback` or `Error fetching data sync status`, each followed by the address and status code                                                                                                  |
+| An upload call fails                               | `Error initiating upload`, `Error proxying upload`, `Error fetching upload status` or `Error fetching upload details`, each followed by the address                                                                                                     |
+| The files in the bucket cannot be listed           | `Error listing S3 files`                                                                                                                                                                                                                                |
+
+When a request arrives with an `x-cdp-request-id` header (`TRACING_HEADER`), every log line for that request carries its value as the trace ID. The header is passed on to each service the app calls, so a request can be followed across services.
+
+Logs are written as JSON in production and in a format that is easier to read otherwise (`LOG_FORMAT`). The level is set by `LOG_LEVEL`. Requests for `/health` and static assets are not logged. In production the `Authorization` and `Cookie` request headers and the response headers are removed from what is logged (`LOG_REDACT`).
 
 ## Local development
 
@@ -266,10 +288,14 @@ docker compose up --build -d
 
 The other NRF services are not included. The service expects to reach the impact assessor on the host machine, at `host.docker.internal:8085` unless `NRF_IMPACT_ASSESSOR_API_URL` says otherwise.
 
+The service does not start in this environment as things stand. `compose.yml` runs it in production mode without `FRONTEND_API_KEY` or `AZURE_IDENTITY_POOL_ID`, which the service requires in production. To use the environment, set both in a `compose.override.yml`.
+
 ## Dependabot
 
 Dependabot is enabled. The configuration lives in [.github/dependabot.yml](.github/dependabot.yml) and covers
 npm dependencies and GitHub Actions, on a weekly schedule.
+
+Minor and patch updates to direct npm dependencies arrive together in one pull request. It is approved and merged automatically once its checks pass. Major updates arrive as separate pull requests and are left for review, as are updates to GitHub Actions. The workflow that does this is [dependabot-auto-merge.yml](.github/workflows/dependabot-auto-merge.yml).
 
 ## SonarCloud
 

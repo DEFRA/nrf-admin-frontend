@@ -5,6 +5,7 @@ The admin UI is for NRF Digital staff only. Access is checked when someone signs
 - [Who can sign in](#who-can-sign-in)
 - [Sign-in flow](#sign-in-flow)
 - [Session](#session)
+- [Cookies](#cookies)
 - [Sign-out](#sign-out)
 - [Local development](#local-development)
 - [Protection on every page](#protection-on-every-page)
@@ -15,6 +16,10 @@ The admin UI is for NRF Digital staff only. Access is checked when someone signs
 Staff sign in with an Entra ID account. Passing the sign-in is not enough to use the admin. The access token must carry a `upn` (the user's email address) that appears in `ENTRA_ID_TEAM_ADMIN_EMAILS`. The comparison ignores case.
 
 A staff member whose email address is not on the list gets a 403 page, "Contact Nature Restoration Fund digital team for access", and no session is created for them.
+
+The list is set for each environment in [cdp-app-config](https://github.com/DEFRA/cdp-app-config), under `services/nrf-admin-frontend/<environment>/nrf-admin-frontend.env`.
+
+Everyone on the list can use every feature, including deleting quotes and changing base prices. There are no roles.
 
 ## Sign-in flow
 
@@ -45,6 +50,19 @@ The other settings are the app's client ID (`AZURE_CLIENT_ID`) and the address o
 - On every request the app checks that the access token is still valid, and replaces it using the refresh token when it has run out.
 - If the token cannot be refreshed, the session is dropped and the cookie is cleared. The request in hand still completes. The next request is sent to the sign-in page.
 
+## Cookies
+
+The service sets four cookies:
+
+| Cookie                                  | What it holds                                                                                                                                                                                                                   |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `userSessionCookie`                     | The session ID. See [Session](#session)                                                                                                                                                                                         |
+| `csrfToken`                             | The secret that the hidden `csrfToken` field of each form must match. See [Protection on every page](#protection-on-every-page)                                                                                                 |
+| `hapi-auth-oidc`                        | The PKCE verifier and state of the sign-in in progress. It is set by `/sign-in` and cleared when `/auth/callback` succeeds                                                                                                      |
+| `admin-session` (`SESSION_COOKIE_NAME`) | What has to survive a redirect: the page to return to after sign-in, and the values and errors of a rejected form. It is encrypted. A value small enough to fit is kept in the cookie itself, a larger one in the session cache |
+
+`userSessionCookie` and `admin-session` last up to four hours (`SESSION_COOKIE_TTL`). The other two are given no expiry.
+
 ## Sign-out
 
 | Method | Path        | Purpose  |
@@ -62,13 +80,13 @@ Sign-in and sign-out are audit events in the `admin` category, recorded through 
 
 ## Local development
 
-- `DISABLE_AUTH=true` switches sign-in off completely. The app then treats every request as coming from one fixed staff member, "Local Dev User" (`local-dev@example.com`). The meta-repo's local stack sets this. It is for local development only.
+- `DISABLE_AUTH=true` switches sign-in off completely. The app then treats every request as coming from one fixed staff member, "Local Dev User" (`local-dev@example.com`), and the API routes accept requests without their bearer token. The meta-repo's local stack sets this. It is for local development only. The `userSessionCookie` and `hapi-auth-oidc` cookies are then never set.
 - With sign-in switched on, `AZURE_CREDENTIALS_ENABLE_MOCKING` (on outside production by default) makes the app use a mock provider in place of the real federated credential.
 
 ## Protection on every page
 
 - **Sign-in is the default.** Every route requires a session unless it opts out. Three routes do: `/health`, `/sign-in` and `/auth/callback`. The API routes use the bearer token instead, see [api.md](./api.md).
-- **CSRF.** Every form includes a hidden `csrfToken` field, which `@hapi/crumb` checks on POST. The check is skipped for `/auth/callback`, which Entra ID posts to, and for `/api/*` and `/upload-and-scan/*`, which are not browser forms.
+- **CSRF.** Every form includes a hidden `csrfToken` field, which `@hapi/crumb` checks on POST against the `csrfToken` cookie. A POST that does not match is refused with a 403. The check is skipped for `/auth/callback`, which Entra ID posts to, and for `/api/*` and `/upload-and-scan/*`, which are not browser forms.
 - **Security headers.** Every response carries a one-year HSTS policy, `X-Content-Type-Options: nosniff`, a header that forbids framing, `Permissions-Policy`, `Referrer-Policy` and the `Cross-Origin-*` headers.
 - **Content Security Policy.** Scripts, styles, fonts, images and connections are allowed from the app's own origin only, plus one exception: the hash of GOV.UK Frontend's inline script. The pages cannot be framed.
 

@@ -2,7 +2,7 @@
 
 The Quotes section is where NRF Digital staff look up any quote, and delete the quotes that were never genuine customer activity.
 
-Both quote pages are read-only views of nrf-backend. Each one calls `GET /quotes`, which returns every quote, with an `x-api-key` header. The detail page does not use the backend's per-quote endpoint: it requires a bearer token the admin session doesn't hold, so the page reads the list and picks out the requested reference.
+Both quote pages are read-only views of nrf-backend. Each one calls `GET /quotes`, which returns every quote, with an `x-api-key` header. The detail page does not use the backend's per-quote endpoint. It reads the list and picks out the requested reference.
 
 - [Quotes list](#quotes-list)
 - [Quote detail](#quote-detail)
@@ -171,6 +171,8 @@ One quote failing does not stop the others. The result is a redirect to the quot
 | Some deleted, others failed or ineligible | `quotes-delete-partial`      |
 | None deleted, because none was eligible   | `quotes-delete-not-eligible` |
 | None deleted, for any other reason        | `quotes-delete-failed`       |
+
+Every deletion leaves the same record, whether one quote was deleted on its own or several together. nrf-backend writes an audit event naming the quote by its reference. The event does not say which staff member made the deletion, and the admin UI writes no audit event of its own.
 
 ## Source files
 

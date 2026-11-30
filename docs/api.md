@@ -7,6 +7,7 @@ Nothing in the NRF repositories calls these routes. They exist for loading refer
 - [Authentication](#authentication)
 - [Data sync](#data-sync)
 - [Uploads](#uploads)
+- [Local development](#local-development)
 - [Source files](#source-files)
 
 ## Authentication
@@ -18,9 +19,13 @@ Authorization: Bearer <UPLOAD_API_BEARER_TOKEN>
 ```
 
 - The token is compared in constant time.
+- A missing, wrong or malformed token gets a 401.
 - While `UPLOAD_API_BEARER_TOKEN` is empty, every request is rejected.
+- The token is not checked at all when sign-in is switched off with `DISABLE_AUTH=true`. That setting is for local development only.
 - A bearer token is not tied to a staff member or a sign-in session. These routes skip the sign-in and the CSRF check.
 - A request that fails validation gets a 400. Unknown fields count as a failure.
+
+Only the errors listed in the tables on this page have a JSON body. The 401 and the validation 400 are HTML error pages.
 
 ## Data sync
 
@@ -85,7 +90,7 @@ The body is optional:
 
 `GET /api/data-sync/{runId}`
 
-`runId` is the value returned when the reload started.
+`runId` is the value returned when the reload started. It has to be a UUID: any other value gets a 400.
 
 | Status | Body                                                    | When                  |
 | ------ | ------------------------------------------------------- | --------------------- |
@@ -182,6 +187,15 @@ This reads the bucket directly with S3, using the AWS credentials in the environ
 | ------ | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
 | 200    | `{ "files": [ { "key": "…", "size": 123, "lastModified": "…" } ], "isTruncated": false, "nextToken": null }` | S3 answered. `isTruncated` is `true` when more entries follow, and `nextToken` is the token for the next page |
 | 502    | `{ "error": "Unable to list files" }`                                                                        | S3 could not be reached                                                                                       |
+
+## Local development
+
+The meta-repo's local stack runs the service with `DISABLE_AUTH=true`, so the API routes accept requests there without a token. They are not configured beyond that: CDP Uploader's address and the bucket are not set, and the impact assessor runs without the data sync endpoints, so the calls fail.
+
+Two ways to configure them yourself:
+
+- Run the service with `npm run dev` and put `UPLOAD_API_BEARER_TOKEN`, the CDP Uploader settings and the impact assessor settings in a `.env` file in the repository root. The API routes need no sign-in.
+- Use the service's own [compose.yml](../compose.yml). It sets the token to `local-dev-token` unless `UPLOAD_API_BEARER_TOKEN` is set, and runs floci, Redis and CDP Uploader with a mocked virus scanner. It expects the impact assessor on the host machine, with data sync enabled and the same bucket and path prefix as `CDP_UPLOADER_S3_BUCKET` and `CDP_UPLOADER_S3_PATH_PREFIX`. The service does not start in this environment as things stand, see [Docker Compose](../README.md#docker-compose) in the README.
 
 ## Source files
 
