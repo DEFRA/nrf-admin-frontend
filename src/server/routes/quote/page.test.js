@@ -171,13 +171,13 @@ describe('Quote page', () => {
   })
 
   describe('tabs', () => {
-    it('offers the details and dates, levy, developer details, emails sent and EDPs tabs, with details and dates first', async () => {
+    it('offers the details and dates, levy, developer, emails sent and EDPs tabs, with details and dates first', async () => {
       const document = await loadQuotePageWithQuotes(singleQuoteFixture)
 
       const tabNames = [
         'Details & dates',
         'Levy',
-        'Developer details',
+        'Developer',
         'Emails sent',
         'EDPs'
       ]
@@ -243,10 +243,10 @@ describe('Quote page', () => {
     expect(panel).toHaveTextContent('Original NRL reference NRL-000042')
   })
 
-  describe('developer details tab', () => {
+  describe('developer tab', () => {
     const loadDeveloperDetailsPanel = async (quote) => {
       const document = await loadQuotePageWithQuotes([quote])
-      return document.getElementById('developer-details')
+      return document.getElementById('developer')
     }
 
     it('has a heading for screen readers', async () => {
@@ -257,7 +257,7 @@ describe('Quote page', () => {
       expect(
         within(panel).getByRole('heading', {
           level: 2,
-          name: 'Developer details'
+          name: 'Developer'
         })
       ).toHaveClass('govuk-visually-hidden')
     })

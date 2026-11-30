@@ -134,7 +134,7 @@
         {% endset %}
 
         {% set developerDetailsPanel %}
-          <h2 class="govuk-heading-m govuk-visually-hidden">Developer details</h2>
+          <h2 class="govuk-heading-m govuk-visually-hidden">Developer</h2>
           {{ govukSummaryList({ rows: quote.developerDetails.rows }) }}
           {% if quote.developerDetails.status === "not-recorded" %}
             <p class="govuk-body">Not recorded. The commitment certificate was created before request to use details were saved.</p>
@@ -167,7 +167,7 @@
           items: [
             { label: "Details & dates", id: "details-and-dates", panel: { html: detailsPanel } },
             { label: "Levy", id: "quote", panel: { html: quotePanel } },
-            { label: "Developer details", id: "developer-details", panel: { html: developerDetailsPanel } },
+            { label: "Developer", id: "developer", panel: { html: developerDetailsPanel } },
             { label: "Emails sent", id: "emails-sent", panel: { html: emailsPanel } },
             { label: "EDPs", id: "edps", panel: { html: edpsPanel } }
           ]
