@@ -6,6 +6,9 @@ import { createLogger } from '../helpers/logging/logger.js'
 
 const logger = createLogger()
 
+const backendUrl = (endpointPath) =>
+  `${config.get('backend.apiUrl')}${endpointPath}`
+
 const backendHeaders = () =>
   buildServiceHeaders({
     traceHeaderName: config.get('tracing.header'),
@@ -14,7 +17,7 @@ const backendHeaders = () =>
 
 export const getRequestFromBackend = ({ endpointPath }) =>
   getRequestFromService({
-    url: `${config.get('backend.apiUrl')}${endpointPath}`,
+    url: backendUrl(endpointPath),
     headers: backendHeaders(),
     logger,
     errorMessage: 'Backend request failed'
@@ -33,7 +36,7 @@ export const getRequestFromBackend = ({ endpointPath }) =>
  */
 export const deleteRequestFromBackend = async ({ endpointPath }) => {
   try {
-    const url = `${config.get('backend.apiUrl')}${endpointPath}`
+    const url = backendUrl(endpointPath)
     const response = await Wreck.delete(url, {
       json: true,
       headers: backendHeaders()
@@ -53,7 +56,7 @@ export const deleteRequestFromBackend = async ({ endpointPath }) => {
  */
 export const postRequestToBackend = async ({ endpointPath, timeoutMs }) => {
   try {
-    const url = `${config.get('backend.apiUrl')}${endpointPath}`
+    const url = backendUrl(endpointPath)
     return await Wreck.post(url, {
       json: true,
       headers: backendHeaders(),

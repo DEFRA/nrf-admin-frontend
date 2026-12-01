@@ -65,9 +65,9 @@ export const ssclTestFileController = {
         endpointPath: '/sftp/test-file',
         timeoutMs: exchangeTimeoutMs
       })
-    } catch (error) {
+    } catch (requestError) {
       const notification =
-        error.output?.statusCode === statusCodes.notFound
+        requestError.output?.statusCode === statusCodes.notFound
           ? ssclNotifications.disabled
           : ssclNotifications.error
       return redirectToPage({ h, query: `notification=${notification}` })
