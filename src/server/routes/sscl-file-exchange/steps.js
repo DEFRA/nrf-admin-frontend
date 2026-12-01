@@ -1,6 +1,10 @@
 /**
  * The steps of a backend POST /sftp/test-file exchange: how each is described
  * in the problem banner, and where its outcome is in the backend's response.
+ * @type {Record<string, {
+ *   description: string,
+ *   result: (exchange: import('./schemas.js').SsclTestExchange) => import('./schemas.js').SsclStepResult
+ * }>}
  */
 const steps = {
   push: {

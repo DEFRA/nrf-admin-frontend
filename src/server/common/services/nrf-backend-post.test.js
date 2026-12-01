@@ -14,7 +14,7 @@ const mswServer = setupMswServer()
 const url = `${config.get('backend.apiUrl')}/sftp/test-file`
 
 describe('postRequestToBackend', () => {
-  it('posts to the backend with its API key and returns the parsed payload', async () => {
+  it('posts to the backend with its API key and no body, and returns the parsed payload', async () => {
     const original = config.get('backend.apiKey')
     config.set('backend.apiKey', 'secret-key')
     const requests = captureRequests({
@@ -33,6 +33,7 @@ describe('postRequestToBackend', () => {
       expect(payload).toEqual({ ok: true })
       expect(requests).toHaveLength(1)
       expect(requests[0].headers.get('x-api-key')).toBe('secret-key')
+      expect(requests[0].body).toBeUndefined()
     } finally {
       config.set('backend.apiKey', original)
     }

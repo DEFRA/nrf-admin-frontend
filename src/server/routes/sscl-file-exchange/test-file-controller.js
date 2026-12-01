@@ -21,10 +21,14 @@ const exchangeTimeoutMs = 300000
  */
 const outcomeQuery = (exchange) => {
   if (!exchange.ok) {
-    return new URLSearchParams({
-      notification: ssclNotifications.problem,
-      failed: failedSteps(exchange).join(',')
+    const query = new URLSearchParams({
+      notification: ssclNotifications.problem
     })
+    const failed = failedSteps(exchange)
+    if (failed.length) {
+      query.set('failed', failed.join(','))
+    }
+    return query
   }
   const received = exchange.pulled.files.filter(
     (file) => file.status === 'received'
@@ -51,7 +55,7 @@ const redirectToPage = ({ h, query }) =>
 export const ssclTestFileController = {
   options: {
     validate: {
-      payload: joi.object({}).allow(null)
+      payload: joi.object({})
     }
   },
   async handler(_request, h) {

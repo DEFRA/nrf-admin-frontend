@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
-import { getByRole } from '@testing-library/dom'
-import { http, HttpResponse } from 'msw'
+import { getByRole, queryByRole } from '@testing-library/dom'
+import { HttpResponse } from 'msw'
 import { setupTestServer } from '#/test-utils/setup-test-server.js'
 import { setupMswServer } from '#/test-utils/setup-msw-server.js'
 import { loadPage, authenticatedRequest } from '#/test-utils/load-page.js'
+import { submitForm } from '#/test-utils/submit-form.js'
+import { captureRequests } from '#/test-utils/msw-capture.js'
 import { config } from '#/config/config.js'
 import {
   ssclTestExchangeResult as exchangeResult,
@@ -16,29 +18,15 @@ const backendTestFileEndpoint = `${config.get('backend.apiUrl')}/sftp/test-file`
 
 const mswServer = setupMswServer()
 
-const stubBackend = (resolver) =>
-  mswServer.use(http.post(backendTestFileEndpoint, resolver))
-
 describe('SSCL file exchange page', () => {
   const getServer = setupTestServer()
 
-  const loadExchangePage = (query = '') =>
-    loadPage({
-      requestUrl: `${pagePath}${query}`,
+  it('renders the heading and a send button with a CSRF token', async () => {
+    const document = await loadPage({
+      requestUrl: pagePath,
       server: getServer(),
       auth: authenticatedRequest
     })
-
-  const postTestFile = () =>
-    getServer().inject({
-      method: 'POST',
-      url: testFilePath,
-      payload: {},
-      auth: authenticatedRequest
-    })
-
-  it('renders the heading and a send button with a CSRF token', async () => {
-    const document = await loadExchangePage()
 
     expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
       'SSCL file exchange'
@@ -51,13 +39,25 @@ describe('SSCL file exchange page', () => {
         `form[action="${testFilePath}"] input[name="csrfToken"]`
       )
     ).toBeInTheDocument()
+    expect(queryByRole(document, 'alert')).not.toBeInTheDocument()
   })
 
   it('asks the backend to exchange test files with SSCL and reports success', async () => {
-    stubBackend(() => HttpResponse.json(exchangeResult()))
+    const requests = captureRequests({
+      mswServer,
+      method: 'post',
+      url: backendTestFileEndpoint,
+      respond: () => HttpResponse.json(exchangeResult())
+    })
 
-    const response = await postTestFile()
+    const { response } = await submitForm({
+      server: getServer(),
+      url: testFilePath,
+      payload: {},
+      auth: authenticatedRequest
+    })
 
+    expect(requests).toHaveLength(1)
     expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe(
       `${pagePath}?notification=sscl-test-file-sent&filename=${sentFilename}&received=2`
@@ -86,6 +86,11 @@ describe('SSCL file exchange page', () => {
       `${pagePath}?notification=sscl-test-file-problem&failed=list`
     ],
     [
+      'the exchange failed but no step did',
+      () => HttpResponse.json({ ...exchangeResult(), ok: false }),
+      `${pagePath}?notification=sscl-test-file-problem`
+    ],
+    [
       'the backend returns no body',
       () => new HttpResponse(null, { status: 200 }),
       `${pagePath}?notification=sscl-test-file-error`
@@ -108,11 +113,26 @@ describe('SSCL file exchange page', () => {
       'the backend errors',
       () => new HttpResponse(null, { status: 500 }),
       `${pagePath}?notification=sscl-test-file-error`
+    ],
+    [
+      'the backend cannot be reached',
+      () => HttpResponse.error(),
+      `${pagePath}?notification=sscl-test-file-error`
     ]
-  ])('reports when %s', async (_case, resolver, location) => {
-    stubBackend(resolver)
+  ])('reports when %s', async (_case, respond, location) => {
+    captureRequests({
+      mswServer,
+      method: 'post',
+      url: backendTestFileEndpoint,
+      respond
+    })
 
-    const response = await postTestFile()
+    const { response } = await submitForm({
+      server: getServer(),
+      url: testFilePath,
+      payload: {},
+      auth: authenticatedRequest
+    })
 
     expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe(location)
@@ -120,57 +140,72 @@ describe('SSCL file exchange page', () => {
 
   it.each([
     [
+      'one file received',
       `?notification=sscl-test-file-sent&filename=${sentFilename}&received=1`,
       `SSCL test file ${sentFilename} sent to SSCL. 1 file received and verified.`
     ],
     [
+      'two files received',
       `?notification=sscl-test-file-sent&filename=${sentFilename}&received=2`,
       `SSCL test file ${sentFilename} sent to SSCL. 2 files received and verified.`
     ],
     [
+      'a problem with named steps',
       '?notification=sscl-test-file-problem&failed=push,pull',
       "The SSCL test file exchange had a problem with pushing the test file and pulling SSCL's files. Check the backend logs for details."
     ],
     [
+      'a problem with no named step',
       '?notification=sscl-test-file-problem',
       'The SSCL test file exchange had a problem. Check the backend logs for details.'
     ],
     [
+      'the test route switched off',
       '?notification=sscl-test-file-disabled',
       'Sending SSCL test files is switched off in this environment.'
     ],
     [
+      'a backend error',
       '?notification=sscl-test-file-error',
       'Failed to send the SSCL test file. Check the logs for details.'
     ]
-  ])('shows the banner for %s', async (query, text) => {
-    const document = await loadExchangePage(query)
+  ])('announces the outcome for %s', async (_case, query, text) => {
+    const document = await loadPage({
+      requestUrl: `${pagePath}${query}`,
+      server: getServer(),
+      auth: authenticatedRequest
+    })
 
-    expect(document.body).toHaveTextContent(text)
+    expect(getByRole(document, 'alert')).toHaveTextContent(text)
   })
 
   it('shows no success banner without a filename', async () => {
-    const document = await loadExchangePage('?notification=sscl-test-file-sent')
+    const document = await loadPage({
+      requestUrl: `${pagePath}?notification=sscl-test-file-sent`,
+      server: getServer(),
+      auth: authenticatedRequest
+    })
 
     expect(document.body).not.toHaveTextContent('received and verified')
   })
 
   it('sends a signed-out user to sign in without calling the backend', async () => {
-    const backendCalled = vi.fn()
-    stubBackend(() => {
-      backendCalled()
-      return HttpResponse.json(exchangeResult())
+    const requests = captureRequests({
+      mswServer,
+      method: 'post',
+      url: backendTestFileEndpoint,
+      respond: () => HttpResponse.json(exchangeResult())
     })
 
-    const response = await getServer().inject({
-      method: 'POST',
+    const { response } = await submitForm({
+      server: getServer(),
       url: testFilePath,
       payload: {}
     })
 
     expect(response.statusCode).toBe(302)
     expect(response.headers.location).toMatch(/^\/sign-in/)
-    expect(backendCalled).not.toHaveBeenCalled()
+    expect(requests).toHaveLength(0)
   })
 
   it.each([

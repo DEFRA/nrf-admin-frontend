@@ -11,7 +11,9 @@ describe('describeFailedSteps', () => {
       'push,list,pull',
       "pushing the test file, listing the push folder and pulling SSCL's files"
     ],
-    ['push,delete', 'pushing the test file']
+    ['push,delete', 'pushing the test file'],
+    ['constructor,__proto__,toString', ''],
+    ['__proto__,pull', "pulling SSCL's files"]
   ])('describes %j as %j', (failed, description) => {
     expect(describeFailedSteps(failed)).toBe(description)
   })

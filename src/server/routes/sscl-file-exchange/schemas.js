@@ -27,6 +27,7 @@ export const ssclTestExchangeSchema = joi
       .required()
   })
   .unknown()
+  // When the whole exchange is ok, the pushed filename and pulled files are required.
   .when('.ok', {
     is: true,
     then: joi
