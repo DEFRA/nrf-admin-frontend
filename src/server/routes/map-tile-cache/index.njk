@@ -11,8 +11,9 @@
     }) }}
   {% elif notification == 'tile-cache-error' %}
     {{ govukNotificationBanner({
+      role: 'alert',
       titleText: 'There is a problem',
-      html: '<p class="govuk-body">Failed to clear the map tile cache. Check the logs for details.</p>'
+      text: 'Failed to clear the map tile cache. Check the logs for details.'
     }) }}
   {% endif %}
 

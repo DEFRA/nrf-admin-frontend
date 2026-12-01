@@ -5,10 +5,6 @@
 {% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
 
 {% block content %}
-  {{ appHeading({
-    text: heading
-  }) }}
-
   {% if notification == 'quote-deleted' %}
     {{ govukNotificationBanner({
       type: 'success',
@@ -16,12 +12,14 @@
     }) }}
   {% elif notification == 'quote-delete-not-eligible' %}
     {{ govukNotificationBanner({
+      role: 'alert',
       text: 'This quote cannot be deleted because it was not created with an approved internal email address.'
     }) }}
   {% elif notification == 'quote-delete-error' %}
     {{ govukNotificationBanner({
+      role: 'alert',
       titleText: 'There is a problem',
-      html: '<p class="govuk-body">Failed to delete the quote. Check the logs for details.</p>'
+      text: 'Failed to delete the quote. Check the logs for details.'
     }) }}
   {% elif notification == 'quotes-deleted' %}
     {% set deletedQuotesCount = deletedCount | int %}
@@ -31,24 +29,32 @@
     }) }}
   {% elif notification == 'quotes-delete-partial' %}
     {{ govukNotificationBanner({
+      role: 'alert',
       titleText: 'There is a problem',
-      html: '<p class="govuk-body">' + (deletedCount | int) + ' of ' + (totalCount | int) + ' selected quotes were deleted. The rest could not be deleted — check the logs for details.</p>'
+      text: (deletedCount | int) + ' of ' + (totalCount | int) + ' selected quotes were deleted. The rest could not be deleted — check the logs for details.'
     }) }}
   {% elif notification == 'quotes-delete-failed' %}
     {{ govukNotificationBanner({
+      role: 'alert',
       titleText: 'There is a problem',
-      html: '<p class="govuk-body">No quotes were deleted. Check the logs for details.</p>'
+      text: 'No quotes were deleted. Check the logs for details.'
     }) }}
   {% elif notification == 'quotes-delete-not-eligible' %}
     {{ govukNotificationBanner({
+      role: 'alert',
       text: 'No quotes were deleted because they were not created with an approved internal email address.'
     }) }}
   {% elif notification == 'quotes-bulk-none-selected' %}
     {{ govukNotificationBanner({
+      role: 'alert',
       titleText: 'There is a problem',
-      html: '<p class="govuk-body">Select at least one quote to delete.</p>'
+      text: 'Select at least one quote to delete.'
     }) }}
   {% endif %}
+
+  {{ appHeading({
+    text: heading
+  }) }}
 
   {% if errorMessage %}
     {{ govukErrorSummary({

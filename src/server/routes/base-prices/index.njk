@@ -8,6 +8,7 @@
   {% if banner %}
     {{ govukNotificationBanner({
       type: banner.type,
+      role: 'alert',
       titleText: banner.titleText,
       text: banner.text
     }) }}
