@@ -27,7 +27,8 @@ export const ssclTestExchangeSchema = joi
       .required()
   })
   .unknown()
-  // When the whole exchange is ok, the pushed filename and pulled files are required.
+  // The success banner names the pushed file and counts the pulled files, so a
+  // success without them is an unexpected response, not a success.
   .when('.ok', {
     is: true,
     then: joi

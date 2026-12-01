@@ -179,9 +179,12 @@ describe('SSCL file exchange page', () => {
     expect(getByRole(document, 'alert')).toHaveTextContent(text)
   })
 
-  it('shows no success banner without a filename', async () => {
+  it.each([
+    ['a filename', 'received=2'],
+    ['a received count', `filename=${sentFilename}`]
+  ])('shows no success banner without %s', async (_case, param) => {
     const document = await loadPage({
-      requestUrl: `${pagePath}?notification=sscl-test-file-sent`,
+      requestUrl: `${pagePath}?notification=sscl-test-file-sent&${param}`,
       server: getServer(),
       auth: authenticatedRequest
     })

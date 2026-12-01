@@ -3,7 +3,7 @@
 {% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
 
 {% block content %}
-  {% if notification == notifications.sent and testFilename %}
+  {% if notification == notifications.sent and testFilename and receivedCount is defined %}
     {% set count = receivedCount | int %}
     {{ govukNotificationBanner({
       type: 'success',
