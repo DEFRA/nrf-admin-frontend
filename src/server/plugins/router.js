@@ -7,6 +7,7 @@ import { quotesBulkDelete } from '../routes/quotes/bulk-delete/index.js'
 import { basePrices } from '../routes/base-prices/index.js'
 import { inflationIndex } from '../routes/inflation-index/index.js'
 import { tileCache } from '../routes/map-tile-cache/index.js'
+import { ssclFileExchange } from '../routes/sscl-file-exchange/index.js'
 import { about } from '../routes/about/index.js'
 import { apiUploads } from '../routes/api/uploads/index.js'
 import { apiDataSync } from '../routes/api/data-sync/index.js'
@@ -31,6 +32,7 @@ export const router = {
         quoteDelete,
         quotesBulkDelete,
         tileCache,
+        ssclFileExchange,
         basePrices,
         inflationIndex,
         about,
