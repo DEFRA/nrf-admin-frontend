@@ -6,6 +6,9 @@ import { createLogger } from '../helpers/logging/logger.js'
 
 const logger = createLogger()
 
+const backendUrl = (endpointPath) =>
+  `${config.get('backend.apiUrl')}${endpointPath}`
+
 const backendHeaders = () =>
   buildServiceHeaders({
     traceHeaderName: config.get('tracing.header'),
@@ -14,20 +17,26 @@ const backendHeaders = () =>
 
 export const getRequestFromBackend = ({ endpointPath }) =>
   getRequestFromService({
-    url: `${config.get('backend.apiUrl')}${endpointPath}`,
+    url: backendUrl(endpointPath),
     headers: backendHeaders(),
     logger,
     errorMessage: 'Backend request failed'
   })
 
 /**
- * @param {object} params
- * @param {string} params.endpointPath - backend endpoint, e.g. /quotes/NRL-000001
- * @returns {Promise<object>} Wreck response with a parsed payload
+ * @typedef {{ endpointPath: string }} BackendRequest - endpointPath is the
+ *   backend endpoint, e.g. /quotes/NRL-000001
+ * @typedef {{ res: import('node:http').IncomingMessage, payload: unknown }} BackendResponse
+ *   A Wreck response with its payload parsed from JSON
+ */
+
+/**
+ * @param {BackendRequest} params
+ * @returns {Promise<BackendResponse>}
  */
 export const deleteRequestFromBackend = async ({ endpointPath }) => {
   try {
-    const url = `${config.get('backend.apiUrl')}${endpointPath}`
+    const url = backendUrl(endpointPath)
     const response = await Wreck.delete(url, {
       json: true,
       headers: backendHeaders()
@@ -35,6 +44,26 @@ export const deleteRequestFromBackend = async ({ endpointPath }) => {
     return response
   } catch (error) {
     logger.error(error, 'Backend delete request failed')
+    throw error
+  }
+}
+
+/**
+ * Posts to the backend with no request body.
+ * @param {BackendRequest & { timeoutMs: number }} params - timeoutMs is how
+ *   long to wait for the backend before giving up
+ * @returns {Promise<BackendResponse>}
+ */
+export const postRequestToBackend = async ({ endpointPath, timeoutMs }) => {
+  try {
+    const url = backendUrl(endpointPath)
+    return await Wreck.post(url, {
+      json: true,
+      headers: backendHeaders(),
+      timeout: timeoutMs
+    })
+  } catch (error) {
+    logger.error(error, 'Backend post request failed')
     throw error
   }
 }

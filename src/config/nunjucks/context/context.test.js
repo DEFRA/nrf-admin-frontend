@@ -68,6 +68,11 @@ describe('context and cache', () => {
               active: false
             },
             { href: '/map-tile-cache', text: 'Map tile cache', active: false },
+            {
+              href: '/sscl-file-exchange',
+              text: 'SSCL file exchange',
+              active: false
+            },
             { href: '/sign-out', text: 'Sign out' }
           ],
           serviceName: 'Nature Restoration Fund Admin',
@@ -156,6 +161,11 @@ describe('context and cache', () => {
               active: false
             },
             { href: '/map-tile-cache', text: 'Map tile cache', active: false },
+            {
+              href: '/sscl-file-exchange',
+              text: 'SSCL file exchange',
+              active: false
+            },
             { href: '/sign-out', text: 'Sign out' }
           ],
           serviceName: 'Nature Restoration Fund Admin',

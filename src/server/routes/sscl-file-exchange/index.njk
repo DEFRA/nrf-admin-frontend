@@ -1,0 +1,46 @@
+{% extends 'layouts/page.njk' %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+
+{% block content %}
+  {% if notification == notifications.sent and testFilename and receivedCount is defined %}
+    {% set count = receivedCount | int %}
+    {{ govukNotificationBanner({
+      type: 'success',
+      classes: 'govuk-!-text-break-word',
+      text: 'SSCL test file ' + testFilename + ' sent to SSCL. ' + count + ' file' + ('s' if count != 1 else '') + ' received and verified.'
+    }) }}
+  {% elif notification == notifications.problem %}
+    {{ govukNotificationBanner({
+      titleText: 'There is a problem',
+      role: 'alert',
+      text: 'The SSCL test file exchange had a problem' + (' with ' + failedSteps if failedSteps) + '. Check the backend logs for details.'
+    }) }}
+  {% elif notification == notifications.disabled %}
+    {{ govukNotificationBanner({
+      role: 'alert',
+      text: 'Sending SSCL test files is switched off in this environment.'
+    }) }}
+  {% elif notification == notifications.error %}
+    {{ govukNotificationBanner({
+      titleText: 'There is a problem',
+      role: 'alert',
+      text: 'Failed to send the SSCL test file. Check the logs for details.'
+    }) }}
+  {% endif %}
+
+  {{ appHeading({
+    text: heading
+  }) }}
+
+  <p class="govuk-body">Send a test file to SSCL and collect any files SSCL has left for NRF, to check the connection works.</p>
+
+  <form method="post" action="{{ testFilePath }}">
+    {% include "partials/csrf-token.njk" %}
+    {{ govukButton({
+      text: 'Send SSCL test file',
+      classes: 'govuk-button--secondary',
+      preventDoubleClick: true
+    }) }}
+  </form>
+{% endblock %}

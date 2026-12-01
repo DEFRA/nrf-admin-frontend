@@ -23,6 +23,7 @@ describe('#buildNavigation', () => {
       { text: 'Base prices', href: '/base-prices' },
       { text: 'Inflation index', href: '/inflation-index' },
       { text: 'Map tile cache', href: '/map-tile-cache' },
+      { text: 'SSCL file exchange', href: '/sscl-file-exchange' },
       { text: 'Sign out', href: '/sign-out' }
     ])
   })
@@ -32,6 +33,8 @@ describe('#buildNavigation', () => {
     ['/quote/NRL-000001', 'Quotes'],
     ['/quotes/delete', undefined],
     ['/map-tile-cache', 'Map tile cache'],
+    ['/sscl-file-exchange', 'SSCL file exchange'],
+    ['/sscl-file-exchange/test-file', 'SSCL file exchange'],
     ['/base-prices', 'Base prices'],
     ['/base-prices/12/change', 'Base prices'],
     ['/inflation-index', 'Inflation index'],
