@@ -182,7 +182,7 @@ describe('Home page', () => {
       url: '/?notification=quotes-bulk-none-selected',
       expectedText: ['Select at least one quote to delete.']
     }
-  ])('renders $description', async ({ url, expectedText }) => {
+  ])('announces $description', async ({ url, expectedText }) => {
     stubQuotesResponse(singleQuoteFixture)
 
     const document = await loadPage({
@@ -191,8 +191,9 @@ describe('Home page', () => {
       auth: authenticatedRequest
     })
 
+    const banner = getByRole(document, 'alert')
     for (const text of expectedText) {
-      expect(document.body).toHaveTextContent(text)
+      expect(banner).toHaveTextContent(text)
     }
   })
 

@@ -128,12 +128,12 @@ describe('Base prices page', () => {
     ['base-price-future-exists', 'there is already a base price'],
     ['base-price-taken-effect', 'can only be changed or deleted before'],
     ['base-price-error', 'The base price was not saved']
-  ])('shows the banner for %s', async (notification, text) => {
+  ])('announces the banner for %s', async (notification, text) => {
     stubBasePrices(edpWithHistory(pastBasePrice))
 
     const document = await loadBasePricesPage(`?notification=${notification}`)
 
-    expect(document.body).toHaveTextContent(text)
+    expect(getByRole(document, 'alert')).toHaveTextContent(text)
   })
 
   it('shows an error when the base prices cannot be loaded', async () => {
