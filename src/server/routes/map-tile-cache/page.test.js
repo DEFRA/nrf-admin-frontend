@@ -99,9 +99,9 @@ describe('Map tile cache page', () => {
       'Map tile cache cleared successfully. 3 tiles removed.'
     ],
     ['?notification=tile-cache-error', 'Failed to clear the map tile cache']
-  ])('shows the banner for %s', async (query, text) => {
+  ])('announces the banner for %s', async (query, text) => {
     const document = await loadTileCachePage(query)
 
-    expect(document.body).toHaveTextContent(text)
+    expect(getByRole(document, 'alert')).toHaveTextContent(text)
   })
 })

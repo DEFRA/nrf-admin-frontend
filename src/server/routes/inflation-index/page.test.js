@@ -165,14 +165,14 @@ describe('Inflation index page', () => {
     ['inflation-index-in-use', 'used to price a quote'],
     ['inflation-index-not-found', 'no longer exists'],
     ['inflation-index-error', 'The inflation index was not saved']
-  ])('shows the banner for %s', async (notification, text) => {
+  ])('announces the banner for %s', async (notification, text) => {
     stubInflationIndexes({ mswServer, inflationIndexes: [liveIndex] })
 
     const document = await loadInflationIndexPage(
       `?notification=${notification}`
     )
 
-    expect(document.body).toHaveTextContent(text)
+    expect(getByRole(document, 'alert')).toHaveTextContent(text)
   })
 
   it('shows an error when the inflation indexes cannot be loaded', async () => {
