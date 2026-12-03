@@ -1,8 +1,9 @@
 import { planningTypeText } from './planning-type-text.js'
+import { fullPlanningPermissionText } from '#/test-utils/fixtures/quotes.js'
 
 describe('planningTypeText', () => {
   it.each([
-    ['full-planning-permission', 'Full planning permission'],
+    ['full-planning-permission', fullPlanningPermissionText],
     ['outline-planning-permission', 'Outline planning permission'],
     ['legacy-type', 'legacy-type'],
     [null, null]

@@ -238,3 +238,15 @@ export const quoteWithRequestToUseFixture = {
   commitmentCertificateCreatedAt: '2026-10-02T09:00:00.000Z',
   ...requestToUseAnswers
 }
+
+// When the commitment certificate was created, for a quote that has one but
+// was certified before request to use details were saved
+export const certificateCreatedAt = '2026-01-02T14:30:00.000Z'
+
+// How the quote pages show singleQuoteFixture's planning type
+export const fullPlanningPermissionText = 'Full planning permission'
+
+// The request to use address as the developer tab shows it, one line per row
+export const requestToUseAddressHtml = Object.values(
+  requestToUseAnswers.address
+).join('<br>')

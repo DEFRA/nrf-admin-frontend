@@ -1,8 +1,14 @@
 import { getAmendmentRows, getDeveloperDetails } from './developer-details.js'
 import {
+  certificateCreatedAt,
   quoteWithRequestToUseFixture,
+  requestToUseAddressHtml,
   singleQuoteFixture
 } from '#/test-utils/fixtures/quotes.js'
+
+const { user, organisation, developerFullName, amendment } =
+  quoteWithRequestToUseFixture
+const creatorEmail = singleQuoteFixture[0].email.address
 import { summaryListRowText } from '#/test-utils/summary-list-row-text.js'
 
 describe('getDeveloperDetails', () => {
@@ -11,15 +17,15 @@ describe('getDeveloperDetails', () => {
 
     expect(status).toBe('completed')
     expect(summaryListRowText(rows)).toEqual({
-      'Quote originally created by': 'developer@housebuilder.com',
-      'Completed by': 'Sam Developer',
-      'Email address': 'signed.in@housebuilder.com',
-      'Defra ID': 'defra-user-1',
+      'Quote originally created by': creatorEmail,
+      'Completed by': `${user.firstName} ${user.lastName}`,
+      'Email address': user.email,
+      'Defra ID': user.defraId,
       'Requesting to use the levy as': 'Agent',
-      Organisation: 'Housebuilder Ltd',
-      'Organisation Defra ID': 'defra-org-1',
-      'Developer name': 'Trevor Barker',
-      Address: '2 Test Road<br>Floor 3<br>Leeds<br>West Yorkshire<br>LS1 1AA'
+      Organisation: organisation.name,
+      'Organisation Defra ID': organisation.defraId,
+      'Developer name': developerFullName,
+      Address: requestToUseAddressHtml
     })
   })
 
@@ -58,7 +64,7 @@ describe('getDeveloperDetails', () => {
   })
 
   it.each([
-    ['not-recorded', '2026-01-02T14:30:00.000Z'],
+    ['not-recorded', certificateCreatedAt],
     ['not-completed', null]
   ])(
     'reports %s with only the quote creator when no user completed request to use',
@@ -71,7 +77,7 @@ describe('getDeveloperDetails', () => {
 
       expect(details.status).toBe(status)
       expect(summaryListRowText(details.rows)).toEqual({
-        'Quote originally created by': 'developer@housebuilder.com'
+        'Quote originally created by': creatorEmail
       })
     }
   )
@@ -84,7 +90,7 @@ describe('getAmendmentRows', () => {
     ).toEqual({
       'Amendment to an existing planning permission': 'Yes',
       'Original permission committed to the levy': 'Yes',
-      'Original NRL reference': 'NRL-000042'
+      'Original NRL reference': amendment.originalNrlReference
     })
   })
 

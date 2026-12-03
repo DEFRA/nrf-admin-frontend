@@ -3,7 +3,9 @@ import { addressAnswerHtml, yesNo } from '@defra/nrf-library'
 const relationshipLabels = { employee: 'Employee', agent: 'Agent' }
 
 /**
- * @typedef {{ text?: string, html?: string }} SummaryListValue
+ * @typedef {import('#/server/common/types/summary-list.js').SummaryListValue} SummaryListValue
+ * @typedef {import('#/server/common/types/summary-list.js').SummaryListRow} SummaryListRow
+ * @typedef {import('#/server/common/types/quote.js').Quote} Quote
  */
 
 /**
@@ -14,7 +16,7 @@ const asText = (text) => ({ text })
 
 /**
  * @param {Array<[string, SummaryListValue]>} answers - key and value pairs
- * @returns {Array<{ key: { text: string }, value: SummaryListValue }>} summary list rows, omitting answers that do not apply
+ * @returns {SummaryListRow[]} summary list rows, omitting answers that do not apply
  */
 const toRows = (answers) =>
   answers
@@ -22,7 +24,7 @@ const toRows = (answers) =>
     .map(([key, value]) => ({ key: { text: key }, value }))
 
 /**
- * @param {object} quote - the quote as the backend returns it
+ * @param {Quote} quote - the quote as the backend returns it
  * @returns {Array<[string, SummaryListValue]>} who completed request to use and the developer they gave
  */
 const requestToUseAnswers = ({
@@ -48,7 +50,7 @@ const requestToUseAnswers = ({
 ]
 
 /**
- * @param {object} quote - the quote as the backend returns it
+ * @param {Quote} quote - the quote as the backend returns it
  * @returns {'completed' | 'not-recorded' | 'not-completed'} whether request to use was completed, and if so whether its details were saved
  */
 const requestToUseStatus = (quote) => {
@@ -62,8 +64,8 @@ const requestToUseStatus = (quote) => {
  * The email the quote was created with, then who completed request to use and
  * the developer they gave. A quote whose certificate was created before these
  * were saved has none to show.
- * @param {object} quote - the quote as the backend returns it
- * @returns {{ status: 'completed' | 'not-recorded' | 'not-completed', rows: Array<object> }}
+ * @param {Quote} quote - the quote as the backend returns it
+ * @returns {{ status: 'completed' | 'not-recorded' | 'not-completed', rows: SummaryListRow[] }}
  */
 export function getDeveloperDetails(quote) {
   const status = requestToUseStatus(quote)
@@ -79,8 +81,8 @@ export function getDeveloperDetails(quote) {
 /**
  * The planning amendment answers given in request to use, omitting those that
  * do not apply.
- * @param {object} quote - the quote as the backend returns it
- * @returns {Array<{ key: { text: string }, value: SummaryListValue }>}
+ * @param {Quote} quote - the quote as the backend returns it
+ * @returns {SummaryListRow[]}
  */
 export const getAmendmentRows = ({ amendment }) =>
   toRows([

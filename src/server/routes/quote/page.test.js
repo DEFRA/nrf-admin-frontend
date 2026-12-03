@@ -11,10 +11,13 @@ import { setupTestServer } from '#/test-utils/setup-test-server.js'
 import { setupMswServer } from '#/test-utils/setup-msw-server.js'
 import { loadPage, authenticatedRequest } from '#/test-utils/load-page.js'
 import {
+  certificateCreatedAt,
+  fullPlanningPermissionText,
   singleQuoteFixture,
   multipleQuotesFixture,
   quoteWithLevyHistoryFixture,
   quoteWithRequestToUseFixture,
+  requestToUseAddressHtml,
   ineligibleQuoteFixture
 } from '#/test-utils/fixtures/quotes.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
@@ -65,7 +68,7 @@ describe('Quote page', () => {
     const document = await loadQuotePageWithQuotes([
       {
         ...singleQuoteFixture[0],
-        commitmentCertificateCreatedAt: '2026-01-02T14:30:00.000Z'
+        commitmentCertificateCreatedAt: certificateCreatedAt
       }
     ])
 
@@ -97,7 +100,7 @@ describe('Quote page', () => {
     const panel = within(document.getElementById('details-and-dates'))
     expect(panel.getByText('Quote created')).toBeInTheDocument()
     expect(document.body).toHaveTextContent('23 Mar 2026 at 00:00')
-    expect(panel.getByText('Full planning permission')).toBeInTheDocument()
+    expect(panel.getByText(fullPlanningPermissionText)).toBeInTheDocument()
     expect(document.body).toHaveTextContent('Commitment certificate created at')
     expect(queryByText(document, 'Date submitted')).not.toBeInTheDocument()
   })
@@ -240,7 +243,9 @@ describe('Quote page', () => {
     expect(panel).toHaveTextContent(
       'Original permission committed to the levy Yes'
     )
-    expect(panel).toHaveTextContent('Original NRL reference NRL-000042')
+    expect(panel).toHaveTextContent(
+      `Original NRL reference ${quoteWithRequestToUseFixture.amendment.originalNrlReference}`
+    )
   })
 
   describe('developer tab', () => {
@@ -267,36 +272,38 @@ describe('Quote page', () => {
         quoteWithRequestToUseFixture
       )
 
+      const { user, organisation, developerFullName } =
+        quoteWithRequestToUseFixture
       expect(panel).toHaveTextContent(
-        'Quote originally created by developer@housebuilder.com'
+        `Quote originally created by ${quoteWithRequestToUseFixture.email.address}`
       )
-      expect(panel).toHaveTextContent('Completed by Sam Developer')
       expect(panel).toHaveTextContent(
-        'Email address signed.in@housebuilder.com'
+        `Completed by ${user.firstName} ${user.lastName}`
       )
-      expect(panel).toHaveTextContent('Defra ID defra-user-1')
+      expect(panel).toHaveTextContent(`Email address ${user.email}`)
+      expect(panel).toHaveTextContent(`Defra ID ${user.defraId}`)
       expect(panel).toHaveTextContent('Requesting to use the levy as Agent')
-      expect(panel).toHaveTextContent('Organisation Housebuilder Ltd')
-      expect(panel).toHaveTextContent('Organisation Defra ID defra-org-1')
-      expect(panel).toHaveTextContent('Developer name Trevor Barker')
+      expect(panel).toHaveTextContent(`Organisation ${organisation.name}`)
+      expect(panel).toHaveTextContent(
+        `Organisation Defra ID ${organisation.defraId}`
+      )
+      expect(panel).toHaveTextContent(`Developer name ${developerFullName}`)
       expect(
         within(panel).getByText('Address', { selector: 'dt' })
           .nextElementSibling
-      ).toContainHTML(
-        '2 Test Road<br>Floor 3<br>Leeds<br>West Yorkshire<br>LS1 1AA'
-      )
+      ).toContainHTML(requestToUseAddressHtml)
       expect(panel).not.toHaveTextContent('Amendment')
     })
 
     it('says the details were not recorded when the certificate predates them', async () => {
       const panel = await loadDeveloperDetailsPanel({
         ...singleQuoteFixture[0],
-        commitmentCertificateCreatedAt: '2026-01-02T14:30:00.000Z',
+        commitmentCertificateCreatedAt: certificateCreatedAt,
         user: null
       })
 
       expect(panel).toHaveTextContent(
-        'Quote originally created by developer@housebuilder.com'
+        `Quote originally created by ${singleQuoteFixture[0].email.address}`
       )
       expect(panel).toHaveTextContent(
         'Not recorded. The commitment certificate was created before request to use details were saved.'

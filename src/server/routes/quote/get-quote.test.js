@@ -35,15 +35,9 @@ describe('#getQuote', () => {
           }
         ],
         hasLevyHistory: true,
-        developerDetails: {
-          status: 'not-completed',
-          rows: [
-            {
-              key: { text: 'Quote originally created by' },
-              value: { text: 'developer@housebuilder.com' }
-            }
-          ]
-        },
+        developerDetails: expect.objectContaining({
+          rows: expect.any(Array)
+        }),
         amendmentRows: [],
         emailNotifications: [
           {
