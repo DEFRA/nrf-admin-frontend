@@ -53,7 +53,21 @@ export async function getInflationIndexHistory() {
 }
 
 /**
- * @param {object} body Fields for the impact assessor POST /inflation-indexes, in camelCase
+ * The fields of an inflation index the impact assessor saves, in camelCase.
+ * The charging year is fixed once added, so a change leaves it out.
+ * @typedef {object} InflationIndexFields
+ * @property {number} [chargingYear]
+ * @property {number} cilIndex
+ * @property {string} requestor
+ * @property {string} jiraTicket
+ * @property {string} comment
+ * @property {string} staffId
+ * @property {string} staffFullName
+ * @property {string} staffEmail
+ */
+
+/**
+ * @param {InflationIndexFields} body the body for the impact assessor POST /inflation-indexes
  */
 export async function addInflationIndex(body) {
   const { payload, ...failure } = await callImpactAssessor({
@@ -68,7 +82,7 @@ export async function addInflationIndex(body) {
 /**
  * @param {object} params
  * @param {string} params.id
- * @param {object} params.changes Fields for the impact assessor PATCH /inflation-indexes/{id}, in camelCase
+ * @param {InflationIndexFields} params.changes the body for the impact assessor PATCH /inflation-indexes/{id}
  */
 export async function updateInflationIndex({ id, changes }) {
   const { payload, ...failure } = await callImpactAssessor({

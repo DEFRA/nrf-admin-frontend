@@ -9,11 +9,23 @@ import { getAmendmentRows, getDeveloperDetails } from './developer-details.js'
 const logger = createLogger()
 
 /**
+ * A quote from the backend, with what the quote page shows added.
+ * @typedef {import('#/server/common/types/quote.js').Quote & {
+ *   edps: Array<import('#/server/common/types/quote.js').Edp & { levyHistory: import('#/server/common/helpers/build-levy-history.js').LevyHistoryEntry[] }>,
+ *   hasLevyHistory: boolean,
+ *   developerDetails: ReturnType<typeof getDeveloperDetails>,
+ *   amendmentRows: import('#/server/common/types/summary-list.js').SummaryListRow[],
+ *   emailNotifications: Array<import('#/server/common/types/quote.js').EmailNotification & { statusTag: { text: string, classes: string } }>,
+ *   deleteEligible: boolean
+ * }} QuotePage
+ */
+
+/**
  * The admin app reads quotes from the list endpoint — the per-quote endpoint
  * requires a Bearer token the admin session doesn't hold.
  *
  * @param {string} reference - NRL reference, e.g. NRL-000001
- * @returns {Promise<{ quote: object | null } | { errorMessage: string }>}
+ * @returns {Promise<{ quote: QuotePage | null } | { errorMessage: string }>}
  */
 export async function getQuote(reference) {
   try {

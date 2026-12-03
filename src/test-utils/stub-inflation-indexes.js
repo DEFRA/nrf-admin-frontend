@@ -10,7 +10,7 @@ export const inflationIndexesEndpoint = `${config.get('impactAssessor.apiUrl')}/
  *
  * @param {object} params
  * @param {import('msw/node').SetupServer} params.mswServer
- * @param {object[]} params.inflationIndexes
+ * @param {import('#/server/common/services/impact-assessor-inflation-index.js').InflationIndex[]} params.inflationIndexes
  */
 export const stubInflationIndexes = ({ mswServer, inflationIndexes }) =>
   mswServer.use(
@@ -25,7 +25,7 @@ export const stubInflationIndexes = ({ mswServer, inflationIndexes }) =>
  *
  * @param {object} params
  * @param {import('msw/node').SetupServer} params.mswServer
- * @param {object[]} params.history
+ * @param {import('#/server/common/services/impact-assessor-inflation-index.js').InflationIndexHistoryEntry[]} params.history
  */
 export const stubInflationIndexHistory = ({ mswServer, history }) =>
   mswServer.use(

@@ -16,7 +16,7 @@
  * hoists above.
  *
  * @param {import('#/config/config.js').config} config - the real config
- * @returns {object} config with prod environment + patterns overlaid
+ * @returns {{ config: { get: (key: string) => unknown } }} config with prod environment + patterns overlaid
  */
 export const productionDeleteEligibilityConfig = (config) => ({
   config: {

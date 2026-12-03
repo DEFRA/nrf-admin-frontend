@@ -18,7 +18,7 @@ import { addSeconds } from 'date-fns'
  * @property {string} accessToken
  * @property {string} refreshToken
  * @property {number} expiresIn
- * @property {object} claims
+ * @property {{ oid: string, name: string, email?: string, preferred_username?: string, login_hint: string }} claims - the ID token claims the session is built from
  */
 
 /**
