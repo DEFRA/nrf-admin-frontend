@@ -12,7 +12,7 @@
  */
 
 /**
- * @param {object} calculation a current or previous calculation from the backend
+ * @param {import('#/server/common/types/quote.js').LevyCalculation} calculation a current or previous calculation from the backend
  * @returns {LevyHistoryEntry}
  */
 const toHistoryEntry = (calculation) => ({
@@ -32,7 +32,7 @@ const toHistoryEntry = (calculation) => ({
 /**
  * Every levy calculation for an EDP, the current one and the earlier ones in a
  * single list, most recently calculated first.
- * @param {{ levyGbp: object, previousLevyCalculations?: object[] }} edp
+ * @param {import('#/server/common/types/quote.js').Edp} edp
  * @returns {LevyHistoryEntry[]}
  */
 export const buildLevyHistory = ({ levyGbp, previousLevyCalculations }) =>

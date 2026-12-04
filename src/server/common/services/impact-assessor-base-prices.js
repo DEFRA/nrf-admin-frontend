@@ -33,7 +33,21 @@ export async function getBasePrices() {
 }
 
 /**
- * @param {object} body Fields for the impact assessor POST /base-prices, in camelCase
+ * The fields of a base price the impact assessor saves, in camelCase.
+ * @typedef {object} BasePriceFields
+ * @property {number} edpId
+ * @property {number} basePrice
+ * @property {string} effectiveFrom ISO date-time
+ * @property {string} requestor
+ * @property {string} jiraTicket
+ * @property {string} comment
+ * @property {string} staffId
+ * @property {string} staffFullName
+ * @property {string} staffEmail
+ */
+
+/**
+ * @param {BasePriceFields} body the body for the impact assessor POST /base-prices
  */
 export async function addBasePrice(body) {
   const { payload, ...failure } = await callImpactAssessor({
@@ -48,7 +62,7 @@ export async function addBasePrice(body) {
 /**
  * @param {object} params
  * @param {number} params.id
- * @param {object} params.changes Fields for the impact assessor PATCH /base-prices/{id}, in camelCase
+ * @param {Omit<BasePriceFields, 'edpId'>} params.changes the body for the impact assessor PATCH /base-prices/{id}
  */
 export async function updateBasePrice({ id, changes }) {
   const { payload, ...failure } = await callImpactAssessor({
