@@ -35,6 +35,10 @@ describe('#getQuote', () => {
           }
         ],
         hasLevyHistory: true,
+        developerDetails: expect.objectContaining({
+          rows: expect.any(Array)
+        }),
+        amendmentRows: [],
         emailNotifications: [
           {
             ...singleQuoteFixture[0].emailNotifications[0],

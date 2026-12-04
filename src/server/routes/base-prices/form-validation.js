@@ -1,7 +1,7 @@
 import Joi from 'joi'
+import { sanitizedText } from '@defra/nrf-library'
 
 import { validateJiraTicket } from '#/server/common/helpers/jira-ticket.js'
-import { sanitizedText } from '#/server/common/helpers/sanitized-text.js'
 import { toErrors } from '#/server/common/helpers/to-errors.js'
 import {
   MAX_COMMENT_LENGTH,
@@ -30,9 +30,13 @@ export const basePriceFormPayloadSchema = Joi.object({
   'effectiveFrom-month': field(MAX_DATE_PART_LENGTH),
   'effectiveFrom-year': field(MAX_DATE_PART_LENGTH),
   effectiveFromTime: field(MAX_TIME_INPUT_LENGTH),
-  requestor: sanitizedText(MAX_REQUESTOR_LENGTH * TEXT_INPUT_HEADROOM),
+  requestor: sanitizedText(MAX_REQUESTOR_LENGTH * TEXT_INPUT_HEADROOM)
+    .allow('')
+    .default(''),
   jiraTicket: field(MAX_JIRA_TICKET_INPUT_LENGTH),
   comment: sanitizedText(MAX_COMMENT_LENGTH * TEXT_INPUT_HEADROOM)
+    .allow('')
+    .default('')
 })
 
 /**

@@ -200,3 +200,53 @@ export const quoteWithLevyHistoryFixture = {
     levyAmountInflationAdjusted: 31000
   }
 }
+
+// The request to use answers the backend returns once a user has completed
+// request to use under an organisation, for an amendment to a permission that
+// was committed to the levy
+export const requestToUseAnswers = {
+  userId: 'f3b1c2d4-0000-4000-8000-000000000001',
+  user: {
+    id: 'f3b1c2d4-0000-4000-8000-000000000001',
+    defraId: 'defra-user-1',
+    email: 'signed.in@housebuilder.com',
+    firstName: 'Sam',
+    lastName: 'Developer'
+  },
+  organisation: {
+    defraId: 'defra-org-1',
+    name: 'Housebuilder Ltd',
+    relationshipType: 'agent'
+  },
+  developerFullName: 'Trevor Barker',
+  address: {
+    addressLine1: '2 Test Road',
+    addressLine2: 'Floor 3',
+    townOrCity: 'Leeds',
+    county: 'West Yorkshire',
+    postcode: 'LS1 1AA'
+  },
+  amendment: {
+    isAmendment: true,
+    isOriginalNrl: true,
+    originalNrlReference: 'NRL-000042'
+  }
+}
+
+export const quoteWithRequestToUseFixture = {
+  ...singleQuoteFixture[0],
+  commitmentCertificateCreatedAt: '2026-10-02T09:00:00.000Z',
+  ...requestToUseAnswers
+}
+
+// When the commitment certificate was created, for a quote that has one but
+// was certified before request to use details were saved
+export const certificateCreatedAt = '2026-01-02T14:30:00.000Z'
+
+// How the quote pages show singleQuoteFixture's planning type
+export const fullPlanningPermissionText = 'Full planning permission'
+
+// The request to use address as the developer tab shows it, one line per row
+export const requestToUseAddressHtml = Object.values(
+  requestToUseAnswers.address
+).join('<br>')

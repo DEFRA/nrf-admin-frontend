@@ -42,7 +42,7 @@
               } if quote.createdAt,
               {
                 key: { text: "Planning application type" },
-                value: { text: quote.planningType }
+                value: { text: quote.planningType | planningTypeText }
               } if quote.planningType,
               {
                 key: { text: "Boundary type" },
@@ -52,7 +52,7 @@
                 key: { text: "Commitment certificate created at" },
                 value: { text: (quote.commitmentCertificateCreatedAt | formatDateTime) if quote.commitmentCertificateCreatedAt else "Not created" }
               }
-            ]
+            ].concat(quote.amendmentRows)
           }) }}
         {% endset %}
 
@@ -133,6 +133,16 @@
           {% endif %}
         {% endset %}
 
+        {% set developerDetailsPanel %}
+          <h2 class="govuk-heading-m govuk-visually-hidden">Developer</h2>
+          {{ govukSummaryList({ rows: quote.developerDetails.rows }) }}
+          {% if quote.developerDetails.status === "not-recorded" %}
+            <p class="govuk-body">Not recorded. The commitment certificate was created before request to use details were saved.</p>
+          {% elif quote.developerDetails.status === "not-completed" %}
+            <p class="govuk-body">Request to use has not been completed for this quote.</p>
+          {% endif %}
+        {% endset %}
+
         {% set edpsPanel %}
           {% if quote.edps and quote.edps.length %}
             {% for edp in quote.edps %}
@@ -157,6 +167,7 @@
           items: [
             { label: "Details & dates", id: "details-and-dates", panel: { html: detailsPanel } },
             { label: "Levy", id: "quote", panel: { html: quotePanel } },
+            { label: "Developer", id: "developer", panel: { html: developerDetailsPanel } },
             { label: "Emails sent", id: "emails-sent", panel: { html: emailsPanel } },
             { label: "EDPs", id: "edps", panel: { html: edpsPanel } }
           ]
