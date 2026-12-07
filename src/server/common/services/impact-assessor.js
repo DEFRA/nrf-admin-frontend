@@ -70,7 +70,7 @@ const apiKeyHeaders = () =>
  * @param {object} params
  * @param {'get' | 'post' | 'patch' | 'delete'} params.method
  * @param {string} params.path
- * @param {object} [params.body]
+ * @param {Record<string, unknown>} [params.body] the JSON body, in camelCase
  * @param {string} params.action Describes the call in log messages
  * @returns {Promise<{ payload?: any, error?: string, statusCode?: number, detail?: string, code?: string }>}
  */

@@ -12,7 +12,7 @@ import { loadPageWithCookie } from './load-page.js'
  * @param {(payload: Record<string, string>) => Promise<{ cookie: string }>} params.submitAddForm Submits the form with the overrides applied
  * @param {string} params.formUrl
  * @param {import('@hapi/hapi').Server} params.server
- * @param {object} params.auth
+ * @param {import('@hapi/hapi').ServerInjectOptions['auth']} params.auth
  */
 export async function expectAddFormShowsRequestorAndJiraTicketProblems({
   submitAddForm,

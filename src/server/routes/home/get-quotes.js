@@ -28,7 +28,7 @@ const transformQuotes = (quotes) =>
   }))
 
 /**
- * @returns {Promise<{ quotes: object[] } | { errorMessage: string }>}
+ * @returns {Promise<{ quotes: Array<import('#/server/common/types/quote.js').Quote & { deleteEligible: boolean }> } | { errorMessage: string }>}
  */
 export async function getQuotes() {
   try {
