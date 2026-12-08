@@ -49,16 +49,10 @@
                 value: { text: quote.boundary.userInputType ~ (" (" ~ quote.boundary.filename ~ ")" if quote.boundary.userInputType === "upload" and quote.boundary.filename else "") }
               } if quote.boundary and quote.boundary.userInputType,
               {
-                key: { text: "Commitment certificate created at" },
-                value: { text: quote.commitmentCertificateCreatedAt | formatDateTime({ shortMonth: true, noValuePlaceholder: "Not created" }) },
-                actions: {
-                  items: [{
-                    href: commitmentCertificateUrl,
-                    text: "View",
-                    visuallyHiddenText: "commitment certificate (opens in new tab)",
-                    attributes: { target: "_blank", rel: "noopener noreferrer" }
-                  }]
-                } if commitmentCertificateUrl
+                key: { text: "Commitment certificate" },
+                value: {
+                  html: ('<a class="govuk-link" href="' ~ commitmentCertificateUrl ~ '" target="_blank" rel="noopener noreferrer">View<span class="govuk-visually-hidden"> commitment certificate (opens in new tab)</span></a> (created ' ~ (quote.commitmentCertificateCreatedAt | formatDateTime({ shortMonth: true })) ~ ')') if commitmentCertificateUrl else "Not created"
+                }
               }
             ].concat(quote.amendmentRows)
           }) }}

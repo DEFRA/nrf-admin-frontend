@@ -72,8 +72,8 @@ describe('Quote page', () => {
       }
     ])
 
-    expect(document.body).toHaveTextContent('Commitment certificate created at')
-    expect(document.body).toHaveTextContent('2 Jan 2026 at 14:30')
+    expect(document.body).toHaveTextContent('Commitment certificate')
+    expect(document.body).toHaveTextContent('(created 2 Jan 2026 at 14:30)')
   })
 
   it('shows Not created when no commitment certificate has been created', async () => {
@@ -82,7 +82,7 @@ describe('Quote page', () => {
     ])
 
     expect(document.body).toHaveTextContent(
-      'Commitment certificate created at Not created'
+      'Commitment certificate Not created'
     )
   })
 
@@ -127,7 +127,7 @@ describe('Quote page', () => {
     expect(panel.getByText('Quote created')).toBeInTheDocument()
     expect(document.body).toHaveTextContent('23 Mar 2026 at 00:00')
     expect(panel.getByText(fullPlanningPermissionText)).toBeInTheDocument()
-    expect(document.body).toHaveTextContent('Commitment certificate created at')
+    expect(document.body).toHaveTextContent('Commitment certificate')
     expect(queryByText(document, 'Date submitted')).not.toBeInTheDocument()
   })
 
