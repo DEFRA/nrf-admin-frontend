@@ -50,7 +50,15 @@
               } if quote.boundary and quote.boundary.userInputType,
               {
                 key: { text: "Commitment certificate created at" },
-                value: { text: quote.commitmentCertificateCreatedAt | formatDateTime({ shortMonth: true, noValuePlaceholder: "Not created" }) }
+                value: { text: quote.commitmentCertificateCreatedAt | formatDateTime({ shortMonth: true, noValuePlaceholder: "Not created" }) },
+                actions: {
+                  items: [{
+                    href: commitmentCertificateUrl,
+                    text: "View",
+                    visuallyHiddenText: "commitment certificate (opens in new tab)",
+                    attributes: { target: "_blank", rel: "noopener noreferrer" }
+                  }]
+                } if commitmentCertificateUrl
               }
             ].concat(quote.amendmentRows)
           }) }}

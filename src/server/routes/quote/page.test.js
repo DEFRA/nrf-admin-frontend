@@ -86,6 +86,32 @@ describe('Quote page', () => {
     )
   })
 
+  it('links to the public commitment certificate once one has been created', async () => {
+    const document = await loadQuotePageWithQuotes([
+      {
+        ...singleQuoteFixture[0],
+        commitmentCertificateCreatedAt: certificateCreatedAt
+      }
+    ])
+
+    expect(
+      getByRole(document, 'link', { name: /commitment certificate/ })
+    ).toHaveAttribute(
+      'href',
+      'http://localhost:3000/request-to-use/commitment-certificate/NRL-000001'
+    )
+  })
+
+  it('has no commitment certificate link before one has been created', async () => {
+    const document = await loadQuotePageWithQuotes([
+      { ...singleQuoteFixture[0], commitmentCertificateCreatedAt: null }
+    ])
+
+    expect(
+      queryByRole(document, 'link', { name: /commitment certificate/ })
+    ).toBeNull()
+  })
+
   it('renders a back link to the quotes list', async () => {
     const document = await loadQuotePageWithQuotes(singleQuoteFixture)
 

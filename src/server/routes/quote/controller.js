@@ -1,5 +1,6 @@
 import Boom from '@hapi/boom'
 
+import { config } from '#/config/config.js'
 import { getQuote } from './get-quote.js'
 
 export const quoteController = {
@@ -13,7 +14,13 @@ export const quoteController = {
       })
     }
 
+    const commitmentCertificateUrl = result.quote
+      ?.commitmentCertificateCreatedAt
+      ? `${config.get('frontend.publicUrl')}/request-to-use/commitment-certificate/${encodeURIComponent(reference)}`
+      : null
+
     return h.view('quote/index', {
+      commitmentCertificateUrl,
       pageTitle: `Quote ${reference}`,
       heading: `Quote ${reference}`,
       ...result

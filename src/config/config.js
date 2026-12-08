@@ -294,6 +294,12 @@ export const config = convict({
       default: 'http://localhost:3000',
       env: 'NRF_FRONTEND_API_URL'
     },
+    publicUrl: {
+      doc: 'Public base URL of the NRF frontend, used for links opened in a browser',
+      format: String,
+      default: 'http://localhost:3000',
+      env: 'NRF_FRONTEND_PUBLIC_URL'
+    },
     apiKey: {
       doc: 'Service-to-service x-api-key sent to the frontend /admin/* endpoints',
       format: requireInProduction('FRONTEND_API_KEY'),
