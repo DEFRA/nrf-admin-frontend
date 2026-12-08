@@ -33,7 +33,7 @@
         {% set tableRows = (tableRows.push([
           { text: quote.reference },
           { text: quote.email.address },
-          { text: quote.createdAt | govukDate },
+          { text: quote.createdAt | formatDate },
           { text: "Yes" if quote.disableAnalyticsAudit else "No" }
         ]), tableRows) %}
       {% endfor %}
