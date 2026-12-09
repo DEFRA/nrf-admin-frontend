@@ -1,23 +1,34 @@
-import joi from 'joi'
+import { createLogger } from '#/server/common/helpers/logging/logger.js'
+import {
+  maxTestFileBytes,
+  ssclNotifications,
+  ssclPulledFilesFlashKey,
+  ssclTestFilePath,
+  ssclTestFileTypes
+} from './constants.js'
+import { ssclPulledFilesSchema } from './schemas.js'
+import { describeFailedSteps } from './steps.js'
 
-import { ssclNotifications, ssclTestFilePath } from './constants.js'
-import { describeFailedSteps, ssclTestFileSteps } from './steps.js'
+const logger = createLogger()
+const bytesPerMb = 1024 * 1024
 
-const stepPattern = ssclTestFileSteps.join('|')
+/**
+ * The files received in the last exchange, from the flash. Anything not in
+ * the shape written is dropped rather than shown.
+ * @param {import('@hapi/hapi').Request} request
+ */
+const takePulledFiles = (request) => {
+  const { value, error } = ssclPulledFilesSchema.validate(
+    request.yar.flash(ssclPulledFilesFlashKey) ?? []
+  )
+  if (error) {
+    logger.warn(error, 'Ignoring unexpected SSCL received files in the session')
+    return []
+  }
+  return value
+}
 
 export const ssclFileExchangeController = {
-  options: {
-    validate: {
-      query: joi.object({
-        notification: joi.string().valid(...Object.values(ssclNotifications)),
-        filename: joi.string().pattern(/^rainv_NRLINV_\d{14}\.dat\.pgp$/),
-        received: joi.number().integer().min(0),
-        failed: joi
-          .string()
-          .pattern(new RegExp(`^(${stepPattern})(,(${stepPattern}))*$`))
-      })
-    }
-  },
   handler(request, h) {
     const { notification, filename, received, failed } = request.query
     return h.view('sscl-file-exchange/index', {
@@ -28,7 +39,12 @@ export const ssclFileExchangeController = {
       testFilePath: ssclTestFilePath,
       testFilename: filename,
       receivedCount: received,
-      failedSteps: describeFailedSteps(failed)
+      failedSteps: describeFailedSteps(failed),
+      fileTypeItems: Object.entries(ssclTestFileTypes).map(
+        ([value, text], index) => ({ value, text, checked: index === 0 })
+      ),
+      maxTestFileMb: maxTestFileBytes / bytesPerMb,
+      pulledFiles: takePulledFiles(request)
     })
   }
 }
