@@ -33,6 +33,10 @@
       {% else %}
         {% set journeyLabels = { quote: "Quote journey", request_to_use: "Request to use journey" } %}
 
+        {% set commitmentCertificateValue %}
+          <a class="govuk-link" href="{{ commitmentCertificateUrl }}" target="_blank" rel="noopener noreferrer">View<span class="govuk-visually-hidden"> commitment certificate (opens in new tab)</span></a> (created {{ quote.commitmentCertificateCreatedAt | formatDateTime({ shortMonth: true }) }})
+        {% endset %}
+
         {% set detailsPanel %}
           {{ govukSummaryList({
             rows: [
@@ -50,9 +54,7 @@
               } if quote.boundary and quote.boundary.userInputType,
               {
                 key: { text: "Commitment certificate" },
-                value: {
-                  html: ('<a class="govuk-link" href="' ~ commitmentCertificateUrl ~ '" target="_blank" rel="noopener noreferrer">View<span class="govuk-visually-hidden"> commitment certificate (opens in new tab)</span></a> (created ' ~ (quote.commitmentCertificateCreatedAt | formatDateTime({ shortMonth: true })) ~ ')') if commitmentCertificateUrl else "Not created"
-                }
+                value: { html: commitmentCertificateValue } if commitmentCertificateUrl else { text: "Not created" }
               }
             ].concat(quote.amendmentRows)
           }) }}
