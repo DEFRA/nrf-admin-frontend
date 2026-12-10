@@ -44,7 +44,7 @@
             } if quote.email.address,
             {
               key: { text: "Date submitted" },
-              value: { text: quote.createdAt | govukDate }
+              value: { text: quote.createdAt | formatDate }
             }
           ]
         }) }}

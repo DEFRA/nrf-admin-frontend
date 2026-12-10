@@ -30,7 +30,7 @@
           { key: { text: "Charging year" }, value: { text: inflationIndex.chargingYear } },
           { key: { text: "RICS CIL Index" }, value: { text: inflationIndex.cilIndex } },
           { key: { text: "Factor" }, value: { text: inflationIndex.indexFactor.toFixed(4) } },
-          { key: { text: "Effective from" }, value: { text: inflationIndex.effectiveFrom | govukDate } },
+          { key: { text: "Effective from" }, value: { text: inflationIndex.effectiveFrom | formatDate } },
           { key: { text: "Comment" }, value: { text: inflationIndex.comment } }
         ]
       }) }}

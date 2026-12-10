@@ -115,7 +115,7 @@
         {% set rowCells = (rowCells.push({ html: selectHtml }), rowCells) %}
       {% endif %}
       {% set tableRows = (tableRows.push(rowCells.concat([
-        { text: quote.createdAt | formatDateTime },
+        { text: quote.createdAt | formatDateTime({ shortMonth: true }) },
         { html: referenceHtml },
         { text: quote.planningType | planningTypeText },
         { html: boundaryHtml },

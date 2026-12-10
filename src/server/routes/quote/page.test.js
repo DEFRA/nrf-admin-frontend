@@ -72,8 +72,8 @@ describe('Quote page', () => {
       }
     ])
 
-    expect(document.body).toHaveTextContent('Commitment certificate created at')
-    expect(document.body).toHaveTextContent('2 Jan 2026 at 14:30')
+    expect(document.body).toHaveTextContent('Commitment certificate')
+    expect(document.body).toHaveTextContent('(created 2 Jan 2026 at 14:30)')
   })
 
   it('shows Not created when no commitment certificate has been created', async () => {
@@ -82,8 +82,34 @@ describe('Quote page', () => {
     ])
 
     expect(document.body).toHaveTextContent(
-      'Commitment certificate created at Not created'
+      'Commitment certificate Not created'
     )
+  })
+
+  it('links to the public commitment certificate once one has been created', async () => {
+    const document = await loadQuotePageWithQuotes([
+      {
+        ...singleQuoteFixture[0],
+        commitmentCertificateCreatedAt: certificateCreatedAt
+      }
+    ])
+
+    expect(
+      getByRole(document, 'link', { name: /commitment certificate/ })
+    ).toHaveAttribute(
+      'href',
+      'http://localhost:3000/request-to-use/commitment-certificate/NRL-000001'
+    )
+  })
+
+  it('has no commitment certificate link before one has been created', async () => {
+    const document = await loadQuotePageWithQuotes([
+      { ...singleQuoteFixture[0], commitmentCertificateCreatedAt: null }
+    ])
+
+    expect(
+      queryByRole(document, 'link', { name: /commitment certificate/ })
+    ).toBeNull()
   })
 
   it('renders a back link to the quotes list', async () => {
@@ -101,7 +127,7 @@ describe('Quote page', () => {
     expect(panel.getByText('Quote created')).toBeInTheDocument()
     expect(document.body).toHaveTextContent('23 Mar 2026 at 00:00')
     expect(panel.getByText(fullPlanningPermissionText)).toBeInTheDocument()
-    expect(document.body).toHaveTextContent('Commitment certificate created at')
+    expect(document.body).toHaveTextContent('Commitment certificate')
     expect(queryByText(document, 'Date submitted')).not.toBeInTheDocument()
   })
 

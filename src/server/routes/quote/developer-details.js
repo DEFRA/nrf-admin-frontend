@@ -1,4 +1,4 @@
-import { addressAnswerHtml, yesNo } from '@defra/nrf-library'
+import { formatAddress, yesNo } from '@defra/nrf-library'
 
 const relationshipLabels = { employee: 'Employee', agent: 'Agent' }
 
@@ -46,7 +46,7 @@ const requestToUseAnswers = ({
   ['Organisation', asText(organisation?.name)],
   ['Organisation Defra ID', asText(organisation?.defraId)],
   ['Developer name', asText(developerFullName)],
-  ['Address', { html: addressAnswerHtml(address) }]
+  ['Address', { html: formatAddress(address) }]
 ]
 
 /**

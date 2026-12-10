@@ -33,12 +33,16 @@
       {% else %}
         {% set journeyLabels = { quote: "Quote journey", request_to_use: "Request to use journey" } %}
 
+        {% set commitmentCertificateValue %}
+          <a class="govuk-link" href="{{ commitmentCertificateUrl }}" target="_blank" rel="noopener noreferrer">View<span class="govuk-visually-hidden"> commitment certificate (opens in new tab)</span></a> (created {{ quote.commitmentCertificateCreatedAt | formatDateTime({ shortMonth: true }) }})
+        {% endset %}
+
         {% set detailsPanel %}
           {{ govukSummaryList({
             rows: [
               {
                 key: { text: "Quote created" },
-                value: { text: quote.createdAt | formatDateTime }
+                value: { text: quote.createdAt | formatDateTime({ shortMonth: true }) }
               } if quote.createdAt,
               {
                 key: { text: "Planning application type" },
@@ -49,8 +53,8 @@
                 value: { text: quote.boundary.userInputType ~ (" (" ~ quote.boundary.filename ~ ")" if quote.boundary.userInputType === "upload" and quote.boundary.filename else "") }
               } if quote.boundary and quote.boundary.userInputType,
               {
-                key: { text: "Commitment certificate created at" },
-                value: { text: (quote.commitmentCertificateCreatedAt | formatDateTime) if quote.commitmentCertificateCreatedAt else "Not created" }
+                key: { text: "Commitment certificate" },
+                value: { html: commitmentCertificateValue } if commitmentCertificateUrl else { text: "Not created" }
               }
             ].concat(quote.amendmentRows)
           }) }}
@@ -66,7 +70,7 @@
               {% set historyRows = [] %}
               {% for calculation in edp.levyHistory %}
                 {% set historyRows = (historyRows.push([
-                  { text: calculation.calculatedAt | formatDateTime },
+                  { text: calculation.calculatedAt | formatDateTime({ shortMonth: true }) },
                   { text: journeyLabels[calculation.journey] },
                   { text: calculation.units, format: "numeric" },
                   { text: calculation.originalBaseChargePerUnit | formatCurrencyPrecise, format: "numeric" },
@@ -108,7 +112,7 @@
                 {% endif %}
               {% endset %}
               {% set emailRows = (emailRows.push([
-                { text: (notification.sendRequestAt | formatDateTime) if notification.sendRequestAt else "–" },
+                { text: notification.sendRequestAt | formatDateTime({ shortMonth: true }) },
                 { text: quote.email.address },
                 { text: notification.emailType },
                 { html: notifyStatusHtml },
@@ -147,7 +151,7 @@
           {% if quote.edps and quote.edps.length %}
             {% for edp in quote.edps %}
               <h2 class="govuk-heading-s">{{ edp.edpName }}</h2>
-              <p class="govuk-body">EDP start date: {{ edp.edpStartDate | govukDate }}</p>
+              <p class="govuk-body">EDP start date: {{ edp.edpStartDate | formatDate }}</p>
 
               {% if edp.catchments and edp.catchments.length %}
                 <h3 class="govuk-heading-s">Catchments</h3>
