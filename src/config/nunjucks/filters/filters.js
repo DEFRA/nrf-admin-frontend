@@ -7,4 +7,5 @@ export {
   formatDateTime
 } from '@defra/nrf-library'
 export { planningTypeText } from './planning-type-text.js'
+export { emailTypeText } from './email-type-text.js'
 export { formatUkDateTime } from '#/server/common/helpers/uk-local-time.js'

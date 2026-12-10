@@ -90,13 +90,13 @@ When no EDP has a calculation, the tab says "No levy calculations have been reco
 
 A table called "Emails sent to user", with one row for each email notification record.
 
-| Column             | What it shows                                                                                            |
-| ------------------ | -------------------------------------------------------------------------------------------------------- |
-| Send requested     | When the send was requested, or "–"                                                                      |
-| Email address      | The quote's email address                                                                                |
-| Email type         | Which email was sent, for example `quote_results`, `resend_quote_link` or `retrieve_quote_link`          |
-| Notify send status | A status tag (see below). When the record has a Notify status URL, a "(view email)" link follows the tag |
-| Retry count        | How many times the backend retried the send                                                              |
+| Column             | What it shows                                                                                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Send requested     | When the send was requested, or "–"                                                                                                                                            |
+| Email address      | The quote's email address                                                                                                                                                      |
+| Email type         | Which email was sent, by its label: "Quote results", "Resend quote link", "Retrieve quote link" or "Commitment certificate". A type the admin does not know is shown as stored |
+| Notify send status | A status tag (see below). When the record has a Notify status URL, a "(view email)" link follows the tag                                                                       |
+| Retry count        | How many times the backend retried the send                                                                                                                                    |
 
 | Record                                           | Tag                          |
 | ------------------------------------------------ | ---------------------------- |
