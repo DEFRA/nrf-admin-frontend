@@ -27,3 +27,6 @@ export const maxTestFormBytes = 10 * maxTestFileBytes
 
 /** Flash key for the files received in the last exchange, with their content. */
 export const ssclPulledFilesFlashKey = 'ssclPulledFiles'
+
+// The file type last sent, so the page keeps it chosen after the redirect.
+export const ssclTestFileTypeSessionKey = 'ssclTestFileType'

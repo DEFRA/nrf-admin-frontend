@@ -76,6 +76,31 @@ describe('SSCL file exchange page', () => {
     })
   })
 
+  it('keeps the file type sent chosen after the redirect', async () => {
+    captureRequests({
+      mswServer,
+      method: 'post',
+      url: backendTestFileEndpoint,
+      respond: () => HttpResponse.json(exchangeResult())
+    })
+    const { response, cookie } = await submitMultipartForm({
+      server: getServer(),
+      url: testFilePath,
+      auth: authenticatedRequest,
+      fields: { fileType: 'NRLCUST' }
+    })
+
+    const { document } = await loadPageWithCookie({
+      requestUrl: response.headers.location,
+      server: getServer(),
+      cookie,
+      auth: authenticatedRequest
+    })
+
+    expect(getByRole(document, 'radio', { name: 'Customer' })).toBeChecked()
+    expect(getByRole(document, 'radio', { name: 'Invoice' })).not.toBeChecked()
+  })
+
   it('asks the backend for a dummy file when no file is chosen', async () => {
     const requests = captureRequests({
       mswServer,

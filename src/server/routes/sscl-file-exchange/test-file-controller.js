@@ -5,7 +5,8 @@ import {
   maxTestFileBytes,
   ssclFileExchangePath,
   ssclNotifications,
-  ssclPulledFilesFlashKey
+  ssclPulledFilesFlashKey,
+  ssclTestFileTypeSessionKey
 } from './constants.js'
 import { ssclTestExchangeSchema } from './schemas.js'
 import { failedSteps } from './steps.js'
@@ -84,6 +85,7 @@ const uploaded = (testFile) =>
 export const ssclTestFileController = {
   async handler(request, h) {
     const { fileType, testFile } = request.payload ?? {}
+    request.yar.set(ssclTestFileTypeSessionKey, fileType)
     const file = uploaded(testFile)
     if (file && file.length > maxTestFileBytes) {
       return redirectToPage({

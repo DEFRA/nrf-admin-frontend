@@ -4,6 +4,7 @@ import {
   ssclNotifications,
   ssclPulledFilesFlashKey,
   ssclTestFilePath,
+  ssclTestFileTypeSessionKey,
   ssclTestFileTypes
 } from './constants.js'
 import { ssclPulledFilesSchema } from './schemas.js'
@@ -28,9 +29,21 @@ const takePulledFiles = (request) => {
   return value
 }
 
+/**
+ * The file type to show as chosen: the one last sent, or the first.
+ * @param {import('@hapi/hapi').Request} request
+ */
+const chosenFileType = (request) => {
+  const lastSent = request.yar.get(ssclTestFileTypeSessionKey)
+  return Object.hasOwn(ssclTestFileTypes, lastSent)
+    ? lastSent
+    : Object.keys(ssclTestFileTypes)[0]
+}
+
 export const ssclFileExchangeController = {
   handler(request, h) {
     const { notification, filename, received, failed } = request.query
+    const fileType = chosenFileType(request)
     return h.view('sscl-file-exchange/index', {
       pageTitle: 'SSCL file exchange',
       heading: 'SSCL file exchange',
@@ -40,9 +53,11 @@ export const ssclFileExchangeController = {
       testFilename: filename,
       receivedCount: received,
       failedSteps: describeFailedSteps(failed),
-      fileTypeItems: Object.entries(ssclTestFileTypes).map(
-        ([value, text], index) => ({ value, text, checked: index === 0 })
-      ),
+      fileTypeItems: Object.entries(ssclTestFileTypes).map(([value, text]) => ({
+        value,
+        text,
+        checked: value === fileType
+      })),
       maxTestFileMb: maxTestFileBytes / bytesPerMb,
       pulledFiles: takePulledFiles(request)
     })
