@@ -12,7 +12,10 @@ import { setupMswServer } from '#/test-utils/setup-msw-server.js'
 import { loadPage, authenticatedRequest } from '#/test-utils/load-page.js'
 import {
   certificateCreatedAt,
+  commitmentCertificateEmailNotification,
+  commitmentCertificateEmailTypeText,
   fullPlanningPermissionText,
+  quoteResultsEmailTypeText,
   singleQuoteFixture,
   multipleQuotesFixture,
   quoteWithLevyHistoryFixture,
@@ -228,8 +231,51 @@ describe('Quote page', () => {
       expect(
         within(table).getByRole('columnheader', { name: 'Email type' })
       ).toBeInTheDocument()
-      expect(table).toHaveTextContent('quote_results')
+      expect(table).toHaveTextContent(quoteResultsEmailTypeText)
       expect(table).toHaveTextContent('Delivered')
+    })
+
+    it('labels each email with what it was, so a commitment certificate email is recognisable', async () => {
+      const quoteWithCertificateEmail = [
+        {
+          ...singleQuoteFixture[0],
+          emailNotifications: [
+            ...singleQuoteFixture[0].emailNotifications,
+            commitmentCertificateEmailNotification
+          ]
+        }
+      ]
+      const document = await loadQuotePageWithQuotes(quoteWithCertificateEmail)
+
+      const table = within(document.getElementById('emails-sent')).getByRole(
+        'table',
+        { name: 'Emails sent to user' }
+      )
+      expect(
+        within(table).getAllByRole('row', {
+          name: new RegExp(quoteResultsEmailTypeText)
+        })
+      ).toHaveLength(1)
+      const certificateRow = within(table).getByRole('row', {
+        name: new RegExp(commitmentCertificateEmailTypeText)
+      })
+      // Still sent to the quote's email address
+      expect(certificateRow).toHaveTextContent(
+        singleQuoteFixture[0].email.address
+      )
+      // The status and the retry count, read from the notification record
+      expect(
+        within(certificateRow).getByText('Permanent failure')
+      ).toBeInTheDocument()
+      expect(
+        within(certificateRow).getByRole('cell', {
+          name: String(commitmentCertificateEmailNotification.sendRetryCount)
+        })
+      ).toBeInTheDocument()
+      // The stored type is no longer what the page shows
+      expect(table).not.toHaveTextContent(
+        commitmentCertificateEmailNotification.emailType
+      )
     })
 
     it('lists each EDP and its catchments in the EDPs tab', async () => {
@@ -435,7 +481,7 @@ describe('Quote page', () => {
 
     expect(document.body).toHaveTextContent('Emails sent to user')
     expect(document.body).toHaveTextContent('Email type')
-    expect(document.body).toHaveTextContent('quote_results')
+    expect(document.body).toHaveTextContent(quoteResultsEmailTypeText)
     expect(document.body).not.toHaveTextContent('Notification ID')
     expect(document.body).toHaveTextContent('Notify send status')
     expect(document.body).toHaveTextContent('Delivered')

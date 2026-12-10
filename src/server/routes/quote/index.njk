@@ -114,7 +114,7 @@
               {% set emailRows = (emailRows.push([
                 { text: notification.sendRequestAt | formatDateTime({ shortMonth: true }) },
                 { text: quote.email.address },
-                { text: notification.emailType },
+                { text: notification.emailType | emailTypeText },
                 { html: notifyStatusHtml },
                 { text: notification.sendRetryCount, format: "numeric" }
               ]), emailRows) %}
