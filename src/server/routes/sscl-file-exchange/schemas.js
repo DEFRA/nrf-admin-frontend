@@ -6,7 +6,14 @@ import joi from 'joi'
  *   ok: boolean,
  *   pushed: SsclStepResult & { filename?: string },
  *   pushFolder: SsclStepResult,
- *   pulled: SsclStepResult & { files?: { status: string }[] }
+ *   pulled: SsclStepResult & {
+ *     files?: {
+ *       filename?: string,
+ *       status: string,
+ *       content?: string,
+ *       contentTruncated?: boolean
+ *     }[]
+ *   }
  * }} SsclTestExchange
  */
 
@@ -38,3 +45,12 @@ export const ssclTestExchangeSchema = joi
       })
       .unknown()
   })
+
+/** The received files kept in the flash for the page after the redirect. */
+export const ssclPulledFilesSchema = joi.array().items(
+  joi.object({
+    filename: joi.string().required(),
+    content: joi.string().allow('').required(),
+    contentTruncated: joi.boolean().required()
+  })
+)

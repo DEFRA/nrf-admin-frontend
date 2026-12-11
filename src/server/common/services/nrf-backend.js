@@ -49,18 +49,29 @@ export const deleteRequestFromBackend = async ({ endpointPath }) => {
 }
 
 /**
- * Posts to the backend with no request body.
- * @param {BackendRequest & { timeoutMs: number }} params - timeoutMs is how
- *   long to wait for the backend before giving up
+ * @typedef {object} BackendPostOptions
+ * @property {number} timeoutMs - how long to wait for the backend before
+ *   giving up
+ * @property {Record<string, unknown>} [payload] - sent as JSON
+ */
+
+/**
+ * Posts to the backend, with a JSON body if a payload is given.
+ * @param {BackendRequest & BackendPostOptions} params
  * @returns {Promise<BackendResponse>}
  */
-export const postRequestToBackend = async ({ endpointPath, timeoutMs }) => {
+export const postRequestToBackend = async ({
+  endpointPath,
+  timeoutMs,
+  payload
+}) => {
   try {
     const url = backendUrl(endpointPath)
     return await Wreck.post(url, {
       json: true,
       headers: backendHeaders(),
-      timeout: timeoutMs
+      timeout: timeoutMs,
+      ...(payload && { payload })
     })
   } catch (error) {
     logger.error(error, 'Backend post request failed')
