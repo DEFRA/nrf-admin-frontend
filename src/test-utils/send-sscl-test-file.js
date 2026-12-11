@@ -1,7 +1,6 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 
 import { config } from '#/config/config.js'
-import { captureRequests } from './msw-capture.js'
 import { authenticatedRequest, loadPageWithCookie } from './load-page.js'
 import { submitForm } from './submit-form.js'
 
@@ -22,12 +21,9 @@ export const sendSsclTestFileAndLoadPage = async ({
   server,
   result
 }) => {
-  captureRequests({
-    mswServer,
-    method: 'post',
-    url: backendSsclTestFileEndpoint,
-    respond: () => HttpResponse.json(result)
-  })
+  mswServer.use(
+    http.post(backendSsclTestFileEndpoint, () => HttpResponse.json(result))
+  )
   const { response, cookie } = await submitForm({
     server,
     url: '/sscl-file-exchange/test-file',
