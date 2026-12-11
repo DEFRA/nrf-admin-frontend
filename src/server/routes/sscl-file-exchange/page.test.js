@@ -11,7 +11,10 @@ import {
 import { submitForm } from '#/test-utils/submit-form.js'
 import { submitMultipartForm } from '#/test-utils/submit-multipart-form.js'
 import { captureRequests } from '#/test-utils/msw-capture.js'
-import { config } from '#/config/config.js'
+import {
+  backendSsclTestFileEndpoint as backendTestFileEndpoint,
+  sendSsclTestFileAndLoadPage
+} from '#/test-utils/send-sscl-test-file.js'
 import {
   ssclTestCustomerUpload,
   ssclTestExchangeResult as exchangeResult,
@@ -22,12 +25,12 @@ import {
 
 const pagePath = '/sscl-file-exchange'
 const testFilePath = '/sscl-file-exchange/test-file'
-const backendTestFileEndpoint = `${config.get('backend.apiUrl')}/sftp/test-file`
 
 const mswServer = setupMswServer()
 
 const receivedHeading = 'Files received from SSCL'
 const invoiceFileType = 'NRLINV'
+const customerFileType = 'NRLCUST'
 
 describe('SSCL file exchange page', () => {
   const getServer = setupTestServer()
@@ -64,14 +67,14 @@ describe('SSCL file exchange page', () => {
         server: getServer(),
         url: testFilePath,
         auth: authenticatedRequest,
-        fields: { fileType: 'NRLCUST' },
+        fields: { fileType: customerFileType },
         files: { testFile: file }
       })
     ).response
 
     expect(response.statusCode).toBe(303)
     expect(JSON.parse(requests[0].body)).toEqual({
-      fileType: 'NRLCUST',
+      fileType: customerFileType,
       content: file.toString('base64')
     })
   })
@@ -87,7 +90,7 @@ describe('SSCL file exchange page', () => {
       server: getServer(),
       url: testFilePath,
       auth: authenticatedRequest,
-      fields: { fileType: 'NRLCUST' }
+      fields: { fileType: customerFileType }
     })
 
     const { document } = await loadPageWithCookie({
@@ -159,27 +162,13 @@ describe('SSCL file exchange page', () => {
   })
 
   it('shows the content of the files received once, after the redirect', async () => {
-    captureRequests({
+    const first = await sendSsclTestFileAndLoadPage({
       mswServer,
-      method: 'post',
-      url: backendTestFileEndpoint,
-      respond: () => HttpResponse.json(exchangeResult({ content: true }))
-    })
-    const { response, cookie } = await submitForm({
       server: getServer(),
-      url: testFilePath,
-      payload: {},
-      auth: authenticatedRequest
-    })
-
-    const first = await loadPageWithCookie({
-      requestUrl: response.headers.location,
-      server: getServer(),
-      cookie,
-      auth: authenticatedRequest
+      result: exchangeResult({ content: true })
     })
     const second = await loadPageWithCookie({
-      requestUrl: response.headers.location,
+      requestUrl: first.location,
       server: getServer(),
       cookie: first.cookie,
       auth: authenticatedRequest
@@ -197,24 +186,10 @@ describe('SSCL file exchange page', () => {
   })
 
   it('shows no received files section when the backend returns no content', async () => {
-    captureRequests({
+    const { document } = await sendSsclTestFileAndLoadPage({
       mswServer,
-      method: 'post',
-      url: backendTestFileEndpoint,
-      respond: () => HttpResponse.json(exchangeResult())
-    })
-    const { response, cookie } = await submitForm({
       server: getServer(),
-      url: testFilePath,
-      payload: {},
-      auth: authenticatedRequest
-    })
-
-    const { document } = await loadPageWithCookie({
-      requestUrl: response.headers.location,
-      server: getServer(),
-      cookie,
-      auth: authenticatedRequest
+      result: exchangeResult()
     })
 
     expect(document.body).not.toHaveTextContent(receivedHeading)

@@ -1,16 +1,9 @@
 // @vitest-environment jsdom
-import { HttpResponse } from 'msw'
 import { setupTestServer } from '#/test-utils/setup-test-server.js'
 import { setupMswServer } from '#/test-utils/setup-msw-server.js'
-import { captureRequests } from '#/test-utils/msw-capture.js'
-import { submitForm } from '#/test-utils/submit-form.js'
-import {
-  loadPage,
-  loadPageWithCookie,
-  authenticatedRequest
-} from '#/test-utils/load-page.js'
+import { sendSsclTestFileAndLoadPage } from '#/test-utils/send-sscl-test-file.js'
+import { loadPage, authenticatedRequest } from '#/test-utils/load-page.js'
 import { runAxeChecks } from '#/test-utils/axe-helper.js'
-import { config } from '#/config/config.js'
 import {
   ssclTestExchangeResult,
   ssclTestFilename
@@ -41,25 +34,10 @@ describe('SSCL file exchange page accessibility checks', () => {
   })
 
   it('has no HTML accessibility issues when showing the files received', async () => {
-    captureRequests({
+    const { document } = await sendSsclTestFileAndLoadPage({
       mswServer,
-      method: 'post',
-      url: `${config.get('backend.apiUrl')}/sftp/test-file`,
-      respond: () =>
-        HttpResponse.json(ssclTestExchangeResult({ content: true }))
-    })
-    const { response, cookie } = await submitForm({
       server: getServer(),
-      url: '/sscl-file-exchange/test-file',
-      payload: {},
-      auth: authenticatedRequest
-    })
-
-    const { document } = await loadPageWithCookie({
-      requestUrl: response.headers.location,
-      server: getServer(),
-      cookie,
-      auth: authenticatedRequest
+      result: ssclTestExchangeResult({ content: true })
     })
 
     await runAxeChecks(document.documentElement)

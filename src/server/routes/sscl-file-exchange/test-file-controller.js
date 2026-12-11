@@ -78,6 +78,42 @@ const uploaded = (testFile) =>
   Buffer.isBuffer(testFile) && testFile.length > 0 ? testFile : undefined
 
 /**
+ * Sends the test file to the backend's SSCL test exchange and checks its
+ * answer. Reports a failure as the notification to show.
+ * @param {{ fileType: string, file?: Buffer }} params
+ * @returns {Promise<{ exchange: import('./schemas.js').SsclTestExchange } | { notification: string }>}
+ */
+const exchangeWithSscl = async ({ fileType, file }) => {
+  let response
+  try {
+    response = await postRequestToBackend({
+      endpointPath: '/sftp/test-file',
+      timeoutMs: exchangeTimeoutMs,
+      payload: {
+        fileType,
+        ...(file && { content: file.toString('base64') })
+      }
+    })
+  } catch (requestError) {
+    return {
+      notification:
+        requestError.output?.statusCode === statusCodes.notFound
+          ? ssclNotifications.disabled
+          : ssclNotifications.error
+    }
+  }
+
+  const { value: exchange, error } = ssclTestExchangeSchema.validate(
+    response.payload
+  )
+  if (error) {
+    logger.error(error, 'Unexpected SSCL test exchange response')
+    return { notification: ssclNotifications.error }
+  }
+  return { exchange }
+}
+
+/**
  * Asks the backend to push a PGP test file to SSCL, of the type chosen and
  * holding the file uploaded (or a dummy file when none is), and to pull
  * SSCL's files, to prove connectivity with SSCL's MOVEit server.
@@ -93,33 +129,12 @@ export const ssclTestFileController = {
         query: `notification=${ssclNotifications.tooLarge}`
       })
     }
-    let response
-    try {
-      response = await postRequestToBackend({
-        endpointPath: '/sftp/test-file',
-        timeoutMs: exchangeTimeoutMs,
-        payload: {
-          fileType,
-          ...(file && { content: file.toString('base64') })
-        }
-      })
-    } catch (requestError) {
-      const notification =
-        requestError.output?.statusCode === statusCodes.notFound
-          ? ssclNotifications.disabled
-          : ssclNotifications.error
+    const { exchange, notification } = await exchangeWithSscl({
+      fileType,
+      file
+    })
+    if (!exchange) {
       return redirectToPage({ h, query: `notification=${notification}` })
-    }
-
-    const { value: exchange, error } = ssclTestExchangeSchema.validate(
-      response.payload
-    )
-    if (error) {
-      logger.error(error, 'Unexpected SSCL test exchange response')
-      return redirectToPage({
-        h,
-        query: `notification=${ssclNotifications.error}`
-      })
     }
     const received = receivedWithContent(exchange)
     if (received.length) {
