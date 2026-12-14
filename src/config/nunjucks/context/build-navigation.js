@@ -12,6 +12,11 @@ const sections = [
     pathPrefixes: ['/map-tile-cache']
   },
   {
+    text: 'Certificate access',
+    href: '/certificate-access',
+    pathPrefixes: ['/certificate-access']
+  },
+  {
     text: 'SSCL file exchange',
     href: '/sscl-file-exchange',
     pathPrefixes: ['/sscl-file-exchange']
