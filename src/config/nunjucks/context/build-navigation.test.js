@@ -23,6 +23,7 @@ describe('#buildNavigation', () => {
       { text: 'Base prices', href: '/base-prices' },
       { text: 'Inflation index', href: '/inflation-index' },
       { text: 'Map tile cache', href: '/map-tile-cache' },
+      { text: 'Certificate access', href: '/certificate-access' },
       { text: 'SSCL file exchange', href: '/sscl-file-exchange' },
       { text: 'Sign out', href: '/sign-out' }
     ])
