@@ -113,18 +113,18 @@
               {% endset %}
               {% set emailRows = (emailRows.push([
                 { text: notification.sendRequestAt | formatDateTime({ shortMonth: true }) },
-                { text: quote.email.address },
+                { text: notification.recipient },
                 { text: notification.emailType },
                 { html: notifyStatusHtml },
                 { text: notification.sendRetryCount, format: "numeric" }
               ]), emailRows) %}
             {% endfor %}
             {{ govukTable({
-              caption: "Emails sent to user",
+              caption: "Emails sent",
               captionClasses: "govuk-table__caption--m",
               head: [
                 { text: "Send requested" },
-                { text: "Email address" },
+                { text: "Sent to" },
                 { text: "Email type" },
                 { html: "Notify send status (<a class=\"govuk-link\" href=\"https://docs.notifications.service.gov.uk/node.html#email-status-descriptions\">reference</a>)" },
                 { text: "Retry count", format: "numeric" }
@@ -132,7 +132,7 @@
               rows: emailRows
             }) }}
           {% else %}
-            <h2 class="govuk-heading-m">Emails sent to user</h2>
+            <h2 class="govuk-heading-m">Emails sent</h2>
             <p class="govuk-body">No email has been sent for this quote. The levy calculation did not complete.</p>
           {% endif %}
         {% endset %}
