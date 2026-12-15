@@ -1,0 +1,64 @@
+{% extends 'layouts/page.njk' %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/table/macro.njk" import govukTable %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+
+{% block content %}
+  {% if banner %}
+    {{ govukNotificationBanner({
+      type: banner.type,
+      role: 'alert',
+      titleText: banner.titleText,
+      text: banner.text
+    }) }}
+  {% endif %}
+
+  {{ appHeading({
+    text: heading
+  }) }}
+
+  <p class="govuk-body">People on this list can open any commitment certificate.</p>
+
+  {% if errorMessage %}
+    {{ govukErrorSummary({
+      titleText: "There is a problem",
+      errorList: [{ text: errorMessage }]
+    }) }}
+  {% endif %}
+
+  {{ govukButton({
+    text: "Add an email address",
+    href: addPath
+  }) }}
+
+  {% set tableRows = [] %}
+  {% for person in people %}
+    {% set actionHtml %}
+      <a class="govuk-link" href="{{ person.removePath }}">Remove<span class="govuk-visually-hidden"> {{ person.email }}</span></a>
+    {% endset %}
+    {% set tableRows = (tableRows.push([
+      { text: person.email },
+      { text: person.createdByName + " (" + person.createdByEmail + ")" },
+      { text: person.createdAt | formatUkDateTime },
+      { html: actionHtml }
+    ]), tableRows) %}
+  {% endfor %}
+
+  {% if tableRows.length %}
+    {{ govukTable({
+      caption: "Email addresses that can open any commitment certificate",
+      captionClasses: "govuk-visually-hidden",
+      classes: "govuk-table--small-text-until-tablet",
+      head: [
+        { text: "Email address" },
+        { text: "Added by" },
+        { text: "Added on" },
+        { html: '<span class="govuk-visually-hidden">Actions</span>' }
+      ],
+      rows: tableRows
+    }) }}
+  {% elif not errorMessage %}
+    <p class="govuk-body">There are no email addresses on the list.</p>
+  {% endif %}
+{% endblock %}

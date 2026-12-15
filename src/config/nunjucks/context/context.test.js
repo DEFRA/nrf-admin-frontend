@@ -69,6 +69,11 @@ describe('context and cache', () => {
             },
             { href: '/map-tile-cache', text: 'Map tile cache', active: false },
             {
+              href: '/certificate-access',
+              text: 'Certificate access',
+              active: false
+            },
+            {
               href: '/sscl-file-exchange',
               text: 'SSCL file exchange',
               active: false
@@ -161,6 +166,11 @@ describe('context and cache', () => {
               active: false
             },
             { href: '/map-tile-cache', text: 'Map tile cache', active: false },
+            {
+              href: '/certificate-access',
+              text: 'Certificate access',
+              active: false
+            },
             {
               href: '/sscl-file-exchange',
               text: 'SSCL file exchange',

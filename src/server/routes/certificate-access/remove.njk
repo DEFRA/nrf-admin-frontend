@@ -1,0 +1,48 @@
+{% extends 'layouts/page.njk' %}
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+{% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
+
+{% block beforeContent %}
+  <nav>
+    {{ govukBackLink({
+      text: "Back to commitment certificate access",
+      href: backHref
+    }) }}
+  </nav>
+{% endblock %}
+
+{% block content %}
+  {{ appHeading({
+    text: heading
+  }) }}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds-from-desktop">
+      {{ govukWarningText({
+        text: "This person will no longer be able to open any commitment certificate.",
+        iconFallbackText: "Warning"
+      }) }}
+
+      {{ govukSummaryList({
+        rows: [
+          { key: { text: "Email address" }, value: { text: person.email } },
+          { key: { text: "Added by" }, value: { text: person.createdByName + " (" + person.createdByEmail + ")" } },
+          { key: { text: "Added on" }, value: { text: person.createdAt | formatUkDateTime } }
+        ]
+      }) }}
+
+      <form method="post" action="{{ formAction }}">
+        {% include "partials/csrf-token.njk" %}
+        <div class="govuk-button-group">
+          {{ govukButton({
+            text: "Yes, remove this email address",
+            classes: "govuk-button--warning"
+          }) }}
+          <a class="govuk-link" href="{{ backHref }}">Cancel <span class="govuk-visually-hidden">removing this email address</span></a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}
