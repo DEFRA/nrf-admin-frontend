@@ -39,5 +39,16 @@ export const ssclTestExchangeResult = ({
   }
 })
 
+/**
+ * A backend POST /sftp/test-pull response: the pull of a test exchange with
+ * nothing pushed.
+ * @param {{ pullOk?: boolean, content?: boolean }} [options]
+ * @returns {import('#/server/routes/sscl-file-exchange/schemas.js').SsclTestPull}
+ */
+export const ssclTestPullResult = ({ pullOk = true, content = false } = {}) => {
+  const { pulled } = ssclTestExchangeResult({ pullOk, content })
+  return { ok: pullOk, pulled }
+}
+
 /** A customer test file as an admin user might upload it. Made up. */
 export const ssclTestCustomerUpload = Buffer.from('HDR|NRLCUST|1\nCUST|C0001\n')

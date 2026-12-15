@@ -2,8 +2,10 @@ import joi from 'joi'
 
 import { ssclFileExchangeController } from './controller.js'
 import { ssclTestFileController } from './test-file-controller.js'
+import { ssclCollectFilesController } from './collect-files-controller.js'
 import {
   maxTestFormBytes,
+  ssclCollectFilesPath,
   ssclFileExchangePath,
   ssclNotifications,
   ssclTestFilePath,
@@ -62,6 +64,11 @@ export const ssclFileExchange = {
             }
           },
           ...ssclTestFileController
+        },
+        {
+          method: 'POST',
+          path: ssclCollectFilesPath,
+          ...ssclCollectFilesController
         }
       ])
     }

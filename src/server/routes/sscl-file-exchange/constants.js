@@ -1,12 +1,15 @@
 export const ssclFileExchangePath = '/sscl-file-exchange'
 export const ssclTestFilePath = `${ssclFileExchangePath}/test-file`
+export const ssclCollectFilesPath = `${ssclFileExchangePath}/collect-files`
 
 export const ssclNotifications = {
   sent: 'sscl-test-file-sent',
   problem: 'sscl-test-file-problem',
   disabled: 'sscl-test-file-disabled',
   error: 'sscl-test-file-error',
-  tooLarge: 'sscl-test-file-too-large'
+  tooLarge: 'sscl-test-file-too-large',
+  collected: 'sscl-files-collected',
+  collectError: 'sscl-collect-files-error'
 }
 
 /** The test files SSCL accept from NRF, by the file type in their names. */
