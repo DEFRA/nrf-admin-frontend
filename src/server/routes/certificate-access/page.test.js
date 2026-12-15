@@ -1,3 +1,4 @@
+import { INTERNAL_STAFF_ACCESS_TYPES } from '@defra/nrf-library'
 import { vi } from 'vitest'
 import { audit } from '@defra/cdp-auditing'
 import { getByLabelText, getByRole, getByText } from '@testing-library/dom'
@@ -137,7 +138,7 @@ describe('Commitment certificate access pages', () => {
         auth: signedInStaff
       })
 
-      expect(accessType).toBe('commitment_certificate')
+      expect(accessType).toBe(INTERNAL_STAFF_ACCESS_TYPES.commitmentCertificate)
     })
   })
 
@@ -173,7 +174,7 @@ describe('Commitment certificate access pages', () => {
         '/certificate-access?notification=access-added'
       )
       expect(sent).toEqual({
-        accessType: 'commitment_certificate',
+        accessType: INTERNAL_STAFF_ACCESS_TYPES.commitmentCertificate,
         email: newerAccess.email,
         createdByEmail: newerAccess.createdByEmail,
         createdByName: newerAccess.createdByName
