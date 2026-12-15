@@ -1,5 +1,10 @@
 // @vitest-environment jsdom
-import { getByRole, getByLabelText, queryByRole } from '@testing-library/dom'
+import {
+  getAllByRole,
+  getByRole,
+  getByLabelText,
+  queryByRole
+} from '@testing-library/dom'
 import { HttpResponse } from 'msw'
 import { setupTestServer } from '#/test-utils/setup-test-server.js'
 import { setupMswServer } from '#/test-utils/setup-msw-server.js'
@@ -475,6 +480,46 @@ describe('SSCL file exchange page', () => {
         getByRole(document, 'region', { name: `Content of ${replyFilename}` })
           .textContent
       ).toBe(replyContent)
+    })
+
+    it('shows every file collected, each under its own name', async () => {
+      const otherFilename = 'SSCL_OTHER.pgp'
+      const otherContent = 'REPORT|NRL|second\n'
+      const { pulled } = pullResult({ content: true })
+      const result = {
+        ok: true,
+        pulled: {
+          ...pulled,
+          files: [
+            pulled.files[0],
+            {
+              ...pulled.files[1],
+              content: otherContent,
+              contentTruncated: false
+            }
+          ]
+        }
+      }
+
+      const { document } = await collectSsclFilesAndLoadPage({
+        mswServer,
+        server: getServer(),
+        result
+      })
+
+      expect(
+        getAllByRole(document, 'heading', { level: 3 }).map(
+          (heading) => heading.textContent
+        )
+      ).toEqual([replyFilename, otherFilename])
+      expect(
+        getByRole(document, 'region', { name: `Content of ${replyFilename}` })
+          .textContent
+      ).toBe(replyContent)
+      expect(
+        getByRole(document, 'region', { name: `Content of ${otherFilename}` })
+          .textContent
+      ).toBe(otherContent)
     })
 
     it.each([
