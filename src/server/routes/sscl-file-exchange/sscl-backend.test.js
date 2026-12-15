@@ -8,7 +8,6 @@ import {
   ssclTestReplyContent as replyContent,
   ssclTestReplyFilename as replyFilename
 } from '#/test-utils/fixtures/sscl-test-exchange.js'
-import { ssclNotifications, ssclPulledFilesFlashKey } from './constants.js'
 import { ssclTestPullSchema } from './schemas.js'
 import {
   callSsclBackend,
@@ -21,15 +20,12 @@ const mswServer = setupMswServer()
 
 const errorNotification = 'test-error'
 
-/** @param {Record<string, unknown>} [payload] */
-const callTestPull = (payload) =>
-  callSsclBackend({
-    endpointPath: '/sftp/test-pull',
-    timeoutMs: 1000,
-    payload,
-    schema: ssclTestPullSchema,
-    errorNotification
-  })
+const testPullCall = {
+  endpointPath: '/sftp/test-pull',
+  timeoutMs: 1000,
+  schema: ssclTestPullSchema,
+  errorNotification
+}
 
 describe('callSsclBackend', () => {
   it('returns the backend response once it matches the schema', async () => {
@@ -40,7 +36,9 @@ describe('callSsclBackend', () => {
       respond: () => HttpResponse.json(pullResult())
     })
 
-    expect(await callTestPull()).toEqual({ result: pullResult() })
+    expect(await callSsclBackend(testPullCall)).toEqual({
+      result: pullResult()
+    })
   })
 
   it.each([
@@ -58,7 +56,7 @@ describe('callSsclBackend', () => {
       respond: () => HttpResponse.json(pullResult())
     })
 
-    await callTestPull(payload)
+    await callSsclBackend({ ...testPullCall, payload })
 
     expect(requests[0].body).toBe(body)
   })
@@ -67,7 +65,7 @@ describe('callSsclBackend', () => {
     [
       'switched off when the route is not found',
       () => new HttpResponse(null, { status: 404 }),
-      ssclNotifications.disabled
+      'sscl-test-file-disabled'
     ],
     [
       'the error notification when the backend errors',
@@ -92,7 +90,7 @@ describe('callSsclBackend', () => {
       respond
     })
 
-    expect(await callTestPull()).toEqual({ notification })
+    expect(await callSsclBackend(testPullCall)).toEqual({ notification })
   })
 })
 
@@ -104,10 +102,8 @@ describe('countReceived', () => {
 })
 
 describe('flashReceivedFiles', () => {
-  const fakeRequest = () => ({ yar: { flash: vi.fn() } })
-
   it('keeps each file received with its content, replacing any kept before', () => {
-    const request = fakeRequest()
+    const request = { yar: { flash: vi.fn() } }
 
     flashReceivedFiles({
       request,
@@ -115,7 +111,7 @@ describe('flashReceivedFiles', () => {
     })
 
     expect(request.yar.flash).toHaveBeenCalledWith(
-      ssclPulledFilesFlashKey,
+      'ssclPulledFiles',
       [
         {
           filename: replyFilename,
@@ -131,7 +127,7 @@ describe('flashReceivedFiles', () => {
     ['no file came back with content', pullResult().pulled],
     ['the pull has no files', { ok: false }]
   ])('keeps nothing when %s', (_case, pulled) => {
-    const request = fakeRequest()
+    const request = { yar: { flash: vi.fn() } }
 
     flashReceivedFiles({ request, pulled })
 

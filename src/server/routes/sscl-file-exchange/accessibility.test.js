@@ -7,7 +7,6 @@ import {
 } from '#/test-utils/send-sscl-test-file.js'
 import { loadPage, authenticatedRequest } from '#/test-utils/load-page.js'
 import { runAxeChecks } from '#/test-utils/axe-helper.js'
-import { ssclNotifications } from './constants.js'
 import {
   ssclTestExchangeResult,
   ssclTestFilename,
@@ -28,10 +27,8 @@ describe('SSCL file exchange page accessibility checks', () => {
     ['/sscl-file-exchange?notification=sscl-test-file-disabled'],
     ['/sscl-file-exchange?notification=sscl-test-file-error'],
     ['/sscl-file-exchange?notification=sscl-test-file-too-large'],
-    [
-      `/sscl-file-exchange?notification=${ssclNotifications.collected}&received=1`
-    ],
-    [`/sscl-file-exchange?notification=${ssclNotifications.collectError}`]
+    ['/sscl-file-exchange?notification=sscl-files-collected&received=1'],
+    ['/sscl-file-exchange?notification=sscl-collect-files-error']
   ])('%s should have no HTML accessibility issues', async (requestUrl) => {
     const document = await loadPage({
       requestUrl,

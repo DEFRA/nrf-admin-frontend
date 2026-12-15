@@ -1,42 +1,27 @@
 import { HttpResponse } from 'msw'
 import { setupTestServer } from '#/test-utils/setup-test-server.js'
 import { setupMswServer } from '#/test-utils/setup-msw-server.js'
-import { authenticatedRequest } from '#/test-utils/load-page.js'
 import { submitForm } from '#/test-utils/submit-form.js'
 import { captureRequests } from '#/test-utils/msw-capture.js'
 import {
   backendSsclTestFileEndpoint as backendTestFileEndpoint,
-  backendSsclTestPullEndpoint as backendTestPullEndpoint
+  backendSsclTestPullEndpoint as backendTestPullEndpoint,
+  submitCollectFilesForm
 } from '#/test-utils/send-sscl-test-file.js'
 import {
   ssclTestExchangeResult as exchangeResult,
   ssclTestPullResult as pullResult,
   ssclTestPullWithoutFiles
 } from '#/test-utils/fixtures/sscl-test-exchange.js'
-import {
-  ssclCollectFilesPath,
-  ssclFileExchangePath,
-  ssclNotifications
-} from './constants.js'
 
 const mswServer = setupMswServer()
 
-const pageWith = (query) => `${ssclFileExchangePath}?${query}`
+const collectFilesPath = '/sscl-file-exchange/collect-files'
+const collectErrorPage =
+  '/sscl-file-exchange?notification=sscl-collect-files-error'
 
 describe('ssclCollectFilesController', () => {
   const getServer = setupTestServer()
-
-  /**
-   * Sends the collect files form, signed in.
-   * @param {Record<string, unknown>} [payload] - the form fields
-   */
-  const collect = (payload = {}) =>
-    submitForm({
-      server: getServer(),
-      url: ssclCollectFilesPath,
-      payload,
-      auth: authenticatedRequest
-    })
 
   it('asks the backend only to pull, with no body, and reports what was received', async () => {
     const testFileRequests = captureRequests({
@@ -52,14 +37,14 @@ describe('ssclCollectFilesController', () => {
       respond: () => HttpResponse.json(pullResult())
     })
 
-    const { response } = await collect()
+    const { response } = await submitCollectFilesForm({ server: getServer() })
 
     expect(testFileRequests).toHaveLength(0)
     expect(pullRequests).toHaveLength(1)
     expect(pullRequests[0].body).toBeUndefined()
     expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe(
-      pageWith(`notification=${ssclNotifications.collected}&received=2`)
+      '/sscl-file-exchange?notification=sscl-files-collected&received=2'
     )
   })
 
@@ -67,29 +52,29 @@ describe('ssclCollectFilesController', () => {
     [
       'the pull failed',
       () => HttpResponse.json(pullResult({ pullOk: false })),
-      `notification=${ssclNotifications.problem}&failed=pull`
+      '/sscl-file-exchange?notification=sscl-test-file-problem&failed=pull'
     ],
     [
       'the backend reports success without the files pulled',
       () => HttpResponse.json(ssclTestPullWithoutFiles),
-      `notification=${ssclNotifications.collectError}`
+      collectErrorPage
     ],
     [
       'the backend test routes are switched off',
       () => new HttpResponse(null, { status: 404 }),
-      `notification=${ssclNotifications.disabled}`
+      '/sscl-file-exchange?notification=sscl-test-file-disabled'
     ],
     [
       'the backend errors',
       () => new HttpResponse(null, { status: 500 }),
-      `notification=${ssclNotifications.collectError}`
+      collectErrorPage
     ],
     [
       'the backend cannot be reached',
       () => HttpResponse.error(),
-      `notification=${ssclNotifications.collectError}`
+      collectErrorPage
     ]
-  ])('reports when %s', async (_case, respond, query) => {
+  ])('reports when %s', async (_case, respond, location) => {
     captureRequests({
       mswServer,
       method: 'post',
@@ -97,10 +82,10 @@ describe('ssclCollectFilesController', () => {
       respond
     })
 
-    const { response } = await collect()
+    const { response } = await submitCollectFilesForm({ server: getServer() })
 
     expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(pageWith(query))
+    expect(response.headers.location).toBe(location)
   })
 
   it('refuses a form with fields, without calling the backend', async () => {
@@ -111,7 +96,10 @@ describe('ssclCollectFilesController', () => {
       respond: () => HttpResponse.json(pullResult())
     })
 
-    const { response } = await collect({ fileType: 'NRLINV' })
+    const { response } = await submitCollectFilesForm({
+      server: getServer(),
+      payload: { fileType: 'NRLINV' }
+    })
 
     expect(response.statusCode).toBe(400)
     expect(requests).toHaveLength(0)
@@ -127,7 +115,7 @@ describe('ssclCollectFilesController', () => {
 
     const { response } = await submitForm({
       server: getServer(),
-      url: ssclCollectFilesPath,
+      url: collectFilesPath,
       payload: {}
     })
 

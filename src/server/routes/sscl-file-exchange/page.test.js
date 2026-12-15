@@ -21,11 +21,13 @@ import {
   collectSsclFilesAndLoadPage,
   sendSsclTestFileAndLoadPage
 } from '#/test-utils/send-sscl-test-file.js'
-import { ssclCollectFilesPath, ssclNotifications } from './constants.js'
 import {
   ssclTestCustomerUpload,
   ssclTestExchangeResult as exchangeResult,
   ssclTestFilename as sentFilename,
+  ssclTestOtherContent as otherContent,
+  ssclTestOtherFilename as otherFilename,
+  ssclTestPullBothWithContent,
   ssclTestPullResult as pullResult,
   ssclTestReplyContent as replyContent,
   ssclTestReplyFilename as replyFilename
@@ -33,6 +35,7 @@ import {
 
 const pagePath = '/sscl-file-exchange'
 const testFilePath = '/sscl-file-exchange/test-file'
+const collectFilesPath = '/sscl-file-exchange/collect-files'
 
 const mswServer = setupMswServer()
 
@@ -418,7 +421,7 @@ describe('SSCL file exchange page', () => {
   })
 
   describe('collecting files from SSCL', () => {
-    const { collected, collectError } = ssclNotifications
+    const collected = 'sscl-files-collected'
 
     it('offers a collect button with a CSRF token, in a form of its own', async () => {
       const document = await loadPage({
@@ -431,7 +434,7 @@ describe('SSCL file exchange page', () => {
         name: 'Collect files from SSCL'
       })
       expect(button).toHaveAttribute('data-prevent-double-click', 'true')
-      expect(button.form).toHaveAttribute('action', ssclCollectFilesPath)
+      expect(button.form).toHaveAttribute('action', collectFilesPath)
       expect(
         button.form.querySelector('input[name="csrfToken"]')
       ).toBeInTheDocument()
@@ -454,28 +457,10 @@ describe('SSCL file exchange page', () => {
     })
 
     it('shows every file collected, each under its own name', async () => {
-      const otherFilename = 'SSCL_OTHER.pgp'
-      const otherContent = 'REPORT|NRL|second\n'
-      const { pulled } = pullResult({ content: true })
-      const result = {
-        ok: true,
-        pulled: {
-          ...pulled,
-          files: [
-            pulled.files[0],
-            {
-              ...pulled.files[1],
-              content: otherContent,
-              contentTruncated: false
-            }
-          ]
-        }
-      }
-
       const { document } = await collectSsclFilesAndLoadPage({
         mswServer,
         server: getServer(),
-        result
+        result: ssclTestPullBothWithContent()
       })
 
       expect(
@@ -506,7 +491,7 @@ describe('SSCL file exchange page', () => {
       ],
       [
         'a collect error',
-        `?notification=${collectError}`,
+        '?notification=sscl-collect-files-error',
         'Failed to collect files from SSCL. Check the logs for details.'
       ]
     ])('announces the outcome for %s', async (_case, query, text) => {

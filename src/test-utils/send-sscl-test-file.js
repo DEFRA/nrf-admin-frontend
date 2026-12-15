@@ -1,15 +1,14 @@
 import { http, HttpResponse } from 'msw'
 
 import { config } from '#/config/config.js'
-import {
-  ssclCollectFilesPath,
-  ssclTestFilePath
-} from '#/server/routes/sscl-file-exchange/constants.js'
 import { authenticatedRequest, loadPageWithCookie } from './load-page.js'
 import { submitForm } from './submit-form.js'
 
 /** The backend endpoint the SSCL file exchange page sends test files to. */
 export const backendSsclTestFileEndpoint = `${config.get('backend.apiUrl')}/sftp/test-file`
+
+const testFileFormPath = '/sscl-file-exchange/test-file'
+const collectFilesFormPath = '/sscl-file-exchange/collect-files'
 
 /** The backend endpoint the SSCL file exchange page collects SSCL's files from. */
 export const backendSsclTestPullEndpoint = `${config.get('backend.apiUrl')}/sftp/test-pull`
@@ -60,7 +59,7 @@ export const sendSsclTestFileAndLoadPage = (params) =>
   submitAndLoadPage({
     ...params,
     backendEndpoint: backendSsclTestFileEndpoint,
-    formPath: ssclTestFilePath
+    formPath: testFileFormPath
   })
 
 /**
@@ -72,5 +71,19 @@ export const collectSsclFilesAndLoadPage = (params) =>
   submitAndLoadPage({
     ...params,
     backendEndpoint: backendSsclTestPullEndpoint,
-    formPath: ssclCollectFilesPath
+    formPath: collectFilesFormPath
+  })
+
+/**
+ * Sends the collect files form, signed in, with the fields given.
+ * @param {object} params
+ * @param {import('@hapi/hapi').Server} params.server
+ * @param {Record<string, unknown>} [params.payload] - the form fields
+ */
+export const submitCollectFilesForm = ({ server, payload = {} }) =>
+  submitForm({
+    server,
+    url: collectFilesFormPath,
+    payload,
+    auth: authenticatedRequest
   })
