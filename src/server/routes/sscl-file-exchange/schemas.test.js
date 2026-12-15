@@ -1,5 +1,10 @@
-import { ssclTestExchangeSchema } from './schemas.js'
-import { ssclTestExchangeResult } from '#/test-utils/fixtures/sscl-test-exchange.js'
+import { ssclTestExchangeSchema, ssclTestPullSchema } from './schemas.js'
+import {
+  ssclTestExchangeResult,
+  ssclTestPullResult,
+  ssclTestPullWithoutFiles,
+  ssclTestReplyFilename
+} from '#/test-utils/fixtures/sscl-test-exchange.js'
 
 describe('ssclTestExchangeSchema', () => {
   it.each([
@@ -30,11 +35,35 @@ describe('ssclTestExchangeSchema', () => {
       'a pulled file with no status',
       {
         ...ssclTestExchangeResult(),
-        pulled: { ok: true, files: [{ filename: 'SSCL_REPLY.pgp' }] }
+        pulled: { ok: true, files: [{ filename: ssclTestReplyFilename }] }
       }
     ],
     ['no body', null]
   ])('rejects %s', (_case, exchange) => {
     expect(ssclTestExchangeSchema.validate(exchange).error).toBeDefined()
+  })
+})
+
+describe('ssclTestPullSchema', () => {
+  it.each([
+    ['a successful pull', ssclTestPullResult()],
+    ['a failed pull with no files', { ok: false, pulled: { ok: false } }]
+  ])('accepts %s', (_case, pull) => {
+    expect(ssclTestPullSchema.validate(pull).error).toBeUndefined()
+  })
+
+  it.each([
+    ['success with no pulled files', ssclTestPullWithoutFiles],
+    ['no pull result', { ok: true }],
+    [
+      'a pulled file with no status',
+      {
+        ok: true,
+        pulled: { ok: true, files: [{ filename: ssclTestReplyFilename }] }
+      }
+    ],
+    ['no body', null]
+  ])('rejects %s', (_case, pull) => {
+    expect(ssclTestPullSchema.validate(pull).error).toBeDefined()
   })
 })

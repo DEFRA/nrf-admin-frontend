@@ -1,5 +1,10 @@
 // @vitest-environment jsdom
-import { getByRole, getByLabelText, queryByRole } from '@testing-library/dom'
+import {
+  getAllByRole,
+  getByRole,
+  getByLabelText,
+  queryByRole
+} from '@testing-library/dom'
 import { HttpResponse } from 'msw'
 import { setupTestServer } from '#/test-utils/setup-test-server.js'
 import { setupMswServer } from '#/test-utils/setup-msw-server.js'
@@ -13,18 +18,24 @@ import { submitMultipartForm } from '#/test-utils/submit-multipart-form.js'
 import { captureRequests } from '#/test-utils/msw-capture.js'
 import {
   backendSsclTestFileEndpoint as backendTestFileEndpoint,
+  collectSsclFilesAndLoadPage,
   sendSsclTestFileAndLoadPage
 } from '#/test-utils/send-sscl-test-file.js'
 import {
   ssclTestCustomerUpload,
   ssclTestExchangeResult as exchangeResult,
   ssclTestFilename as sentFilename,
+  ssclTestOtherContent as otherContent,
+  ssclTestOtherFilename as otherFilename,
+  ssclTestPullBothWithContent,
+  ssclTestPullResult as pullResult,
   ssclTestReplyContent as replyContent,
   ssclTestReplyFilename as replyFilename
 } from '#/test-utils/fixtures/sscl-test-exchange.js'
 
 const pagePath = '/sscl-file-exchange'
 const testFilePath = '/sscl-file-exchange/test-file'
+const collectFilesPath = '/sscl-file-exchange/collect-files'
 
 const mswServer = setupMswServer()
 
@@ -336,7 +347,7 @@ describe('SSCL file exchange page', () => {
     [
       'the test route switched off',
       '?notification=sscl-test-file-disabled',
-      'Sending SSCL test files is switched off in this environment.'
+      'The SSCL test file exchange is switched off in this environment.'
     ],
     [
       'a customer file sent',
@@ -407,5 +418,100 @@ describe('SSCL file exchange page', () => {
     })
 
     expect(response.statusCode).toBe(400)
+  })
+
+  describe('collecting files from SSCL', () => {
+    const collected = 'sscl-files-collected'
+
+    it('offers a collect button with a CSRF token, in a form of its own', async () => {
+      const document = await loadPage({
+        requestUrl: pagePath,
+        server: getServer(),
+        auth: authenticatedRequest
+      })
+
+      const button = getByRole(document, 'button', {
+        name: 'Collect files from SSCL'
+      })
+      expect(button).toHaveAttribute('data-prevent-double-click', 'true')
+      expect(button.form).toHaveAttribute('action', collectFilesPath)
+      expect(
+        button.form.querySelector('input[name="csrfToken"]')
+      ).toBeInTheDocument()
+    })
+
+    it('shows the content of the files collected after the redirect', async () => {
+      const { document } = await collectSsclFilesAndLoadPage({
+        mswServer,
+        server: getServer(),
+        result: pullResult({ content: true })
+      })
+
+      expect(getByRole(document, 'alert')).toHaveTextContent(
+        'Nothing sent to SSCL. 2 files received and verified.'
+      )
+      expect(
+        getByRole(document, 'region', { name: `Content of ${replyFilename}` })
+          .textContent
+      ).toBe(replyContent)
+    })
+
+    it('shows every file collected, each under its own name', async () => {
+      const { document } = await collectSsclFilesAndLoadPage({
+        mswServer,
+        server: getServer(),
+        result: ssclTestPullBothWithContent()
+      })
+
+      expect(
+        getAllByRole(document, 'heading', { level: 3 }).map(
+          (heading) => heading.textContent
+        )
+      ).toEqual([replyFilename, otherFilename])
+      expect(
+        getByRole(document, 'region', { name: `Content of ${replyFilename}` })
+          .textContent
+      ).toBe(replyContent)
+      expect(
+        getByRole(document, 'region', { name: `Content of ${otherFilename}` })
+          .textContent
+      ).toBe(otherContent)
+    })
+
+    it.each([
+      [
+        'one file collected',
+        `?notification=${collected}&received=1`,
+        'Nothing sent to SSCL. 1 file received and verified.'
+      ],
+      [
+        'no files collected',
+        `?notification=${collected}&received=0`,
+        'Nothing sent to SSCL. 0 files received and verified.'
+      ],
+      [
+        'a collect error',
+        '?notification=sscl-collect-files-error',
+        'Failed to collect files from SSCL. Check the logs for details.'
+      ]
+    ])('announces the outcome for %s', async (_case, query, text) => {
+      const document = await loadPage({
+        requestUrl: `${pagePath}${query}`,
+        server: getServer(),
+        auth: authenticatedRequest
+      })
+
+      expect(getByRole(document, 'alert')).toHaveTextContent(text)
+    })
+
+    it('shows no success banner without a received count', async () => {
+      const document = await loadPage({
+        requestUrl: `${pagePath}?notification=${collected}`,
+        server: getServer(),
+        auth: authenticatedRequest
+      })
+
+      expect(document.body).not.toHaveTextContent('received and verified')
+    })
   })
 })
