@@ -114,6 +114,12 @@
     },
     "nunjucks": {
       "chokidar": "^4.0.3"
+    },
+    "cheerio-select": {
+      "css-what": "^8.1.0"
+    },
+    "css-select": {
+      "css-what": "^8.1.0"
     }
   }
 }
