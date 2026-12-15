@@ -1,3 +1,4 @@
+import { INTERNAL_STAFF_ACCESS_TYPES } from '@defra/nrf-library'
 import { HttpResponse } from 'msw'
 
 import { setupMswServer } from '#/test-utils/setup-msw-server.js'
@@ -26,7 +27,9 @@ describe('internal staff access service', () => {
         HttpResponse.json([newerAccess, olderAccess])
       )
 
-      const result = await getInternalStaffAccess('commitment_certificate')
+      const result = await getInternalStaffAccess(
+        INTERNAL_STAFF_ACCESS_TYPES.commitmentCertificate
+      )
 
       expect(result).toEqual({ people: [newerAccess, olderAccess] })
       expect(requests).toHaveLength(1)
@@ -35,7 +38,11 @@ describe('internal staff access service', () => {
     it('reports the status code when the call fails', async () => {
       capture('get', endpoint, failWith(500, {}))
 
-      expect(await getInternalStaffAccess('commitment_certificate')).toEqual({
+      expect(
+        await getInternalStaffAccess(
+          INTERNAL_STAFF_ACCESS_TYPES.commitmentCertificate
+        )
+      ).toEqual({
         error: 'Unable to fetch internal staff access',
         statusCode: 500
       })
