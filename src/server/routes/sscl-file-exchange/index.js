@@ -68,6 +68,10 @@ export const ssclFileExchange = {
         {
           method: 'POST',
           path: ssclCollectFilesPath,
+          options: {
+            // The form has no fields: the CSRF token is taken off first.
+            validate: { payload: joi.object({}) }
+          },
           ...ssclCollectFilesController
         }
       ])

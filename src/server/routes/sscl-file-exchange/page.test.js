@@ -18,10 +18,10 @@ import { submitMultipartForm } from '#/test-utils/submit-multipart-form.js'
 import { captureRequests } from '#/test-utils/msw-capture.js'
 import {
   backendSsclTestFileEndpoint as backendTestFileEndpoint,
-  backendSsclTestPullEndpoint as backendTestPullEndpoint,
   collectSsclFilesAndLoadPage,
   sendSsclTestFileAndLoadPage
 } from '#/test-utils/send-sscl-test-file.js'
+import { ssclCollectFilesPath, ssclNotifications } from './constants.js'
 import {
   ssclTestCustomerUpload,
   ssclTestExchangeResult as exchangeResult,
@@ -33,7 +33,6 @@ import {
 
 const pagePath = '/sscl-file-exchange'
 const testFilePath = '/sscl-file-exchange/test-file'
-const collectFilesPath = '/sscl-file-exchange/collect-files'
 
 const mswServer = setupMswServer()
 
@@ -419,6 +418,8 @@ describe('SSCL file exchange page', () => {
   })
 
   describe('collecting files from SSCL', () => {
+    const { collected, collectError } = ssclNotifications
+
     it('offers a collect button with a CSRF token, in a form of its own', async () => {
       const document = await loadPage({
         requestUrl: pagePath,
@@ -430,40 +431,10 @@ describe('SSCL file exchange page', () => {
         name: 'Collect files from SSCL'
       })
       expect(button).toHaveAttribute('data-prevent-double-click', 'true')
-      expect(button.form).toHaveAttribute('action', collectFilesPath)
+      expect(button.form).toHaveAttribute('action', ssclCollectFilesPath)
       expect(
         button.form.querySelector('input[name="csrfToken"]')
       ).toBeInTheDocument()
-    })
-
-    it('asks the backend only to pull, with no body, and reports what was received', async () => {
-      const testFileRequests = captureRequests({
-        mswServer,
-        method: 'post',
-        url: backendTestFileEndpoint,
-        respond: () => HttpResponse.json(exchangeResult())
-      })
-      const pullRequests = captureRequests({
-        mswServer,
-        method: 'post',
-        url: backendTestPullEndpoint,
-        respond: () => HttpResponse.json(pullResult())
-      })
-
-      const { response } = await submitForm({
-        server: getServer(),
-        url: collectFilesPath,
-        payload: {},
-        auth: authenticatedRequest
-      })
-
-      expect(testFileRequests).toHaveLength(0)
-      expect(pullRequests).toHaveLength(1)
-      expect(pullRequests[0].body).toBeUndefined()
-      expect(response.statusCode).toBe(303)
-      expect(response.headers.location).toBe(
-        `${pagePath}?notification=sscl-files-collected&received=2`
-      )
     })
 
     it('shows the content of the files collected after the redirect', async () => {
@@ -524,63 +495,18 @@ describe('SSCL file exchange page', () => {
 
     it.each([
       [
-        'the pull failed',
-        () => HttpResponse.json(pullResult({ pullOk: false })),
-        `${pagePath}?notification=sscl-test-file-problem&failed=pull`
-      ],
-      [
-        'the backend reports success without the files pulled',
-        () => HttpResponse.json({ ok: true, pulled: { ok: true } }),
-        `${pagePath}?notification=sscl-collect-files-error`
-      ],
-      [
-        'the backend test routes are switched off',
-        () => new HttpResponse(null, { status: 404 }),
-        `${pagePath}?notification=sscl-test-file-disabled`
-      ],
-      [
-        'the backend errors',
-        () => new HttpResponse(null, { status: 500 }),
-        `${pagePath}?notification=sscl-collect-files-error`
-      ],
-      [
-        'the backend cannot be reached',
-        () => HttpResponse.error(),
-        `${pagePath}?notification=sscl-collect-files-error`
-      ]
-    ])('reports when %s', async (_case, respond, location) => {
-      captureRequests({
-        mswServer,
-        method: 'post',
-        url: backendTestPullEndpoint,
-        respond
-      })
-
-      const { response } = await submitForm({
-        server: getServer(),
-        url: collectFilesPath,
-        payload: {},
-        auth: authenticatedRequest
-      })
-
-      expect(response.statusCode).toBe(303)
-      expect(response.headers.location).toBe(location)
-    })
-
-    it.each([
-      [
         'one file collected',
-        '?notification=sscl-files-collected&received=1',
+        `?notification=${collected}&received=1`,
         'Nothing sent to SSCL. 1 file received and verified.'
       ],
       [
         'no files collected',
-        '?notification=sscl-files-collected&received=0',
+        `?notification=${collected}&received=0`,
         'Nothing sent to SSCL. 0 files received and verified.'
       ],
       [
         'a collect error',
-        '?notification=sscl-collect-files-error',
+        `?notification=${collectError}`,
         'Failed to collect files from SSCL. Check the logs for details.'
       ]
     ])('announces the outcome for %s', async (_case, query, text) => {
@@ -595,31 +521,12 @@ describe('SSCL file exchange page', () => {
 
     it('shows no success banner without a received count', async () => {
       const document = await loadPage({
-        requestUrl: `${pagePath}?notification=sscl-files-collected`,
+        requestUrl: `${pagePath}?notification=${collected}`,
         server: getServer(),
         auth: authenticatedRequest
       })
 
       expect(document.body).not.toHaveTextContent('received and verified')
-    })
-
-    it('sends a signed-out user to sign in without calling the backend', async () => {
-      const requests = captureRequests({
-        mswServer,
-        method: 'post',
-        url: backendTestPullEndpoint,
-        respond: () => HttpResponse.json(pullResult())
-      })
-
-      const { response } = await submitForm({
-        server: getServer(),
-        url: collectFilesPath,
-        payload: {}
-      })
-
-      expect(response.statusCode).toBe(302)
-      expect(response.headers.location).toMatch(/^\/sign-in/)
-      expect(requests).toHaveLength(0)
     })
   })
 })

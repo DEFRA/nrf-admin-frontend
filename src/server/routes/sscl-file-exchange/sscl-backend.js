@@ -50,13 +50,14 @@ export const flashReceivedFiles = ({ request, pulled }) => {
  * Calls one of the backend's SSCL test routes and checks its answer against
  * the schema. Reports a failure as the notification to show: switched off
  * when the route is not there, otherwise the error notification given.
+ * @template T
  * @param {object} params
  * @param {string} params.endpointPath
  * @param {number} params.timeoutMs
  * @param {Record<string, unknown>} [params.payload]
- * @param {import('joi').Schema} params.schema
+ * @param {import('joi').Schema<T>} params.schema
  * @param {string} params.errorNotification
- * @returns {Promise<{ result: any } | { notification: string }>}
+ * @returns {Promise<{ result: T, notification?: never } | { result?: never, notification: string }>}
  */
 export const callSsclBackend = async ({
   endpointPath,

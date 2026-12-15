@@ -1,7 +1,9 @@
 import { ssclTestExchangeSchema, ssclTestPullSchema } from './schemas.js'
 import {
   ssclTestExchangeResult,
-  ssclTestPullResult
+  ssclTestPullResult,
+  ssclTestPullWithoutFiles,
+  ssclTestReplyFilename
 } from '#/test-utils/fixtures/sscl-test-exchange.js'
 
 describe('ssclTestExchangeSchema', () => {
@@ -33,7 +35,7 @@ describe('ssclTestExchangeSchema', () => {
       'a pulled file with no status',
       {
         ...ssclTestExchangeResult(),
-        pulled: { ok: true, files: [{ filename: 'SSCL_REPLY.pgp' }] }
+        pulled: { ok: true, files: [{ filename: ssclTestReplyFilename }] }
       }
     ],
     ['no body', null]
@@ -51,13 +53,13 @@ describe('ssclTestPullSchema', () => {
   })
 
   it.each([
-    ['success with no pulled files', { ok: true, pulled: { ok: true } }],
+    ['success with no pulled files', ssclTestPullWithoutFiles],
     ['no pull result', { ok: true }],
     [
       'a pulled file with no status',
       {
         ok: true,
-        pulled: { ok: true, files: [{ filename: 'SSCL_REPLY.pgp' }] }
+        pulled: { ok: true, files: [{ filename: ssclTestReplyFilename }] }
       }
     ],
     ['no body', null]

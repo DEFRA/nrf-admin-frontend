@@ -50,5 +50,8 @@ export const ssclTestPullResult = ({ pullOk = true, content = false } = {}) => {
   return { ok: pullOk, pulled }
 }
 
+/** A backend POST /sftp/test-pull success that is missing the files pulled. */
+export const ssclTestPullWithoutFiles = { ok: true, pulled: { ok: true } }
+
 /** A customer test file as an admin user might upload it. Made up. */
 export const ssclTestCustomerUpload = Buffer.from('HDR|NRLCUST|1\nCUST|C0001\n')

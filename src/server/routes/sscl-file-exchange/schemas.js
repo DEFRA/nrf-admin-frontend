@@ -35,7 +35,10 @@ const pulledFilesOnSuccess = joi
   })
   .unknown()
 
-/** The parts of a backend POST /sftp/test-file response the page reports on. */
+/**
+ * The parts of a backend POST /sftp/test-file response the page reports on.
+ * @type {joi.ObjectSchema<SsclTestExchange>}
+ */
 export const ssclTestExchangeSchema = joi
   .object({
     ok: joi.boolean().required(),
@@ -52,7 +55,10 @@ export const ssclTestExchangeSchema = joi
     })
   })
 
-/** The parts of a backend POST /sftp/test-pull response the page reports on. */
+/**
+ * The parts of a backend POST /sftp/test-pull response the page reports on.
+ * @type {joi.ObjectSchema<SsclTestPull>}
+ */
 export const ssclTestPullSchema = joi
   .object({
     ok: joi.boolean().required(),
