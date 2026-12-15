@@ -1,12 +1,16 @@
 // @vitest-environment jsdom
 import { setupTestServer } from '#/test-utils/setup-test-server.js'
 import { setupMswServer } from '#/test-utils/setup-msw-server.js'
-import { sendSsclTestFileAndLoadPage } from '#/test-utils/send-sscl-test-file.js'
+import {
+  collectSsclFilesAndLoadPage,
+  sendSsclTestFileAndLoadPage
+} from '#/test-utils/send-sscl-test-file.js'
 import { loadPage, authenticatedRequest } from '#/test-utils/load-page.js'
 import { runAxeChecks } from '#/test-utils/axe-helper.js'
 import {
   ssclTestExchangeResult,
-  ssclTestFilename
+  ssclTestFilename,
+  ssclTestPullResult
 } from '#/test-utils/fixtures/sscl-test-exchange.js'
 
 const mswServer = setupMswServer()
@@ -22,7 +26,9 @@ describe('SSCL file exchange page accessibility checks', () => {
     ['/sscl-file-exchange?notification=sscl-test-file-problem&failed=pull'],
     ['/sscl-file-exchange?notification=sscl-test-file-disabled'],
     ['/sscl-file-exchange?notification=sscl-test-file-error'],
-    ['/sscl-file-exchange?notification=sscl-test-file-too-large']
+    ['/sscl-file-exchange?notification=sscl-test-file-too-large'],
+    ['/sscl-file-exchange?notification=sscl-files-collected&received=1'],
+    ['/sscl-file-exchange?notification=sscl-collect-files-error']
   ])('%s should have no HTML accessibility issues', async (requestUrl) => {
     const document = await loadPage({
       requestUrl,
@@ -38,6 +44,16 @@ describe('SSCL file exchange page accessibility checks', () => {
       mswServer,
       server: getServer(),
       result: ssclTestExchangeResult({ content: true })
+    })
+
+    await runAxeChecks(document.documentElement)
+  })
+
+  it('has no HTML accessibility issues when showing the files collected', async () => {
+    const { document } = await collectSsclFilesAndLoadPage({
+      mswServer,
+      server: getServer(),
+      result: ssclTestPullResult({ content: true })
     })
 
     await runAxeChecks(document.documentElement)

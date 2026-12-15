@@ -2,6 +2,7 @@ import { createLogger } from '#/server/common/helpers/logging/logger.js'
 import {
   maxTestFileBytes,
   ssclNotifications,
+  ssclCollectFilesPath,
   ssclPulledFilesFlashKey,
   ssclTestFilePath,
   ssclTestFileTypeSessionKey,
@@ -50,6 +51,7 @@ export const ssclFileExchangeController = {
       notification,
       notifications: ssclNotifications,
       testFilePath: ssclTestFilePath,
+      collectFilesPath: ssclCollectFilesPath,
       testFilename: filename,
       receivedCount: received,
       failedSteps: describeFailedSteps(failed),

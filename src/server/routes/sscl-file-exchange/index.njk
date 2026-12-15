@@ -12,6 +12,12 @@
       classes: 'govuk-!-text-break-word',
       text: 'SSCL test file ' + testFilename + ' sent to SSCL. ' + count + ' file' + ('s' if count != 1 else '') + ' received and verified.'
     }) }}
+  {% elif notification == notifications.collected and receivedCount is defined %}
+    {% set count = receivedCount | int %}
+    {{ govukNotificationBanner({
+      type: 'success',
+      text: 'Nothing sent to SSCL. ' + count + ' file' + ('s' if count != 1 else '') + ' received and verified.'
+    }) }}
   {% elif notification == notifications.problem %}
     {{ govukNotificationBanner({
       titleText: 'There is a problem',
@@ -21,7 +27,7 @@
   {% elif notification == notifications.disabled %}
     {{ govukNotificationBanner({
       role: 'alert',
-      text: 'Sending SSCL test files is switched off in this environment.'
+      text: 'The SSCL test file exchange is switched off in this environment.'
     }) }}
   {% elif notification == notifications.tooLarge %}
     {{ govukNotificationBanner({
@@ -35,13 +41,22 @@
       role: 'alert',
       text: 'Failed to send the SSCL test file. Check the logs for details.'
     }) }}
+  {% elif notification == notifications.collectError %}
+    {{ govukNotificationBanner({
+      titleText: 'There is a problem',
+      role: 'alert',
+      text: 'Failed to collect files from SSCL. Check the logs for details.'
+    }) }}
   {% endif %}
 
   {{ appHeading({
     text: heading
   }) }}
 
-  <p class="govuk-body">Send a test file to SSCL and collect any files SSCL has left for NRF, to check the connection works.</p>
+  <p class="govuk-body">Check the connection with SSCL works, by sending SSCL a test file or by collecting the files SSCL has left for NRF.</p>
+
+  <h2 class="govuk-heading-m">Send a test file</h2>
+  <p class="govuk-body">Sends a test file to SSCL, then collects any files SSCL has left for NRF.</p>
 
   <form method="post" action="{{ testFilePath }}" enctype="multipart/form-data">
     {% include "partials/csrf-token.njk" %}
@@ -71,6 +86,18 @@
     }) }}
     {{ govukButton({
       text: 'Send SSCL test file',
+      classes: 'govuk-button--secondary',
+      preventDoubleClick: true
+    }) }}
+  </form>
+
+  <h2 class="govuk-heading-m">Collect files from SSCL</h2>
+  <p class="govuk-body">Collects the files SSCL has left for NRF without sending anything. Each file collected is removed from SSCL's folder.</p>
+
+  <form method="post" action="{{ collectFilesPath }}">
+    {% include "partials/csrf-token.njk" %}
+    {{ govukButton({
+      text: 'Collect files from SSCL',
       classes: 'govuk-button--secondary',
       preventDoubleClick: true
     }) }}
