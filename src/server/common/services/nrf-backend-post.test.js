@@ -39,6 +39,26 @@ describe('postRequestToBackend', () => {
     }
   })
 
+  it('sends a payload as JSON when given one', async () => {
+    const requests = captureRequests({
+      mswServer,
+      method: 'post',
+      url,
+      respond: () => HttpResponse.json({ ok: true })
+    })
+
+    await postRequestToBackend({
+      endpointPath: '/sftp/test-file',
+      timeoutMs: 1000,
+      payload: { fileType: 'NRLCUST' }
+    })
+
+    expect(JSON.parse(requests[0].body)).toEqual({ fileType: 'NRLCUST' })
+    expect(requests[0].headers.get('content-type')).toMatch(
+      /^application\/json/
+    )
+  })
+
   it('gives up, logs and rethrows when the backend takes longer than the time limit', async () => {
     captureRequests({
       mswServer,

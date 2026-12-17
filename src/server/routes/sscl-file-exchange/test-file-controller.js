@@ -1,13 +1,16 @@
-import joi from 'joi'
-
-import { statusCodes } from '#/server/common/constants/status-codes.js'
-import { postRequestToBackend } from '#/server/common/services/nrf-backend.js'
-import { createLogger } from '#/server/common/helpers/logging/logger.js'
-import { ssclFileExchangePath, ssclNotifications } from './constants.js'
+import {
+  maxTestFileBytes,
+  ssclNotifications,
+  ssclTestFileTypeSessionKey
+} from './constants.js'
 import { ssclTestExchangeSchema } from './schemas.js'
+import {
+  callSsclBackend,
+  countReceived,
+  flashReceivedFiles,
+  redirectToPage
+} from './sscl-backend.js'
 import { failedSteps } from './steps.js'
-
-const logger = createLogger()
 
 // The backend starts no new pull after 60 seconds, but each SFTP operation it
 // is part way through (download, delete) can take up to its own 30 second
@@ -30,59 +33,52 @@ const outcomeQuery = (exchange) => {
     }
     return query
   }
-  const received = exchange.pulled.files.filter(
-    (file) => file.status === 'received'
-  ).length
   return new URLSearchParams({
     notification: ssclNotifications.sent,
     filename: exchange.pushed.filename,
-    received: String(received)
+    received: String(countReceived(exchange.pulled))
   })
 }
 
 /**
- * @param {{ h: import('@hapi/hapi').ResponseToolkit, query: string }} params
+ * The uploaded file, or nothing when none was chosen: the browser then sends
+ * an empty file part.
+ * @param {unknown} testFile
+ * @returns {Buffer | undefined}
  */
-const redirectToPage = ({ h, query }) =>
-  h
-    .redirect(`${ssclFileExchangePath}?${query}`)
-    .code(statusCodes.redirectAfterPost)
+const uploaded = (testFile) =>
+  Buffer.isBuffer(testFile) && testFile.length > 0 ? testFile : undefined
 
 /**
- * Asks the backend to push a PGP test file to SSCL and pull SSCL's files, to
- * prove connectivity with SSCL's MOVEit server.
+ * Asks the backend to push a PGP test file to SSCL, of the type chosen and
+ * holding the file uploaded (or a dummy file when none is), and to pull
+ * SSCL's files, to prove connectivity with SSCL's MOVEit server.
  */
 export const ssclTestFileController = {
-  options: {
-    validate: {
-      payload: joi.object({})
-    }
-  },
-  async handler(_request, h) {
-    let response
-    try {
-      response = await postRequestToBackend({
-        endpointPath: '/sftp/test-file',
-        timeoutMs: exchangeTimeoutMs
-      })
-    } catch (requestError) {
-      const notification =
-        requestError.output?.statusCode === statusCodes.notFound
-          ? ssclNotifications.disabled
-          : ssclNotifications.error
-      return redirectToPage({ h, query: `notification=${notification}` })
-    }
-
-    const { value: exchange, error } = ssclTestExchangeSchema.validate(
-      response.payload
-    )
-    if (error) {
-      logger.error(error, 'Unexpected SSCL test exchange response')
+  async handler(request, h) {
+    const { fileType, testFile } = request.payload ?? {}
+    request.yar.set(ssclTestFileTypeSessionKey, fileType)
+    const file = uploaded(testFile)
+    if (file && file.length > maxTestFileBytes) {
       return redirectToPage({
         h,
-        query: `notification=${ssclNotifications.error}`
+        query: `notification=${ssclNotifications.tooLarge}`
       })
     }
+    const { result: exchange, notification } = await callSsclBackend({
+      endpointPath: '/sftp/test-file',
+      timeoutMs: exchangeTimeoutMs,
+      payload: {
+        fileType,
+        ...(file && { content: file.toString('base64') })
+      },
+      schema: ssclTestExchangeSchema,
+      errorNotification: ssclNotifications.error
+    })
+    if (!exchange) {
+      return redirectToPage({ h, query: `notification=${notification}` })
+    }
+    flashReceivedFiles({ request, pulled: exchange.pulled })
     return redirectToPage({ h, query: outcomeQuery(exchange).toString() })
   }
 }

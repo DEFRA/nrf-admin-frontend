@@ -1,0 +1,11 @@
+@use "govuk-frontend" as *;
+
+// The content of a file SSCL sent, shown as it is so it can be checked.
+.app-sscl-file-content {
+  max-height: 30em;
+  overflow: auto;
+  padding: govuk-spacing(3);
+  border: 1px solid $govuk-border-colour;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

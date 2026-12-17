@@ -1,6 +1,8 @@
 {% extends 'layouts/page.njk' %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/file-upload/macro.njk" import govukFileUpload %}
 
 {% block content %}
   {% if notification == notifications.sent and testFilename and receivedCount is defined %}
@@ -9,6 +11,12 @@
       type: 'success',
       classes: 'govuk-!-text-break-word',
       text: 'SSCL test file ' + testFilename + ' sent to SSCL. ' + count + ' file' + ('s' if count != 1 else '') + ' received and verified.'
+    }) }}
+  {% elif notification == notifications.collected and receivedCount is defined %}
+    {% set count = receivedCount | int %}
+    {{ govukNotificationBanner({
+      type: 'success',
+      text: 'Nothing sent to SSCL. ' + count + ' file' + ('s' if count != 1 else '') + ' received and verified.'
     }) }}
   {% elif notification == notifications.problem %}
     {{ govukNotificationBanner({
@@ -19,7 +27,13 @@
   {% elif notification == notifications.disabled %}
     {{ govukNotificationBanner({
       role: 'alert',
-      text: 'Sending SSCL test files is switched off in this environment.'
+      text: 'The SSCL test file exchange is switched off in this environment.'
+    }) }}
+  {% elif notification == notifications.tooLarge %}
+    {{ govukNotificationBanner({
+      titleText: 'There is a problem',
+      role: 'alert',
+      text: 'The test file must be ' + maxTestFileMb + ' MB or smaller. Nothing was sent to SSCL.'
     }) }}
   {% elif notification == notifications.error %}
     {{ govukNotificationBanner({
@@ -27,20 +41,76 @@
       role: 'alert',
       text: 'Failed to send the SSCL test file. Check the logs for details.'
     }) }}
+  {% elif notification == notifications.collectError %}
+    {{ govukNotificationBanner({
+      titleText: 'There is a problem',
+      role: 'alert',
+      text: 'Failed to collect files from SSCL. Check the logs for details.'
+    }) }}
   {% endif %}
 
   {{ appHeading({
     text: heading
   }) }}
 
-  <p class="govuk-body">Send a test file to SSCL and collect any files SSCL has left for NRF, to check the connection works.</p>
+  <p class="govuk-body">Check the connection with SSCL works, by sending SSCL a test file or by collecting the files SSCL has left for NRF.</p>
 
-  <form method="post" action="{{ testFilePath }}">
+  <h2 class="govuk-heading-m">Send a test file</h2>
+  <p class="govuk-body">Sends a test file to SSCL, then collects any files SSCL has left for NRF.</p>
+
+  <form method="post" action="{{ testFilePath }}" enctype="multipart/form-data">
     {% include "partials/csrf-token.njk" %}
+    {{ govukRadios({
+      name: 'fileType',
+      fieldset: {
+        legend: {
+          text: 'Type of test file',
+          classes: 'govuk-fieldset__legend--s'
+        }
+      },
+      hint: {
+        text: 'This sets the name of the file SSCL receive.'
+      },
+      items: fileTypeItems
+    }) }}
+    {{ govukFileUpload({
+      id: 'testFile',
+      name: 'testFile',
+      label: {
+        text: 'Test file (optional)',
+        classes: 'govuk-label--s'
+      },
+      hint: {
+        text: 'Up to ' + maxTestFileMb + ' MB. If you do not choose a file, a dummy file is sent.'
+      }
+    }) }}
     {{ govukButton({
       text: 'Send SSCL test file',
       classes: 'govuk-button--secondary',
       preventDoubleClick: true
     }) }}
   </form>
+
+  <h2 class="govuk-heading-m">Collect files from SSCL</h2>
+  <p class="govuk-body">Collects the files SSCL has left for NRF without sending anything. Each file collected is removed from SSCL's folder.</p>
+
+  <form method="post" action="{{ collectFilesPath }}">
+    {% include "partials/csrf-token.njk" %}
+    {{ govukButton({
+      text: 'Collect files from SSCL',
+      classes: 'govuk-button--secondary',
+      preventDoubleClick: true
+    }) }}
+  </form>
+
+  {% if pulledFiles | length %}
+    <h2 class="govuk-heading-m">Files received from SSCL</h2>
+    {% for file in pulledFiles %}
+      <h3 class="govuk-heading-s govuk-!-text-break-word">{{ file.filename }}</h3>
+      {% if file.contentTruncated %}
+        <p class="govuk-body">Only the start of this file is shown.</p>
+      {% endif %}
+      <pre class="govuk-body app-sscl-file-content" role="region" tabindex="0" aria-label="Content of {{ file.filename }}">{{ file.content }}</pre>
+    {% endfor %}
+  {% endif %}
 {% endblock %}

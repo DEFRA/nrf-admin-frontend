@@ -1,5 +1,9 @@
 import Wreck from '@hapi/wreck'
-import { buildServiceHeaders, getRequestFromService } from '@defra/nrf-library'
+import {
+  buildServiceHeaders,
+  getRequestFromService,
+  wreckErrorContext
+} from '@defra/nrf-library'
 
 import { config } from '../../../config/config.js'
 import { createLogger } from '../helpers/logging/logger.js'
@@ -49,21 +53,69 @@ export const deleteRequestFromBackend = async ({ endpointPath }) => {
 }
 
 /**
- * Posts to the backend with no request body.
- * @param {BackendRequest & { timeoutMs: number }} params - timeoutMs is how
- *   long to wait for the backend before giving up
+ * @typedef {object} BackendPostOptions
+ * @property {number} timeoutMs - how long to wait for the backend before
+ *   giving up
+ * @property {Record<string, unknown>} [payload] - sent as JSON
+ */
+
+/**
+ * Posts to the backend, with a JSON body if a payload is given.
+ * @param {BackendRequest & BackendPostOptions} params
  * @returns {Promise<BackendResponse>}
  */
-export const postRequestToBackend = async ({ endpointPath, timeoutMs }) => {
+export const postRequestToBackend = async ({
+  endpointPath,
+  timeoutMs,
+  payload
+}) => {
   try {
     const url = backendUrl(endpointPath)
     return await Wreck.post(url, {
       json: true,
       headers: backendHeaders(),
-      timeout: timeoutMs
+      timeout: timeoutMs,
+      ...(payload && { payload })
     })
   } catch (error) {
     logger.error(error, 'Backend post request failed')
     throw error
+  }
+}
+
+const CALL_TIMEOUT_MS = 10_000
+
+/**
+ * @typedef {object} BackendFailure
+ * @property {string} error Describes the call that failed
+ * @property {number} [statusCode] The backend's status, when it answered
+ */
+
+/**
+ * Calls a backend endpoint. Unlike the helpers above, a failure is returned
+ * rather than thrown, so the caller can show the user a message.
+ *
+ * @param {object} params
+ * @param {'get' | 'post' | 'delete'} params.method
+ * @param {string} params.endpointPath
+ * @param {Record<string, unknown>} [params.body] sent as JSON
+ * @param {string} params.action Describes the call in log messages
+ * @returns {Promise<{ payload: unknown, error?: undefined } | BackendFailure>}
+ */
+export async function callBackend({ method, endpointPath, body, action }) {
+  logger.info({ method }, `${action} - calling backend`)
+
+  try {
+    const { payload } = await Wreck[method](backendUrl(endpointPath), {
+      json: true,
+      headers: backendHeaders(),
+      timeout: CALL_TIMEOUT_MS,
+      ...(body && { payload: body })
+    })
+    return { payload }
+  } catch (error) {
+    const { statusCode } = wreckErrorContext(error)
+    logger.error(error, `${action} failed - statusCode: ${statusCode}`)
+    return { error: action, statusCode }
   }
 }

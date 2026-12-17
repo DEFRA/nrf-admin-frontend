@@ -19,6 +19,9 @@ import {
   singleQuoteFixture,
   multipleQuotesFixture,
   quoteWithLevyHistoryFixture,
+  NE_OPERATIONS_EMAIL_TYPE,
+  NE_OPERATIONS_RECIPIENT,
+  quoteWithOperationsEmailFixture,
   quoteWithRequestToUseFixture,
   requestToUseAddressHtml,
   ineligibleQuoteFixture
@@ -226,13 +229,34 @@ describe('Quote page', () => {
 
       const table = within(document.getElementById('emails-sent')).getByRole(
         'table',
-        { name: 'Emails sent to user' }
+        { name: 'Emails sent' }
       )
       expect(
         within(table).getByRole('columnheader', { name: 'Email type' })
       ).toBeInTheDocument()
       expect(table).toHaveTextContent(quoteResultsEmailTypeText)
       expect(table).toHaveTextContent('Delivered')
+    })
+
+    it('shows who each email was sent to, the developer or the Natural England operations team', async () => {
+      const document = await loadQuotePageWithQuotes([
+        quoteWithOperationsEmailFixture
+      ])
+
+      const table = within(document.getElementById('emails-sent')).getByRole(
+        'table',
+        { name: 'Emails sent' }
+      )
+      const [, developerRow, operationsRow] = within(table).getAllByRole('row')
+      expect(developerRow).toHaveTextContent(
+        quoteWithOperationsEmailFixture.email.address
+      )
+      expect(operationsRow).toHaveTextContent(NE_OPERATIONS_RECIPIENT)
+      expect(operationsRow).toHaveTextContent(NE_OPERATIONS_EMAIL_TYPE)
+      expect(operationsRow).toHaveTextContent('Temporary failure')
+      expect(operationsRow).not.toHaveTextContent(
+        quoteWithOperationsEmailFixture.email.address
+      )
     })
 
     it('labels each email with what it was, so a commitment certificate email is recognisable', async () => {
@@ -249,7 +273,7 @@ describe('Quote page', () => {
 
       const table = within(document.getElementById('emails-sent')).getByRole(
         'table',
-        { name: 'Emails sent to user' }
+        { name: 'Emails sent' }
       )
       expect(
         within(table).getAllByRole('row', {
@@ -479,7 +503,9 @@ describe('Quote page', () => {
   it('renders the email delivery section with type, status, retry count, send date and Notify link', async () => {
     const document = await loadQuotePageWithQuotes(singleQuoteFixture)
 
-    expect(document.body).toHaveTextContent('Emails sent to user')
+    expect(
+      getByRole(document, 'table', { name: 'Emails sent' })
+    ).toBeInTheDocument()
     expect(document.body).toHaveTextContent('Email type')
     expect(document.body).toHaveTextContent(quoteResultsEmailTypeText)
     expect(document.body).not.toHaveTextContent('Notification ID')
@@ -530,7 +556,9 @@ describe('Quote page', () => {
     ]
     const document = await loadQuotePageWithQuotes(quoteWithNoEmail)
 
-    expect(document.body).toHaveTextContent('Emails sent to user')
+    expect(
+      getByRole(document, 'heading', { name: 'Emails sent' })
+    ).toBeInTheDocument()
     expect(document.body).toHaveTextContent(
       'No email has been sent for this quote. The levy calculation did not complete.'
     )

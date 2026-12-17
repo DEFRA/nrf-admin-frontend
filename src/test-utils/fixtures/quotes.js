@@ -264,3 +264,25 @@ export const commitmentCertificateEmailNotification = {
 export const requestToUseAddressHtml = Object.values(
   requestToUseAnswers.address
 ).join('<br>')
+
+export const NE_OPERATIONS_EMAIL_TYPE = 'ne_operations_certificate'
+export const NE_OPERATIONS_RECIPIENT = 'Natural England operations team'
+
+/**
+ * A quote whose request to use emailed the Natural England operations team
+ * as well as the developer.
+ */
+export const quoteWithOperationsEmailFixture = {
+  ...singleQuoteFixture[0],
+  emailNotifications: [
+    ...singleQuoteFixture[0].emailNotifications,
+    {
+      emailType: NE_OPERATIONS_EMAIL_TYPE,
+      notifySendStatus: 'temporary-failure',
+      sendRetryCount: 1,
+      sendRequestAt: '2026-03-24T09:00:00.000Z',
+      notificationId: '6a1c3d52-1f0e-4b7a-9d2e-0c5b8f7e4a11',
+      notifyStatusUrl: null
+    }
+  ]
+}
