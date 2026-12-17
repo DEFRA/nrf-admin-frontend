@@ -12,10 +12,11 @@ import {
   MAX_REQUESTOR_LENGTH,
   validateRequestor
 } from '#/server/common/helpers/validate-requestor.js'
+import { jiraTicketField } from '#/server/common/validation/jira-ticket-field.js'
+import { requestorField } from '#/server/common/validation/requestor-field.js'
 
 const MAX_CIL_INDEX_INPUT_LENGTH = 20
 const MAX_YEAR_INPUT_LENGTH = 4
-const MAX_JIRA_TICKET_INPUT_LENGTH = 50
 const TEXT_INPUT_HEADROOM = 4
 
 // Generous shape limits only; the user-facing rules and messages are in
@@ -25,10 +26,8 @@ const field = (max) => Joi.string().trim().max(max).allow('').default('')
 export const inflationIndexFormPayloadSchema = Joi.object({
   chargingYear: field(MAX_YEAR_INPUT_LENGTH),
   cilIndex: field(MAX_CIL_INDEX_INPUT_LENGTH),
-  requestor: sanitizedText(MAX_REQUESTOR_LENGTH * TEXT_INPUT_HEADROOM)
-    .allow('')
-    .default(''),
-  jiraTicket: field(MAX_JIRA_TICKET_INPUT_LENGTH),
+  requestor: requestorField,
+  jiraTicket: jiraTicketField,
   comment: sanitizedText(MAX_COMMENT_LENGTH * TEXT_INPUT_HEADROOM)
     .allow('')
     .default('')

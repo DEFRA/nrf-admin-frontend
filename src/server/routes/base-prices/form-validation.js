@@ -13,11 +13,12 @@ import {
 } from '#/server/common/helpers/validate-requestor.js'
 import { validatePrice } from '#/server/common/helpers/validate-price.js'
 import { validateFutureUkDateTime } from '#/server/common/helpers/validate-uk-date-time.js'
+import { jiraTicketField } from '#/server/common/validation/jira-ticket-field.js'
+import { requestorField } from '#/server/common/validation/requestor-field.js'
 
 const MAX_PRICE_INPUT_LENGTH = 30
 const MAX_DATE_PART_LENGTH = 10
 const MAX_TIME_INPUT_LENGTH = 10
-const MAX_JIRA_TICKET_INPUT_LENGTH = 50
 const TEXT_INPUT_HEADROOM = 4
 
 // Generous shape limits only; the user-facing rules and messages are in
@@ -30,10 +31,8 @@ export const basePriceFormPayloadSchema = Joi.object({
   'effectiveFrom-month': field(MAX_DATE_PART_LENGTH),
   'effectiveFrom-year': field(MAX_DATE_PART_LENGTH),
   effectiveFromTime: field(MAX_TIME_INPUT_LENGTH),
-  requestor: sanitizedText(MAX_REQUESTOR_LENGTH * TEXT_INPUT_HEADROOM)
-    .allow('')
-    .default(''),
-  jiraTicket: field(MAX_JIRA_TICKET_INPUT_LENGTH),
+  requestor: requestorField,
+  jiraTicket: jiraTicketField,
   comment: sanitizedText(MAX_COMMENT_LENGTH * TEXT_INPUT_HEADROOM)
     .allow('')
     .default('')

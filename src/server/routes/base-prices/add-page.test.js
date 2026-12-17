@@ -5,7 +5,7 @@ import { setupMswServer } from '#/test-utils/setup-msw-server.js'
 import { loadPage, loadPageWithCookie } from '#/test-utils/load-page.js'
 import { getSessionCookie } from '#/test-utils/session-cookie.js'
 import { submitForm } from '#/test-utils/submit-form.js'
-import { expectAddFormShowsRequestorAndJiraTicketProblems } from '#/test-utils/requestor-jira-ticket-problems.js'
+import { expectFormShowsRequestorAndJiraTicketProblems } from '#/test-utils/requestor-jira-ticket-problems.js'
 import {
   edpWithHistory,
   futureBasePrice,
@@ -158,8 +158,8 @@ describe('Add base price page', () => {
   it('shows the problems with the requestor and the Jira ticket', async () => {
     stubBasePrices(pastBasePrice)
 
-    await expectAddFormShowsRequestorAndJiraTicketProblems({
-      submitAddForm: (payload) =>
+    await expectFormShowsRequestorAndJiraTicketProblems({
+      submitForm: (payload) =>
         submitAddForm({ ...validBasePriceForm, ...payload }),
       formUrl: addUrl,
       server: getServer(),

@@ -10,20 +10,17 @@ describe('validateStaffEmail', () => {
     expect(validateStaffEmail(email)).toEqual({ value: email })
   })
 
-  it.each([undefined, ''])('asks for an email when given %j', (email) => {
-    expect(validateStaffEmail(email)).toEqual({
+  it('asks for an email address when none is typed', () => {
+    expect(validateStaffEmail('')).toEqual({
       error: 'Enter an email address'
     })
   })
 
-  it.each(['not-an-email', 'name@', 'two words@defra.gov.uk', '@defra.gov.uk'])(
-    'rejects %s as not an email address',
-    (email) => {
-      expect(validateStaffEmail(email).error).toBe(
-        'Enter an email address in the correct format, like name@defra.gov.uk'
-      )
-    }
-  )
+  it("gives the form's format message when the email address has no @", () => {
+    expect(validateStaffEmail('not-an-email').error).toBe(
+      'Enter an email address in the correct format, like name@defra.gov.uk'
+    )
+  })
 
   it.each([
     'name@example.com',

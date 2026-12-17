@@ -1,7 +1,7 @@
 import { jiraTicketUrl } from '#/server/common/helpers/jira-ticket.js'
 import { basePricesPath } from './constants.js'
 import { loadBasePrice } from './form-state.js'
-import { idParamSchema } from './schemas.js'
+import { idParamSchema } from '#/server/common/validation/id-param-schema.js'
 
 export const basePriceDetailsController = {
   options: {

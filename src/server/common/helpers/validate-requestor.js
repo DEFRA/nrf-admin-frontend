@@ -1,5 +1,7 @@
-/** The longest requestor name a form accepts. */
-export const MAX_REQUESTOR_LENGTH = 255
+import { maxFullNameLength } from '@defra/nrf-library'
+
+/** The longest requestor name a form accepts: the limit the backend stores it to */
+export const MAX_REQUESTOR_LENGTH = maxFullNameLength
 
 /**
  * @param {object} params
