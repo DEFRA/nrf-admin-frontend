@@ -246,6 +246,20 @@ export const certificateCreatedAt = '2026-01-02T14:30:00.000Z'
 // How the quote pages show singleQuoteFixture's planning type
 export const fullPlanningPermissionText = 'Full planning permission'
 
+// How the quote page's emails table labels an email type
+export const quoteResultsEmailTypeText = 'Quote results'
+export const commitmentCertificateEmailTypeText = 'Commitment certificate'
+
+// The email a completed request to use sends the developer, with the link to
+// the commitment certificate: its notification record as the backend returns
+// it once Notify has reported a permanent failure
+export const commitmentCertificateEmailNotification = {
+  ...singleQuoteFixture[0].emailNotifications[0],
+  emailType: 'commitment_certificate_link',
+  notifySendStatus: 'permanent-failure',
+  sendRequestAt: '2026-10-02T09:05:00.000Z'
+}
+
 // The request to use address as the developer tab shows it, one line per row
 export const requestToUseAddressHtml = Object.values(
   requestToUseAnswers.address

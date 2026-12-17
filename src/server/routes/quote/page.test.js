@@ -12,7 +12,10 @@ import { setupMswServer } from '#/test-utils/setup-msw-server.js'
 import { loadPage, authenticatedRequest } from '#/test-utils/load-page.js'
 import {
   certificateCreatedAt,
+  commitmentCertificateEmailNotification,
+  commitmentCertificateEmailTypeText,
   fullPlanningPermissionText,
+  quoteResultsEmailTypeText,
   singleQuoteFixture,
   multipleQuotesFixture,
   quoteWithLevyHistoryFixture,
@@ -37,6 +40,7 @@ vi.mock('#/config/config.js', async (importOriginal) => {
 
 const backendUrl = config.get('backend.apiUrl')
 const quotesEndpoint = `${backendUrl}/quotes`
+const emailsSentTabName = 'Emails sent'
 
 const mswServer = setupMswServer()
 
@@ -210,7 +214,7 @@ describe('Quote page', () => {
         'Details & dates',
         'Levy',
         'Developer',
-        'Emails sent',
+        emailsSentTabName,
         'EDPs'
       ]
       const tabs = tabNames.map((name) => getByRole(document, 'link', { name }))
@@ -226,12 +230,12 @@ describe('Quote page', () => {
 
       const table = within(document.getElementById('emails-sent')).getByRole(
         'table',
-        { name: 'Emails sent' }
+        { name: emailsSentTabName }
       )
       expect(
         within(table).getByRole('columnheader', { name: 'Email type' })
       ).toBeInTheDocument()
-      expect(table).toHaveTextContent('quote_results')
+      expect(table).toHaveTextContent(quoteResultsEmailTypeText)
       expect(table).toHaveTextContent('Delivered')
     })
 
@@ -242,7 +246,7 @@ describe('Quote page', () => {
 
       const table = within(document.getElementById('emails-sent')).getByRole(
         'table',
-        { name: 'Emails sent' }
+        { name: emailsSentTabName }
       )
       const [, developerRow, operationsRow] = within(table).getAllByRole('row')
       expect(developerRow).toHaveTextContent(
@@ -253,6 +257,49 @@ describe('Quote page', () => {
       expect(operationsRow).toHaveTextContent('Temporary failure')
       expect(operationsRow).not.toHaveTextContent(
         quoteWithOperationsEmailFixture.email.address
+      )
+    })
+
+    it('labels each email with what it was, so a commitment certificate email is recognisable', async () => {
+      const quoteWithCertificateEmail = [
+        {
+          ...singleQuoteFixture[0],
+          emailNotifications: [
+            ...singleQuoteFixture[0].emailNotifications,
+            commitmentCertificateEmailNotification
+          ]
+        }
+      ]
+      const document = await loadQuotePageWithQuotes(quoteWithCertificateEmail)
+
+      const table = within(document.getElementById('emails-sent')).getByRole(
+        'table',
+        { name: emailsSentTabName }
+      )
+      expect(
+        within(table).getAllByRole('row', {
+          name: new RegExp(quoteResultsEmailTypeText)
+        })
+      ).toHaveLength(1)
+      const certificateRow = within(table).getByRole('row', {
+        name: new RegExp(commitmentCertificateEmailTypeText)
+      })
+      // Still sent to the quote's email address
+      expect(certificateRow).toHaveTextContent(
+        singleQuoteFixture[0].email.address
+      )
+      // The status and the retry count, read from the notification record
+      expect(
+        within(certificateRow).getByText('Permanent failure')
+      ).toBeInTheDocument()
+      expect(
+        within(certificateRow).getByRole('cell', {
+          name: String(commitmentCertificateEmailNotification.sendRetryCount)
+        })
+      ).toBeInTheDocument()
+      // The stored type is no longer what the page shows
+      expect(table).not.toHaveTextContent(
+        commitmentCertificateEmailNotification.emailType
       )
     })
 
@@ -458,10 +505,10 @@ describe('Quote page', () => {
     const document = await loadQuotePageWithQuotes(singleQuoteFixture)
 
     expect(
-      getByRole(document, 'table', { name: 'Emails sent' })
+      getByRole(document, 'table', { name: emailsSentTabName })
     ).toBeInTheDocument()
     expect(document.body).toHaveTextContent('Email type')
-    expect(document.body).toHaveTextContent('quote_results')
+    expect(document.body).toHaveTextContent(quoteResultsEmailTypeText)
     expect(document.body).not.toHaveTextContent('Notification ID')
     expect(document.body).toHaveTextContent('Notify send status')
     expect(document.body).toHaveTextContent('Delivered')
@@ -511,7 +558,7 @@ describe('Quote page', () => {
     const document = await loadQuotePageWithQuotes(quoteWithNoEmail)
 
     expect(
-      getByRole(document, 'heading', { name: 'Emails sent' })
+      getByRole(document, 'heading', { name: emailsSentTabName })
     ).toBeInTheDocument()
     expect(document.body).toHaveTextContent(
       'No email has been sent for this quote. The levy calculation did not complete.'
