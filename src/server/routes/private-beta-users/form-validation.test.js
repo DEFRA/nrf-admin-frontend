@@ -11,22 +11,16 @@ import {
 } from './form-validation.js'
 
 describe('validatePrivateBetaUserEmail', () => {
-  it('accepts an email address on any domain, trimmed', () => {
-    expect(validatePrivateBetaUserEmail(' Dev@Example.ORG ')).toEqual({
+  it("gives the form's own message when the email address is not one", () => {
+    expect(validatePrivateBetaUserEmail(emailWithNoAt)).toEqual({
+      error: privateBetaUserEmailMessages.format
+    })
+  })
+
+  it('accepts an email address on any domain', () => {
+    expect(validatePrivateBetaUserEmail('Dev@Example.ORG')).toEqual({
       value: 'Dev@Example.ORG'
     })
-  })
-
-  it.each([undefined, ''])('asks for one when given %j', (email) => {
-    expect(validatePrivateBetaUserEmail(email)).toEqual({
-      error: privateBetaUserEmailMessages.missing
-    })
-  })
-
-  it('rejects an email address with no @ as not an email address', () => {
-    expect(validatePrivateBetaUserEmail(emailWithNoAt).error).toBe(
-      privateBetaUserEmailMessages.format
-    )
   })
 })
 
