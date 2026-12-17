@@ -40,6 +40,7 @@ vi.mock('#/config/config.js', async (importOriginal) => {
 
 const backendUrl = config.get('backend.apiUrl')
 const quotesEndpoint = `${backendUrl}/quotes`
+const emailsSentTabName = 'Emails sent'
 
 const mswServer = setupMswServer()
 
@@ -213,7 +214,7 @@ describe('Quote page', () => {
         'Details & dates',
         'Levy',
         'Developer',
-        'Emails sent',
+        emailsSentTabName,
         'EDPs'
       ]
       const tabs = tabNames.map((name) => getByRole(document, 'link', { name }))
@@ -229,7 +230,7 @@ describe('Quote page', () => {
 
       const table = within(document.getElementById('emails-sent')).getByRole(
         'table',
-        { name: 'Emails sent' }
+        { name: emailsSentTabName }
       )
       expect(
         within(table).getByRole('columnheader', { name: 'Email type' })
@@ -245,7 +246,7 @@ describe('Quote page', () => {
 
       const table = within(document.getElementById('emails-sent')).getByRole(
         'table',
-        { name: 'Emails sent' }
+        { name: emailsSentTabName }
       )
       const [, developerRow, operationsRow] = within(table).getAllByRole('row')
       expect(developerRow).toHaveTextContent(
@@ -273,7 +274,7 @@ describe('Quote page', () => {
 
       const table = within(document.getElementById('emails-sent')).getByRole(
         'table',
-        { name: 'Emails sent' }
+        { name: emailsSentTabName }
       )
       expect(
         within(table).getAllByRole('row', {
@@ -504,7 +505,7 @@ describe('Quote page', () => {
     const document = await loadQuotePageWithQuotes(singleQuoteFixture)
 
     expect(
-      getByRole(document, 'table', { name: 'Emails sent' })
+      getByRole(document, 'table', { name: emailsSentTabName })
     ).toBeInTheDocument()
     expect(document.body).toHaveTextContent('Email type')
     expect(document.body).toHaveTextContent(quoteResultsEmailTypeText)
@@ -557,7 +558,7 @@ describe('Quote page', () => {
     const document = await loadQuotePageWithQuotes(quoteWithNoEmail)
 
     expect(
-      getByRole(document, 'heading', { name: 'Emails sent' })
+      getByRole(document, 'heading', { name: emailsSentTabName })
     ).toBeInTheDocument()
     expect(document.body).toHaveTextContent(
       'No email has been sent for this quote. The levy calculation did not complete.'
