@@ -10,6 +10,7 @@ nrf-admin-frontend is the internal admin UI for the Nature Restoration Fund (NRF
 - delete quotes that were never genuine customer activity
 - maintain the levy reference data held by the impact assessor: the base price of each Environmental Delivery Plan (EDP), and the inflation index
 - clear the map tile cache of the public frontend
+- manage who is invited to the private beta
 - load reference data into the impact assessor's database, through an API
 
 It is a Hapi.js app, rendered on the server with Nunjucks and GOV.UK Frontend. It is one of the services in the [nrf-solution](https://github.com/DEFRA/nrf-solution) meta-repo, which runs the whole NRF stack locally.
@@ -40,15 +41,16 @@ Staff sign in with Entra ID. The app listens on port 3000. In the local stack it
 
 ## Features
 
-| Feature         | What it is for                                                                     | Where to read more                                   |
-| --------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| Quotes          | Looking up a quote, and deleting quotes created with an approved email address     | [docs/quotes.md](./docs/quotes.md)                   |
-| Base prices     | Adding, changing and deleting the levy base price of an EDP                        | [docs/base-prices.md](./docs/base-prices.md)         |
-| Inflation index | Adding, changing and deleting the RICS CIL Index used to inflation-adjust the levy | [docs/inflation-index.md](./docs/inflation-index.md) |
-| Map tile cache  | Clearing the map tiles cached by the public frontend                               | [docs/map-tile-cache.md](./docs/map-tile-cache.md)   |
-| Data sync API   | Starting, undoing and checking a reference-data reload in the impact assessor      | [docs/api.md](./docs/api.md)                         |
-| Uploads API     | Uploading files to S3 through CDP Uploader, and checking the virus scan            | [docs/api.md](./docs/api.md)                         |
-| Sign-in         | Entra ID sign-in for staff, sessions and CSRF protection                           | [docs/authentication.md](./docs/authentication.md)   |
+| Feature            | What it is for                                                                     | Where to read more                                         |
+| ------------------ | ---------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Quotes             | Looking up a quote, and deleting quotes created with an approved email address     | [docs/quotes.md](./docs/quotes.md)                         |
+| Base prices        | Adding, changing and deleting the levy base price of an EDP                        | [docs/base-prices.md](./docs/base-prices.md)               |
+| Inflation index    | Adding, changing and deleting the RICS CIL Index used to inflation-adjust the levy | [docs/inflation-index.md](./docs/inflation-index.md)       |
+| Map tile cache     | Clearing the map tiles cached by the public frontend                               | [docs/map-tile-cache.md](./docs/map-tile-cache.md)         |
+| Private beta users | Adding and removing the developers invited to the private beta                     | [docs/private-beta-users.md](./docs/private-beta-users.md) |
+| Data sync API      | Starting, undoing and checking a reference-data reload in the impact assessor      | [docs/api.md](./docs/api.md)                               |
+| Uploads API        | Uploading files to S3 through CDP Uploader, and checking the virus scan            | [docs/api.md](./docs/api.md)                               |
+| Sign-in            | Entra ID sign-in for staff, sessions and CSRF protection                           | [docs/authentication.md](./docs/authentication.md)         |
 
 ## Pages and routes
 
@@ -56,60 +58,65 @@ Every route is a Hapi plugin in its own folder under [`src/server/routes/`](./sr
 
 The auth column has three values. "Sign-in" means the route needs a staff member's session and otherwise redirects to `/sign-in`. "None" means the route is open. "Bearer token" means the route needs the API token, see [docs/api.md](./docs/api.md).
 
-| Method    | Path                             | Auth         | Purpose                                       |
-| --------- | -------------------------------- | ------------ | --------------------------------------------- |
-| GET       | `/`                              | Sign-in      | Quotes list                                   |
-| GET       | `/quote/{reference}`             | Sign-in      | Quote detail                                  |
-| GET       | `/quote/{reference}/delete`      | Sign-in      | Confirm deleting one quote                    |
-| POST      | `/quote/{reference}/delete`      | Sign-in      | Delete one quote                              |
-| GET       | `/quotes/delete`                 | Sign-in      | Confirm deleting the selected quotes          |
-| POST      | `/quotes/delete`                 | Sign-in      | Delete the selected quotes                    |
-| GET       | `/base-prices`                   | Sign-in      | Base price history for each EDP               |
-| GET       | `/base-prices/add`               | Sign-in      | Add a base price: form                        |
-| POST      | `/base-prices/add`               | Sign-in      | Add a base price: save                        |
-| GET       | `/base-prices/{id}`              | Sign-in      | Base price details                            |
-| GET       | `/base-prices/{id}/change`       | Sign-in      | Change a base price: form                     |
-| POST      | `/base-prices/{id}/change`       | Sign-in      | Change a base price: save                     |
-| GET       | `/base-prices/{id}/delete`       | Sign-in      | Confirm deleting a base price                 |
-| POST      | `/base-prices/{id}/delete`       | Sign-in      | Delete a base price                           |
-| GET       | `/inflation-index`               | Sign-in      | Inflation index for each charging year        |
-| GET       | `/inflation-index/history`       | Sign-in      | Record of the inflation indexes added         |
-| GET       | `/inflation-index/add`           | Sign-in      | Add an inflation index: form                  |
-| POST      | `/inflation-index/add`           | Sign-in      | Add an inflation index: save                  |
-| GET       | `/inflation-index/{id}`          | Sign-in      | Inflation index details                       |
-| GET       | `/inflation-index/{id}/change`   | Sign-in      | Change an inflation index: form               |
-| POST      | `/inflation-index/{id}/change`   | Sign-in      | Change an inflation index: save               |
-| GET       | `/inflation-index/{id}/delete`   | Sign-in      | Confirm deleting an inflation index           |
-| POST      | `/inflation-index/{id}/delete`   | Sign-in      | Delete an inflation index                     |
-| GET       | `/map-tile-cache`                | Sign-in      | Map tile cache page                           |
-| POST      | `/map-tile-cache/clear`          | Sign-in      | Clear the public frontend's map tile cache    |
-| GET       | `/sign-in`                       | None         | Start sign-in                                 |
-| GET       | `/sign-out`                      | Sign-in      | Sign out                                      |
-| GET, POST | `/auth/callback`                 | None         | Sign-in response from Entra ID                |
-| POST      | `/api/data-sync`                 | Bearer token | Start a reference-data reload                 |
-| POST      | `/api/data-sync/rollback`        | Bearer token | Undo a reload                                 |
-| GET       | `/api/data-sync/{runId}`         | Bearer token | Status of a reload                            |
-| POST      | `/api/uploads/initiate`          | Bearer token | Start an upload                               |
-| POST      | `/upload-and-scan/{uploadId}`    | Bearer token | Send the file for an upload                   |
-| GET       | `/api/uploads/files`             | Bearer token | List the files in the bucket                  |
-| GET       | `/api/uploads/{uploadId}/status` | Bearer token | Virus scan status of an upload                |
-| GET       | `/api/uploads/{uploadId}`        | Bearer token | Details of an upload                          |
-| GET       | `/health`                        | None         | Health check, used by the platform            |
-| GET       | `/about`                         | Sign-in      | Template page, not linked from the navigation |
+| Method    | Path                              | Auth         | Purpose                                       |
+| --------- | --------------------------------- | ------------ | --------------------------------------------- |
+| GET       | `/`                               | Sign-in      | Quotes list                                   |
+| GET       | `/quote/{reference}`              | Sign-in      | Quote detail                                  |
+| GET       | `/quote/{reference}/delete`       | Sign-in      | Confirm deleting one quote                    |
+| POST      | `/quote/{reference}/delete`       | Sign-in      | Delete one quote                              |
+| GET       | `/quotes/delete`                  | Sign-in      | Confirm deleting the selected quotes          |
+| POST      | `/quotes/delete`                  | Sign-in      | Delete the selected quotes                    |
+| GET       | `/base-prices`                    | Sign-in      | Base price history for each EDP               |
+| GET       | `/base-prices/add`                | Sign-in      | Add a base price: form                        |
+| POST      | `/base-prices/add`                | Sign-in      | Add a base price: save                        |
+| GET       | `/base-prices/{id}`               | Sign-in      | Base price details                            |
+| GET       | `/base-prices/{id}/change`        | Sign-in      | Change a base price: form                     |
+| POST      | `/base-prices/{id}/change`        | Sign-in      | Change a base price: save                     |
+| GET       | `/base-prices/{id}/delete`        | Sign-in      | Confirm deleting a base price                 |
+| POST      | `/base-prices/{id}/delete`        | Sign-in      | Delete a base price                           |
+| GET       | `/inflation-index`                | Sign-in      | Inflation index for each charging year        |
+| GET       | `/inflation-index/history`        | Sign-in      | Record of the inflation indexes added         |
+| GET       | `/inflation-index/add`            | Sign-in      | Add an inflation index: form                  |
+| POST      | `/inflation-index/add`            | Sign-in      | Add an inflation index: save                  |
+| GET       | `/inflation-index/{id}`           | Sign-in      | Inflation index details                       |
+| GET       | `/inflation-index/{id}/change`    | Sign-in      | Change an inflation index: form               |
+| POST      | `/inflation-index/{id}/change`    | Sign-in      | Change an inflation index: save               |
+| GET       | `/inflation-index/{id}/delete`    | Sign-in      | Confirm deleting an inflation index           |
+| POST      | `/inflation-index/{id}/delete`    | Sign-in      | Delete an inflation index                     |
+| GET       | `/map-tile-cache`                 | Sign-in      | Map tile cache page                           |
+| POST      | `/map-tile-cache/clear`           | Sign-in      | Clear the public frontend's map tile cache    |
+| GET       | `/private-beta-users`             | Sign-in      | Private beta users list                       |
+| GET       | `/private-beta-users/add`         | Sign-in      | Add a private beta user: form                 |
+| POST      | `/private-beta-users/add`         | Sign-in      | Add a private beta user: save                 |
+| GET       | `/private-beta-users/{id}/remove` | Sign-in      | Confirm removing a private beta user          |
+| POST      | `/private-beta-users/{id}/remove` | Sign-in      | Remove a private beta user                    |
+| GET       | `/sign-in`                        | None         | Start sign-in                                 |
+| GET       | `/sign-out`                       | Sign-in      | Sign out                                      |
+| GET, POST | `/auth/callback`                  | None         | Sign-in response from Entra ID                |
+| POST      | `/api/data-sync`                  | Bearer token | Start a reference-data reload                 |
+| POST      | `/api/data-sync/rollback`         | Bearer token | Undo a reload                                 |
+| GET       | `/api/data-sync/{runId}`          | Bearer token | Status of a reload                            |
+| POST      | `/api/uploads/initiate`           | Bearer token | Start an upload                               |
+| POST      | `/upload-and-scan/{uploadId}`     | Bearer token | Send the file for an upload                   |
+| GET       | `/api/uploads/files`              | Bearer token | List the files in the bucket                  |
+| GET       | `/api/uploads/{uploadId}/status`  | Bearer token | Virus scan status of an upload                |
+| GET       | `/api/uploads/{uploadId}`         | Bearer token | Details of an upload                          |
+| GET       | `/health`                         | None         | Health check, used by the platform            |
+| GET       | `/about`                          | Sign-in      | Template page, not linked from the navigation |
 
-The header navigation has four sections: Quotes, Base prices, Inflation index and Map tile cache. "Sign out" is added when the staff member is signed in.
+The header navigation has seven sections: Quotes, Base prices, Inflation index, Map tile cache, Certificate access, Private beta users and SSCL file exchange. "Sign out" is added when the staff member is signed in.
 
 ## Services it calls
 
-| Service         | Address                                                  | Credential                                                                                                                                                                | Used for                                       |
-| --------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| nrf-backend     | `NRF_BACKEND_API_URL`                                    | `x-api-key` header set from `BACKEND_API_KEY`                                                                                                                             | Reading and deleting quotes                    |
-| nrf-frontend    | `NRF_FRONTEND_API_URL`                                   | `x-api-key` header set from `FRONTEND_API_KEY`                                                                                                                            | Clearing the map tile cache                    |
-| impact assessor | `NRF_IMPACT_ASSESSOR_API_URL`                            | `x-api-key` header set from `IMPACT_ASSESSOR_API_KEY` for base prices and the inflation index, and an `x-data-sync-token` header set from `DATA_SYNC_TOKEN` for data sync | Base prices, the inflation index and data sync |
-| CDP Uploader    | `CDP_UPLOADER_URL`                                       | None                                                                                                                                                                      | The uploads API                                |
-| S3              | `AWS_REGION`, and `AWS_S3_ENDPOINT` for a local emulator | AWS credentials from the environment                                                                                                                                      | Listing uploaded files                         |
-| Entra ID        | `OIDC_WELL_KNOWN_CONFIGURATION_URL`                      | Federated credential from `AZURE_IDENTITY_POOL_ID`                                                                                                                        | Staff sign-in                                  |
-| Redis           | `REDIS_HOST`                                             | `REDIS_USERNAME` and `REDIS_PASSWORD`                                                                                                                                     | The sign-in session cache in production        |
+| Service         | Address                                                  | Credential                                                                                                                                                                | Used for                                                     |
+| --------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| nrf-backend     | `NRF_BACKEND_API_URL`                                    | `x-api-key` header set from `BACKEND_API_KEY`                                                                                                                             | Reading and deleting quotes, and the private beta users list |
+| nrf-frontend    | `NRF_FRONTEND_API_URL`                                   | `x-api-key` header set from `FRONTEND_API_KEY`                                                                                                                            | Clearing the map tile cache                                  |
+| impact assessor | `NRF_IMPACT_ASSESSOR_API_URL`                            | `x-api-key` header set from `IMPACT_ASSESSOR_API_KEY` for base prices and the inflation index, and an `x-data-sync-token` header set from `DATA_SYNC_TOKEN` for data sync | Base prices, the inflation index and data sync               |
+| CDP Uploader    | `CDP_UPLOADER_URL`                                       | None                                                                                                                                                                      | The uploads API                                              |
+| S3              | `AWS_REGION`, and `AWS_S3_ENDPOINT` for a local emulator | AWS credentials from the environment                                                                                                                                      | Listing uploaded files                                       |
+| Entra ID        | `OIDC_WELL_KNOWN_CONFIGURATION_URL`                      | Federated credential from `AZURE_IDENTITY_POOL_ID`                                                                                                                        | Staff sign-in                                                |
+| Redis           | `REDIS_HOST`                                             | `REDIS_USERNAME` and `REDIS_PASSWORD`                                                                                                                                     | The sign-in session cache in production                      |
 
 When `HTTP_PROXY` is set, outbound HTTP calls go through that proxy. The cloud platform reaches the internet through a proxy, and the meta-repo's local stack does the same. The proxy is set up in [`src/server/common/helpers/proxy/setup-proxy.js`](./src/server/common/helpers/proxy/setup-proxy.js).
 
@@ -149,6 +156,7 @@ Several error banners tell the user to check the logs. Each failed call is logge
 | A base price call fails                            | `Unable to fetch base prices`, `Unable to add base price`, `Unable to change base price` or `Unable to delete base price`, each followed by `failed - url: …, statusCode: …`                                                                            |
 | An inflation index call fails                      | `Unable to fetch inflation indexes`, `Unable to fetch the inflation index change history`, `Unable to add inflation index`, `Unable to change inflation index` or `Unable to delete inflation index`, each followed by `failed - url: …, statusCode: …` |
 | The map tile cache cannot be cleared               | `Frontend tile cache clear request failed`, then `Failed to clear tile cache`                                                                                                                                                                           |
+| A private beta users call fails                    | `Unable to fetch private beta users`, `Unable to add private beta user` or `Unable to remove private beta user`, each followed by `failed - statusCode: …`                                                                                              |
 | A data sync call fails                             | `Error triggering data sync`, `Error triggering data sync rollback` or `Error fetching data sync status`, each followed by the address and status code                                                                                                  |
 | An upload call fails                               | `Error initiating upload`, `Error proxying upload`, `Error fetching upload status` or `Error fetching upload details`, each followed by the address                                                                                                     |
 | The files in the bucket cannot be listed           | `Error listing S3 files`                                                                                                                                                                                                                                |

@@ -4,6 +4,12 @@
  * prefix, so one form never shows another's rejected values.
  */
 
+/**
+ * What the flash keeps of a rejected submission.
+ * @template T The form's errors, by field name
+ * @typedef {{ values: Record<string, string>, errors: T }} FlashFormState<T>
+ */
+
 const flashKey = (prefix, request) => `${prefix}:${request.path}`
 
 /**

@@ -17,6 +17,11 @@ const sections = [
     pathPrefixes: ['/certificate-access']
   },
   {
+    text: 'Private beta users',
+    href: '/private-beta-users',
+    pathPrefixes: ['/private-beta-users']
+  },
+  {
     text: 'SSCL file exchange',
     href: '/sscl-file-exchange',
     pathPrefixes: ['/sscl-file-exchange']
