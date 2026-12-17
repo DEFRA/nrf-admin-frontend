@@ -11,7 +11,7 @@ import {
 } from './form-validation.js'
 
 describe('validatePrivateBetaUserEmail', () => {
-  it("gives the form's own message when the email address is not one", () => {
+  it("gives the form's format message when the email address has no @", () => {
     expect(validatePrivateBetaUserEmail(emailWithNoAt)).toEqual({
       error: privateBetaUserEmailMessages.format
     })

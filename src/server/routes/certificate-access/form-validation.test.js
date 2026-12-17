@@ -10,13 +10,13 @@ describe('validateStaffEmail', () => {
     expect(validateStaffEmail(email)).toEqual({ value: email })
   })
 
-  it("gives the form's own message when no email address was typed", () => {
+  it('asks for an email address when none is typed', () => {
     expect(validateStaffEmail('')).toEqual({
       error: 'Enter an email address'
     })
   })
 
-  it("gives the form's own message when the email address is not one", () => {
+  it("gives the form's format message when the email address has no @", () => {
     expect(validateStaffEmail('not-an-email').error).toBe(
       'Enter an email address in the correct format, like name@defra.gov.uk'
     )
