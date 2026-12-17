@@ -39,28 +39,18 @@ The admin UI does not hold the list. Each page calls nrf-backend, with its `x-ap
 
 ## Errors
 
-Each form checks every field and shows all the problems at once, with the page title prefixed "Error: ". Nothing is saved until every field is filled in.
+Each form checks every field before anything is sent, and shows all the problems at once:
 
-| Field         | Empty                                                   | Wrong format                                                          |
-| ------------- | ------------------------------------------------------- | --------------------------------------------------------------------- |
-| Email address | "Enter an email address"                                | "Enter an email address in the correct format, like name@example.com" |
-| Requester     | "Enter the name of the person who requested the change" | Must be 255 characters or fewer                                       |
-| Jira ticket   | "Enter the Jira ticket reference"                       | "Enter a Jira ticket reference in the format NRF2-1234"               |
+- the email address must be an email address, on any domain
+- the requester and the Jira ticket are required, and the Jira ticket must be a reference such as `NRF2-1234`, in any case
 
-The lower-case form of a Jira ticket is accepted and saved in upper case.
+The wording of each message is in the code and its tests.
 
 ## Result
 
-After a save, the user is sent back to the list with a banner.
+After a save, the user is sent back to the list with a banner. It is a success banner, or a problem banner when the address is already on the list, when it is no longer on the list as they are removed, or when the change could not be saved.
 
-| Outcome                                        | Banner                                                                        |
-| ---------------------------------------------- | ----------------------------------------------------------------------------- |
-| Added or removed                               | "Private beta user added." or "Private beta user removed."                    |
-| The email address is already on the list       | "There is a problem". "That email address is already on the list."            |
-| The user is no longer on the list when removed | "There is a problem". "That email address is no longer on the list."          |
-| The backend fails, or cannot be reached        | "There is a problem". "The change was not saved. Check the logs for details." |
-
-If the list cannot be loaded, the list page shows "The list could not be loaded. Check the logs for details." and the remove form shows the 502 page.
+If the list cannot be loaded, the list page shows an error and the remove form shows the 502 page.
 
 ## Source files
 

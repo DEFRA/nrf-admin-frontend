@@ -1,5 +1,4 @@
-import { emailSchema } from '@defra/nrf-library'
-
+import { validateEmail } from '#/server/common/helpers/validate-email.js'
 import { validateJiraTicket } from '#/server/common/helpers/jira-ticket.js'
 import { toErrors } from '#/server/common/helpers/to-errors.js'
 import {
@@ -37,18 +36,13 @@ import {
  * @param {string} rawEmail As submitted
  * @returns {FieldCheck} The email address with no surrounding spaces
  */
-export function validatePrivateBetaUserEmail(rawEmail) {
-  if (!rawEmail) {
-    return { error: 'Enter an email address' }
-  }
-  const { error, value } = emailSchema.validate(rawEmail)
-  return error
-    ? {
-        error:
-          'Enter an email address in the correct format, like name@example.com'
-      }
-    : { value }
-}
+export const validatePrivateBetaUserEmail = (rawEmail) =>
+  validateEmail({
+    rawEmail,
+    missingMessage: 'Enter an email address',
+    formatMessage:
+      'Enter an email address in the correct format, like name@example.com'
+  })
 
 /**
  * Checks who asked for the change and its Jira ticket.
