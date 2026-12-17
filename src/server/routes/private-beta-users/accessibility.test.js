@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw'
 
 import { signedInStaff } from '#/test-utils/fixtures/base-prices.js'
 import {
+  emailWithNoAt,
   newerPrivateBetaUser,
   olderPrivateBetaUser
 } from '#/test-utils/fixtures/private-beta-users.js'
@@ -48,7 +49,7 @@ describe.each([
   [
     'add private beta user page with errors',
     '/private-beta-users/add',
-    { email: 'jane.smith', requestor: '', jiraTicket: '' }
+    { email: emailWithNoAt, requestor: '', jiraTicket: '' }
   ],
   [
     'remove private beta user page with errors',

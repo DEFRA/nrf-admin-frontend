@@ -4,6 +4,7 @@ import { getByLabelText, getByRole, getByText } from '@testing-library/dom'
 import { http, HttpResponse } from 'msw'
 
 import { loadPageWithCookie } from '#/test-utils/load-page.js'
+import { captureRequests } from '#/test-utils/msw-capture.js'
 import { expectAddFormShowsRequestorAndJiraTicketProblems } from '#/test-utils/requestor-jira-ticket-problems.js'
 import { signedInStaff } from '#/test-utils/fixtures/base-prices.js'
 import {
@@ -12,6 +13,8 @@ import {
 } from '#/test-utils/fixtures/jira-ticket.js'
 import {
   auditedSignedInStaff,
+  emailWithNoAt,
+  lowerCaseJiraTicket,
   newerPrivateBetaUser,
   olderPrivateBetaUser,
   privateBetaUserAuditActions,
@@ -166,23 +169,13 @@ describe('Private beta users pages', () => {
       ).toBeInTheDocument()
     })
 
-    /**
-     * Stubs the the add endpoint, recording what the page sends it.
-     * @returns {{ sent: Record<string, string> }} `sent` is what the page posted, once it has
-     */
-    const captureSaves = () => {
-      const capture = { sent: undefined }
-      mswServer.use(
-        http.post(privateBetaUsersEndpoint, async ({ request }) => {
-          capture.sent = await request.json()
-          return HttpResponse.json(newerPrivateBetaUser, { status: 201 })
-        })
-      )
-      return capture
-    }
-
     it('saves the address with the request details and who added it, then audits the addition', async () => {
-      const capture = captureSaves()
+      const requests = captureRequests({
+        mswServer,
+        method: 'post',
+        url: privateBetaUsersEndpoint,
+        respond: () => HttpResponse.json(newerPrivateBetaUser, { status: 201 })
+      })
 
       const { response } = await submitStaffForm({
         server: getServer(),
@@ -197,7 +190,8 @@ describe('Private beta users pages', () => {
       expect(response.headers.location).toBe(
         '/private-beta-users?notification=private-beta-user-added'
       )
-      expect(capture.sent).toEqual({
+      expect(requests).toHaveLength(1)
+      expect(JSON.parse(requests[0].body)).toEqual({
         ...validPrivateBetaUserForm,
         createdByEmail: signedInStaff.credentials.email,
         createdByName: signedInStaff.credentials.displayName
@@ -217,7 +211,12 @@ describe('Private beta users pages', () => {
     })
 
     it('saves the requestor with angle brackets removed and the Jira ticket in upper case', async () => {
-      const capture = captureSaves()
+      const requests = captureRequests({
+        mswServer,
+        method: 'post',
+        url: privateBetaUsersEndpoint,
+        respond: () => HttpResponse.json(newerPrivateBetaUser, { status: 201 })
+      })
 
       await submitStaffForm({
         server: getServer(),
@@ -225,17 +224,18 @@ describe('Private beta users pages', () => {
         payload: {
           ...validPrivateBetaUserForm,
           requestor: '<b>Ada</b> Lovelace',
-          jiraTicket: 'nrf2-1600'
+          jiraTicket: lowerCaseJiraTicket
         }
       })
 
-      expect(capture.sent.requestor).toBe('bAda/b Lovelace')
-      expect(capture.sent.jiraTicket).toBe(validPrivateBetaUserForm.jiraTicket)
+      const sent = JSON.parse(requests[0].body)
+      expect(sent.requestor).toBe('bAda/b Lovelace')
+      expect(sent.jiraTicket).toBe(validPrivateBetaUserForm.jiraTicket)
     })
 
     it.each([
       ['', privateBetaUserEmailMessages.missing],
-      ['jane.smith', privateBetaUserEmailMessages.format]
+      [emailWithNoAt, privateBetaUserEmailMessages.format]
     ])(
       'shows an error for "%s", keeps what was entered and saves nothing',
       async (email, message) => {

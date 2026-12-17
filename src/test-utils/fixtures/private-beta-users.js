@@ -45,6 +45,12 @@ export const validPrivateBetaUserForm = {
   ...newestRequest
 }
 
+/** An email address with no @, the story's example of one in the wrong format */
+export const emailWithNoAt = 'jane.smith'
+
+/** The newest request's Jira ticket as someone may type it, in lower case */
+export const lowerCaseJiraTicket = newestRequest.jiraTicket.toLowerCase()
+
 /** What the private beta users pages say about an email address that is wrong */
 export const privateBetaUserEmailMessages = {
   missing: 'Enter an email address',

@@ -25,4 +25,12 @@ describe('Jira ticket link component', () => {
     expect(link).toHaveAttribute('target', '_blank')
     expect(link).toHaveAttribute('rel', 'noopener noreferrer')
   })
+
+  it('shows the ticket as plain text when it has no page in Jira', () => {
+    const $ticket = renderComponent('jira-ticket-link', { ticket })
+
+    const page = within(new JSDOM($ticket.html()).window.document.body)
+    expect(page.queryByRole('link')).toBeNull()
+    expect(page.getByText(ticket)).toBeInTheDocument()
+  })
 })

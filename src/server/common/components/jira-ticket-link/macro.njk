@@ -1,3 +1,7 @@
 {% macro appJiraTicketLink(params) %}
-  <a class="govuk-link" href="{{ params.url }}" target="_blank" rel="noopener noreferrer">{{ params.ticket }} (opens in new tab)</a>
+  {% if params.url %}
+    <a class="govuk-link" href="{{ params.url }}" target="_blank" rel="noopener noreferrer">{{ params.ticket }} (opens in new tab)</a>
+  {% else %}
+    {{ params.ticket }}
+  {% endif %}
 {% endmacro %}

@@ -15,7 +15,7 @@ import { addFormPayloadSchema } from './schemas.js'
 /**
  * Adds the user and records who added them.
  *
- * @param {{ request: import('@hapi/hapi').Request, user: { email: string } & import('./form-validation.js').RequestDetails }} params
+ * @param {{ request: import('@hapi/hapi').Request, user: import('./form-validation.js').AddFormValue }} params
  */
 const savePrivateBetaUser = async ({ request, user }) => {
   const { credentials } = request.auth

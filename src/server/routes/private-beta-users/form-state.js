@@ -12,6 +12,8 @@ const FLASH_PREFIX = 'privateBetaUsersForm'
  * >} FormState
  */
 
+/** @typedef {import('#/server/common/helpers/flash-form-state.js').FormValuesSource} FormValuesSource */
+
 /** @returns {Record<string, string>} A blank add form */
 export const emptyAddFormValues = () => ({
   email: '',
@@ -26,10 +28,7 @@ export const emptyRemoveFormValues = () => ({ requestor: '', jiraTicket: '' })
 export const saveFormState = ({ request, state }) =>
   saveFlashFormState({ prefix: FLASH_PREFIX, request, state })
 
-/**
- * @param {{ request: import('@hapi/hapi').Request, defaultValues: Record<string, string> }} params defaultValues is used when no submission was rejected
- * @returns {FormState}
- */
+/** @param {FormValuesSource} params */
 export const takeFormState = ({ request, defaultValues }) =>
   takeFlashFormState({ prefix: FLASH_PREFIX, request, defaultValues })
 
@@ -41,7 +40,7 @@ export const toErrorList = (errors) =>
  * What a form shows: the values of its last rejected submission, if there was
  * one, and the list of their problems.
  *
- * @param {{ request: import('@hapi/hapi').Request, defaultValues: Record<string, string> }} params
+ * @param {FormValuesSource} params
  */
 export const formViewOf = ({ request, defaultValues }) => {
   const state = takeFormState({ request, defaultValues })

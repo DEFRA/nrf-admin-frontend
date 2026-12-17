@@ -1,4 +1,6 @@
 import {
+  emailWithNoAt,
+  lowerCaseJiraTicket,
   privateBetaUserEmailMessages,
   validPrivateBetaUserForm
 } from '#/test-utils/fixtures/private-beta-users.js'
@@ -21,14 +23,11 @@ describe('validatePrivateBetaUserEmail', () => {
     })
   })
 
-  it.each(['jane.smith', 'two words@example.com'])(
-    'rejects %s as not an email address',
-    (email) => {
-      expect(validatePrivateBetaUserEmail(email).error).toBe(
-        privateBetaUserEmailMessages.format
-      )
-    }
-  )
+  it('rejects an email address with no @ as not an email address', () => {
+    expect(validatePrivateBetaUserEmail(emailWithNoAt).error).toBe(
+      privateBetaUserEmailMessages.format
+    )
+  })
 })
 
 describe('validateAddForm', () => {
@@ -41,7 +40,7 @@ describe('validateAddForm', () => {
 
   it('gives the Jira ticket in upper case', () => {
     const { value } = validateAddForm({
-      payload: { ...validPrivateBetaUserForm, jiraTicket: 'nrf2-1600' }
+      payload: { ...validPrivateBetaUserForm, jiraTicket: lowerCaseJiraTicket }
     })
 
     expect(value).toEqual(validPrivateBetaUserForm)

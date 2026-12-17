@@ -1,19 +1,19 @@
 import { HttpResponse } from 'msw'
 
-import { setupMswServer } from '#/test-utils/setup-msw-server.js'
-import { captureRequests, failWith } from '#/test-utils/msw-capture.js'
 import {
   newerPrivateBetaUser,
   olderPrivateBetaUser
 } from '#/test-utils/fixtures/private-beta-users.js'
-import { config } from '#/config/config.js'
+import { captureRequests, failWith } from '#/test-utils/msw-capture.js'
+import { setupMswServer } from '#/test-utils/setup-msw-server.js'
+import { privateBetaUsersEndpoint } from '#/test-utils/stub-private-beta-users.js'
 import {
   addPrivateBetaUser,
   getPrivateBetaUsers,
   removePrivateBetaUser
 } from './private-beta-users.js'
 
-const endpoint = `${config.get('backend.apiUrl')}/private-beta-users`
+const endpoint = privateBetaUsersEndpoint
 const mswServer = setupMswServer()
 
 describe('private beta users service', () => {

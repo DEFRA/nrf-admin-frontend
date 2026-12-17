@@ -8,10 +8,20 @@ import {
 } from '#/server/common/helpers/validate-requestor.js'
 
 /**
+ * A field check: the cleaned-up value, or the message that says what is wrong.
+ * @typedef {{ value?: string, error?: string }} FieldCheck
+ */
+
+/**
  * The details of the request behind a change to the list.
  * @typedef {object} RequestDetails
  * @property {string} requestor Name of the person who asked for the change
  * @property {string} jiraTicket Jira ticket of the request, in upper case
+ */
+
+/**
+ * What the add form gives once every field has passed.
+ * @typedef {{ email: string } & RequestDetails } AddFormValue
  */
 
 /**
@@ -25,7 +35,7 @@ import {
 
 /**
  * @param {string} rawEmail As submitted
- * @returns {{ value?: string, error?: string }} The email address with no surrounding spaces
+ * @returns {FieldCheck} The email address with no surrounding spaces
  */
 export function validatePrivateBetaUserEmail(rawEmail) {
   if (!rawEmail) {
@@ -54,6 +64,10 @@ const validateRequest = ({ payload }) => ({
   jiraTicket: validateJiraTicket(payload.jiraTicket)
 })
 
+/**
+ * @param {{ requestor: FieldCheck, jiraTicket: FieldCheck }} checks What the two request checks gave
+ * @returns {RequestDetails}
+ */
 const requestDetailsOf = ({ requestor, jiraTicket }) => ({
   requestor: requestor.value,
   jiraTicket: jiraTicket.value
@@ -64,7 +78,7 @@ const requestDetailsOf = ({ requestor, jiraTicket }) => ({
  *
  * @param {object} params
  * @param {Record<string, string>} params.payload Validated by addFormPayloadSchema
- * @returns {{ errors: AddFormErrors, value?: { email: string } & RequestDetails }}
+ * @returns {{ errors: AddFormErrors, value?: AddFormValue }}
  */
 export function validateAddForm({ payload }) {
   const email = validatePrivateBetaUserEmail(payload.email)
