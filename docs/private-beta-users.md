@@ -32,7 +32,7 @@ The admin UI does not hold the list. Each page calls nrf-backend, with its `x-ap
 
 ## What is recorded
 
-- Each addition stores the email address, the requester, the Jira ticket, the email address and name of the signed-in staff member, and the time. The backend takes who added the person from the session, not from the form.
+- Each addition stores the email address, the requester, the Jira ticket, the email address and name of the signed-in staff member, and the time. The admin frontend takes who added the person from the staff member's session, not from the form, and sends it to the backend.
 - An email address can be on the list once only, whatever its case.
 - Each addition and each removal writes an audit event. It records the staff member's name and email address, the developer's email address, the requester and the Jira ticket.
 - A removal deletes the user's row. The request behind it is kept in the audit event only.

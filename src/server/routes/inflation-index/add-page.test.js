@@ -8,7 +8,7 @@ import {
 } from '#/test-utils/stub-inflation-indexes.js'
 import { loadPage, loadPageWithCookie } from '#/test-utils/load-page.js'
 import { submitForm } from '#/test-utils/submit-form.js'
-import { expectAddFormShowsRequestorAndJiraTicketProblems } from '#/test-utils/requestor-jira-ticket-problems.js'
+import { expectFormShowsRequestorAndJiraTicketProblems } from '#/test-utils/requestor-jira-ticket-problems.js'
 import {
   futureIndex,
   liveIndex,
@@ -161,9 +161,8 @@ describe('Add inflation index page', () => {
   it('shows the problems with the requestor and the Jira ticket', async () => {
     stubInflationIndexes({ mswServer, inflationIndexes: [liveIndex] })
 
-    await expectAddFormShowsRequestorAndJiraTicketProblems({
-      submitAddForm: (payload) =>
-        submitAddForm({ ...validAddForm, ...payload }),
+    await expectFormShowsRequestorAndJiraTicketProblems({
+      submitForm: (payload) => submitAddForm({ ...validAddForm, ...payload }),
       formUrl: addUrl,
       server: getServer(),
       auth: signedInStaff

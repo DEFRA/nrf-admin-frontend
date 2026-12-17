@@ -3,24 +3,24 @@ import { getByLabelText, getByRole } from '@testing-library/dom'
 import { loadPageWithCookie } from './load-page.js'
 
 /**
- * Submits an add form with no requestor and a malformed Jira ticket, then
- * loads the rejected form and asserts both problems are linked from the
- * error summary against the right fields. Shared by the base prices and
- * inflation index add page tests.
+ * Submits a form with no requestor and a malformed Jira ticket, then loads
+ * the rejected form and asserts both problems are linked from the error
+ * summary against the right fields. Shared by the base prices, inflation
+ * index and private beta users page tests.
  *
  * @param {object} params
- * @param {(payload: Record<string, string>) => Promise<{ cookie: string }>} params.submitAddForm Submits the form with the overrides applied
+ * @param {(payload: Record<string, string>) => Promise<{ cookie: string }>} params.submitForm Submits the form with the overrides applied
  * @param {string} params.formUrl
  * @param {import('@hapi/hapi').Server} params.server
  * @param {import('@hapi/hapi').ServerInjectOptions['auth']} params.auth
  */
-export async function expectAddFormShowsRequestorAndJiraTicketProblems({
-  submitAddForm,
+export async function expectFormShowsRequestorAndJiraTicketProblems({
+  submitForm,
   formUrl,
   server,
   auth
 }) {
-  const { cookie } = await submitAddForm({
+  const { cookie } = await submitForm({
     requestor: '',
     jiraTicket: '1234'
   })

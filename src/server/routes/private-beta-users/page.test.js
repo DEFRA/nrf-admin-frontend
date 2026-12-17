@@ -3,9 +3,9 @@ import { audit } from '@defra/cdp-auditing'
 import { getByLabelText, getByRole, getByText } from '@testing-library/dom'
 import { http, HttpResponse } from 'msw'
 
-import { loadPageWithCookie } from '#/test-utils/load-page.js'
+import { loadStaffPage } from '#/test-utils/load-staff-page.js'
 import { captureRequests } from '#/test-utils/msw-capture.js'
-import { expectAddFormShowsRequestorAndJiraTicketProblems } from '#/test-utils/requestor-jira-ticket-problems.js'
+import { expectFormShowsRequestorAndJiraTicketProblems } from '#/test-utils/requestor-jira-ticket-problems.js'
 import { signedInStaff } from '#/test-utils/fixtures/base-prices.js'
 import {
   jiraTicketPage,
@@ -40,20 +40,17 @@ const mswServer = setupMswServer()
 describe('Private beta users pages', () => {
   const getServer = setupTestServer()
 
-  /**
-   * Loads a page as the signed-in staff member.
-   * @param {{ requestUrl: string, cookie?: string }} params
-   */
-  const loadStaffPage = (params) =>
-    loadPageWithCookie({ ...params, server: getServer(), auth: signedInStaff })
-
-  const stubUsers = (...users) => stubPrivateBetaUsers({ mswServer, users })
-
   describe('list', () => {
     it('shows each email address with who requested it and the Jira ticket', async () => {
-      stubUsers(newerPrivateBetaUser, olderPrivateBetaUser)
+      stubPrivateBetaUsers({
+        mswServer,
+        users: [newerPrivateBetaUser, olderPrivateBetaUser]
+      })
 
-      const { document } = await loadStaffPage({ requestUrl: listUrl })
+      const { document } = await loadStaffPage({
+        server: getServer(),
+        requestUrl: listUrl
+      })
 
       expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
         listHeading
@@ -74,9 +71,12 @@ describe('Private beta users pages', () => {
     })
 
     it('shows who added each user and when', async () => {
-      stubUsers(newerPrivateBetaUser)
+      stubPrivateBetaUsers({ mswServer, users: [newerPrivateBetaUser] })
 
-      const { document } = await loadStaffPage({ requestUrl: listUrl })
+      const { document } = await loadStaffPage({
+        server: getServer(),
+        requestUrl: listUrl
+      })
 
       expect(document.body).toHaveTextContent(
         `${newerPrivateBetaUser.createdByName} (${newerPrivateBetaUser.createdByEmail})`
@@ -85,9 +85,12 @@ describe('Private beta users pages', () => {
     })
 
     it('links to add a user and to remove each one', async () => {
-      stubUsers(newerPrivateBetaUser)
+      stubPrivateBetaUsers({ mswServer, users: [newerPrivateBetaUser] })
 
-      const { document } = await loadStaffPage({ requestUrl: listUrl })
+      const { document } = await loadStaffPage({
+        server: getServer(),
+        requestUrl: listUrl
+      })
 
       expect(
         getByRole(document, 'button', { name: 'Add a private beta user' })
@@ -100,9 +103,12 @@ describe('Private beta users pages', () => {
     })
 
     it('says when the list is empty', async () => {
-      stubUsers()
+      stubPrivateBetaUsers({ mswServer, users: [] })
 
-      const { document } = await loadStaffPage({ requestUrl: listUrl })
+      const { document } = await loadStaffPage({
+        server: getServer(),
+        requestUrl: listUrl
+      })
 
       expect(
         getByText(document, 'There are no private beta users on the list.')
@@ -117,7 +123,10 @@ describe('Private beta users pages', () => {
         )
       )
 
-      const { document } = await loadStaffPage({ requestUrl: listUrl })
+      const { document } = await loadStaffPage({
+        server: getServer(),
+        requestUrl: listUrl
+      })
 
       expect(document.body).toHaveTextContent(
         'The list could not be loaded. Check the logs for details.'
@@ -131,9 +140,10 @@ describe('Private beta users pages', () => {
       ['private-beta-user-not-found', privateBetaUserBanners.notFound],
       ['private-beta-user-error', privateBetaUserBanners.error]
     ])('shows the %s banner', async (notification, text) => {
-      stubUsers()
+      stubPrivateBetaUsers({ mswServer, users: [] })
 
       const { document } = await loadStaffPage({
+        server: getServer(),
         requestUrl: `${listUrl}?notification=${notification}`
       })
 
@@ -156,7 +166,10 @@ describe('Private beta users pages', () => {
 
   describe('add', () => {
     it('shows the three fields with a CSRF token', async () => {
-      const { document } = await loadStaffPage({ requestUrl: addUrl })
+      const { document } = await loadStaffPage({
+        server: getServer(),
+        requestUrl: addUrl
+      })
 
       expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
         'Add a private beta user'
@@ -249,6 +262,7 @@ describe('Private beta users pages', () => {
           payload
         })
         const { document } = await loadStaffPage({
+          server: getServer(),
           requestUrl: addUrl,
           cookie
         })
@@ -272,8 +286,8 @@ describe('Private beta users pages', () => {
       const saved = vi.fn()
       mswServer.use(http.post(privateBetaUsersEndpoint, saved))
 
-      await expectAddFormShowsRequestorAndJiraTicketProblems({
-        submitAddForm: (payload) =>
+      await expectFormShowsRequestorAndJiraTicketProblems({
+        submitForm: (payload) =>
           submitStaffForm({
             server: getServer(),
             url: addUrl,
@@ -351,9 +365,15 @@ describe('Private beta users pages', () => {
     }
 
     it('asks for the request details, showing who will be removed', async () => {
-      stubUsers(newerPrivateBetaUser, olderPrivateBetaUser)
+      stubPrivateBetaUsers({
+        mswServer,
+        users: [newerPrivateBetaUser, olderPrivateBetaUser]
+      })
 
-      const { document } = await loadStaffPage({ requestUrl: removeUrl })
+      const { document } = await loadStaffPage({
+        server: getServer(),
+        requestUrl: removeUrl
+      })
 
       expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
         'Remove this private beta user?'
@@ -380,7 +400,7 @@ describe('Private beta users pages', () => {
     })
 
     it('sends the user back to the list when the email address is no longer there', async () => {
-      stubUsers(olderPrivateBetaUser)
+      stubPrivateBetaUsers({ mswServer, users: [olderPrivateBetaUser] })
 
       const response = await getServer().inject({
         method: 'GET',
@@ -440,12 +460,12 @@ describe('Private beta users pages', () => {
     })
 
     it('shows the problems with the requestor and the Jira ticket, and removes nothing', async () => {
-      stubUsers(newerPrivateBetaUser)
+      stubPrivateBetaUsers({ mswServer, users: [newerPrivateBetaUser] })
       const removing = vi.fn()
       mswServer.use(http.delete(userEndpoint, removing))
 
-      await expectAddFormShowsRequestorAndJiraTicketProblems({
-        submitAddForm: (payload) =>
+      await expectFormShowsRequestorAndJiraTicketProblems({
+        submitForm: (payload) =>
           submitStaffForm({ server: getServer(), url: removeUrl, payload }),
         formUrl: removeUrl,
         server: getServer(),
@@ -480,10 +500,10 @@ describe('Private beta users pages', () => {
       }
     )
 
-    it('rejects an id that is not a number', async () => {
+    it.each(['first', '99999999999'])('rejects the id %s', async (id) => {
       const { response } = await submitStaffForm({
         server: getServer(),
-        url: '/private-beta-users/first/remove'
+        url: `/private-beta-users/${id}/remove`
       })
 
       expect(response.statusCode).toBe(400)

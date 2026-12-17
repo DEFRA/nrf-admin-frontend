@@ -17,7 +17,7 @@ import {
   redirectToList,
   takenEffectStatus
 } from './notifications.js'
-import { idParamSchema } from './schemas.js'
+import { idParamSchema } from '#/server/common/validation/id-param-schema.js'
 import { getStaffDetails } from '#/server/common/helpers/staff-details.js'
 
 export const changeBasePriceFormController = {
