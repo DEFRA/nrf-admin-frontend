@@ -24,6 +24,7 @@ describe('#buildNavigation', () => {
       { text: 'Inflation index', href: '/inflation-index' },
       { text: 'Map tile cache', href: '/map-tile-cache' },
       { text: 'Certificate access', href: '/certificate-access' },
+      { text: 'Private beta users', href: '/private-beta-users' },
       { text: 'SSCL file exchange', href: '/sscl-file-exchange' },
       { text: 'Sign out', href: '/sign-out' }
     ])
@@ -34,6 +35,8 @@ describe('#buildNavigation', () => {
     ['/quote/NRL-000001', 'Quotes'],
     ['/quotes/delete', undefined],
     ['/map-tile-cache', 'Map tile cache'],
+    ['/private-beta-users', 'Private beta users'],
+    ['/private-beta-users/8/remove', 'Private beta users'],
     ['/sscl-file-exchange', 'SSCL file exchange'],
     ['/sscl-file-exchange/test-file', 'SSCL file exchange'],
     ['/base-prices', 'Base prices'],

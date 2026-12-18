@@ -1,5 +1,6 @@
+import { jiraTicketPattern } from '@defra/nrf-library'
+
 const JIRA_BROWSE_URL = 'https://eaflood.atlassian.net/browse/'
-const JIRA_TICKET_PATTERN = /^NRF2-\d{1,10}$/
 
 /**
  * @param {string} rawTicket
@@ -10,7 +11,7 @@ export function validateJiraTicket(rawTicket) {
     return { error: 'Enter the Jira ticket reference' }
   }
   const ticket = rawTicket.toUpperCase()
-  if (!JIRA_TICKET_PATTERN.test(ticket)) {
+  if (!jiraTicketPattern.test(ticket)) {
     return { error: 'Enter a Jira ticket reference in the format NRF2-1234' }
   }
   return { value: ticket }
@@ -21,6 +22,6 @@ export function validateJiraTicket(rawTicket) {
  * @returns {string | undefined} The ticket's Jira page, or undefined when there is no valid ticket
  */
 export const jiraTicketUrl = (ticket) =>
-  JIRA_TICKET_PATTERN.test(ticket ?? '')
+  jiraTicketPattern.test(ticket ?? '')
     ? `${JIRA_BROWSE_URL}${ticket}`
     : undefined

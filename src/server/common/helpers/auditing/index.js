@@ -67,3 +67,44 @@ export function auditCertificateAccessRemoved({ credentials, staffEmail }) {
     context: { user: toAuditedAdmin(credentials), staffEmail }
   })
 }
+
+/**
+ * A change made to the private beta list, and the request behind it.
+ * @typedef {object} PrivateBetaUserChange
+ * @property {Parameters<typeof toAuditedAdmin>[0]} credentials The admin who made the change
+ * @property {string} email The developer's email address added to the list or removed from it
+ * @property {string} requestor Name of the person who asked for the change
+ * @property {string} jiraTicket Jira ticket of the request
+ */
+
+/** @param {PrivateBetaUserChange} change */
+export function auditPrivateBetaUserAdded(change) {
+  audit({
+    event: {
+      category: auditEvents.admin.category,
+      action: auditEvents.admin.addPrivateBetaUser
+    },
+    context: {
+      user: toAuditedAdmin(change.credentials),
+      email: change.email,
+      requestor: change.requestor,
+      jiraTicket: change.jiraTicket
+    }
+  })
+}
+
+/** @param {PrivateBetaUserChange} change */
+export function auditPrivateBetaUserRemoved(change) {
+  audit({
+    event: {
+      category: auditEvents.admin.category,
+      action: auditEvents.admin.removePrivateBetaUser
+    },
+    context: {
+      user: toAuditedAdmin(change.credentials),
+      email: change.email,
+      requestor: change.requestor,
+      jiraTicket: change.jiraTicket
+    }
+  })
+}

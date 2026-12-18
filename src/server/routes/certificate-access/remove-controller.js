@@ -13,7 +13,7 @@ import {
   notificationFor,
   redirectToList
 } from './notifications.js'
-import { idParamSchema } from './schemas.js'
+import { idParamSchema } from '#/server/common/validation/id-param-schema.js'
 
 export const removeCertificateAccessConfirmController = {
   options: {

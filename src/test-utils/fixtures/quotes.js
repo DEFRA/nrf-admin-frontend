@@ -246,7 +246,43 @@ export const certificateCreatedAt = '2026-01-02T14:30:00.000Z'
 // How the quote pages show singleQuoteFixture's planning type
 export const fullPlanningPermissionText = 'Full planning permission'
 
+// How the quote page's emails table labels an email type
+export const quoteResultsEmailTypeText = 'Quote results'
+export const commitmentCertificateEmailTypeText = 'Commitment certificate'
+
+// The email a completed request to use sends the developer, with the link to
+// the commitment certificate: its notification record as the backend returns
+// it once Notify has reported a permanent failure
+export const commitmentCertificateEmailNotification = {
+  ...singleQuoteFixture[0].emailNotifications[0],
+  emailType: 'commitment_certificate_link',
+  notifySendStatus: 'permanent-failure',
+  sendRequestAt: '2026-10-02T09:05:00.000Z'
+}
+
 // The request to use address as the developer tab shows it, one line per row
 export const requestToUseAddressHtml = Object.values(
   requestToUseAnswers.address
 ).join('<br>')
+
+export const NE_OPERATIONS_EMAIL_TYPE = 'ne_operations_certificate'
+export const NE_OPERATIONS_RECIPIENT = 'Natural England operations team'
+
+/**
+ * A quote whose request to use emailed the Natural England operations team
+ * as well as the developer.
+ */
+export const quoteWithOperationsEmailFixture = {
+  ...singleQuoteFixture[0],
+  emailNotifications: [
+    ...singleQuoteFixture[0].emailNotifications,
+    {
+      emailType: NE_OPERATIONS_EMAIL_TYPE,
+      notifySendStatus: 'temporary-failure',
+      sendRetryCount: 1,
+      sendRequestAt: '2026-03-24T09:00:00.000Z',
+      notificationId: '6a1c3d52-1f0e-4b7a-9d2e-0c5b8f7e4a11',
+      notifyStatusUrl: null
+    }
+  ]
+}

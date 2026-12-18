@@ -8,6 +8,21 @@ import { getAmendmentRows, getDeveloperDetails } from './developer-details.js'
 
 const logger = createLogger()
 
+const NE_OPERATIONS_EMAIL_TYPE = 'ne_operations_certificate'
+
+/**
+ * Who an email went to: the Natural England operations team for the email
+ * telling them about a new commitment certificate, otherwise the developer.
+ * @param {object} params
+ * @param {string} params.emailType
+ * @param {string} [params.developerEmailAddress]
+ * @returns {string | undefined}
+ */
+const emailRecipient = ({ emailType, developerEmailAddress }) =>
+  emailType === NE_OPERATIONS_EMAIL_TYPE
+    ? 'Natural England operations team'
+    : developerEmailAddress
+
 /**
  * A quote from the backend, with what the quote page shows added.
  * @typedef {import('#/server/common/types/quote.js').Quote & {
@@ -15,7 +30,7 @@ const logger = createLogger()
  *   hasLevyHistory: boolean,
  *   developerDetails: ReturnType<typeof getDeveloperDetails>,
  *   amendmentRows: import('#/server/common/types/summary-list.js').SummaryListRow[],
- *   emailNotifications: Array<import('#/server/common/types/quote.js').EmailNotification & { statusTag: { text: string, classes: string } }>,
+ *   emailNotifications: Array<import('#/server/common/types/quote.js').EmailNotification & { recipient?: string, statusTag: { text: string, classes: string } }>,
  *   deleteEligible: boolean
  * }} QuotePage
  */
@@ -44,6 +59,10 @@ export async function getQuote(reference) {
           amendmentRows: getAmendmentRows(found),
           emailNotifications: (found.emailNotifications ?? []).map((n) => ({
             ...n,
+            recipient: emailRecipient({
+              emailType: n.emailType,
+              developerEmailAddress: found.email?.address
+            }),
             statusTag: emailStatusTag(
               n.notifySendStatus,
               n.emailType,

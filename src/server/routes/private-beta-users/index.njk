@@ -1,0 +1,72 @@
+{% extends 'layouts/page.njk' %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/table/macro.njk" import govukTable %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+{% from "jira-ticket-link/macro.njk" import appJiraTicketLink %}
+
+{% block content %}
+  {% if banner %}
+    {{ govukNotificationBanner({
+      type: banner.type,
+      role: 'alert',
+      titleText: banner.titleText,
+      text: banner.text
+    }) }}
+  {% endif %}
+
+  {{ appHeading({
+    text: heading
+  }) }}
+
+  <p class="govuk-body">Only the people on this list can use the service during the private beta.</p>
+
+  {% if errorMessage %}
+    {{ govukErrorSummary({
+      titleText: "There is a problem",
+      errorList: [{ text: errorMessage }]
+    }) }}
+  {% endif %}
+
+  {{ govukButton({
+    text: "Add a private beta user",
+    href: addPath
+  }) }}
+
+  {% set tableRows = [] %}
+  {% for user in users %}
+    {% set actionHtml %}
+      <a class="govuk-link" href="{{ user.removePath }}">Remove<span class="govuk-visually-hidden"> {{ user.email }}</span></a>
+    {% endset %}
+    {% set jiraTicketHtml %}
+      {{ appJiraTicketLink({ ticket: user.jiraTicket, url: user.jiraTicketUrl }) }}
+    {% endset %}
+    {% set tableRows = (tableRows.push([
+      { text: user.email },
+      { text: user.requestor },
+      { html: jiraTicketHtml },
+      { text: user.createdByName + " (" + user.createdByEmail + ")" },
+      { text: user.createdAt | formatUkDateTime },
+      { html: actionHtml }
+    ]), tableRows) %}
+  {% endfor %}
+
+  {% if tableRows.length %}
+    {{ govukTable({
+      caption: "People invited to the private beta",
+      captionClasses: "govuk-visually-hidden",
+      classes: "govuk-table--small-text-until-tablet",
+      head: [
+        { text: "Email address" },
+        { text: "Requester" },
+        { text: "Jira ticket" },
+        { text: "Added by" },
+        { text: "Added on" },
+        { html: '<span class="govuk-visually-hidden">Actions</span>' }
+      ],
+      rows: tableRows
+    }) }}
+  {% elif not errorMessage %}
+    <p class="govuk-body">There are no private beta users on the list.</p>
+  {% endif %}
+{% endblock %}

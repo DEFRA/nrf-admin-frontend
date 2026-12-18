@@ -1,6 +1,11 @@
 import { http, HttpResponse } from 'msw'
 import { setupMswServer } from '#/test-utils/setup-msw-server.js'
-import { singleQuoteFixture } from '#/test-utils/fixtures/quotes.js'
+import {
+  NE_OPERATIONS_EMAIL_TYPE,
+  NE_OPERATIONS_RECIPIENT,
+  quoteWithOperationsEmailFixture,
+  singleQuoteFixture
+} from '#/test-utils/fixtures/quotes.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { config } from '#/config/config.js'
 import { getQuote } from './get-quote.js'
@@ -42,11 +47,34 @@ describe('#getQuote', () => {
         emailNotifications: [
           {
             ...singleQuoteFixture[0].emailNotifications[0],
+            recipient: singleQuoteFixture[0].email.address,
             statusTag: { text: 'Delivered', classes: 'govuk-tag--green' }
           }
         ]
       }
     })
+  })
+
+  it('should show the Natural England operations team as the recipient of their email', async () => {
+    stubQuotesResponse([quoteWithOperationsEmailFixture])
+
+    const { quote } = await getQuote(quoteWithOperationsEmailFixture.reference)
+
+    expect(
+      quote.emailNotifications.map(({ emailType, recipient }) => ({
+        emailType,
+        recipient
+      }))
+    ).toEqual([
+      {
+        emailType: singleQuoteFixture[0].emailNotifications[0].emailType,
+        recipient: quoteWithOperationsEmailFixture.email.address
+      },
+      {
+        emailType: NE_OPERATIONS_EMAIL_TYPE,
+        recipient: NE_OPERATIONS_RECIPIENT
+      }
+    ])
   })
 
   it('should return a null quote when no quote matches the reference', async () => {

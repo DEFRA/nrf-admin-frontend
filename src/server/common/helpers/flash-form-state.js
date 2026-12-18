@@ -4,6 +4,20 @@
  * prefix, so one form never shows another's rejected values.
  */
 
+/**
+ * What the flash keeps of a rejected submission.
+ * @template T The form's errors, by field name
+ * @typedef {{ values: Record<string, string>, errors: T }} FlashFormState<T>
+ */
+
+/**
+ * Where the values a form shows come from: its last rejected submission, if
+ * the flash holds one, else the given defaults.
+ * @typedef {object} FormValuesSource
+ * @property {import('@hapi/hapi').Request} request
+ * @property {Record<string, string>} defaultValues Used when no submission was rejected
+ */
+
 const flashKey = (prefix, request) => `${prefix}:${request.path}`
 
 /**

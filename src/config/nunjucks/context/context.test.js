@@ -74,6 +74,11 @@ describe('context and cache', () => {
               active: false
             },
             {
+              href: '/private-beta-users',
+              text: 'Private beta users',
+              active: false
+            },
+            {
               href: '/sscl-file-exchange',
               text: 'SSCL file exchange',
               active: false
@@ -169,6 +174,11 @@ describe('context and cache', () => {
             {
               href: '/certificate-access',
               text: 'Certificate access',
+              active: false
+            },
+            {
+              href: '/private-beta-users',
+              text: 'Private beta users',
               active: false
             },
             {
