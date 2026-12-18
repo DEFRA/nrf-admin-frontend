@@ -303,20 +303,18 @@ describe('Quote page', () => {
       )
     })
 
-    it('lists each EDP and its catchments in the EDPs tab', async () => {
+    it('lists each EDP and its catchments in the EDPs tab, with no EDP start date', async () => {
       const document = await loadQuotePageWithQuotes(singleQuoteFixture)
 
       const panel = within(document.getElementById('edps'))
       expect(
         panel.getByRole('heading', { name: 'Norfolk Fens East' })
       ).toBeInTheDocument()
-      expect(
-        panel.getByText('EDP start date: 1 January 2026')
-      ).toBeInTheDocument()
       expect(panel.getByText('Broads SAC — 67.4% overlap')).toBeInTheDocument()
       expect(
         panel.getByText('River Wensum SAC — 32.6% overlap')
       ).toBeInTheDocument()
+      expect(panel.queryByText(/EDP start date/)).not.toBeInTheDocument()
     })
 
     it('keeps the levy history out of the EDPs tab', async () => {

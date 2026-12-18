@@ -36,7 +36,6 @@ export const singleQuoteFixture = [
       {
         edpId: 42,
         edpName: 'Norfolk Fens East',
-        edpStartDate: '2026-01-01',
         impact: {
           nitrogenTotal: {
             amount: 80,

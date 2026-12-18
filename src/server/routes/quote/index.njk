@@ -151,7 +151,6 @@
           {% if quote.edps and quote.edps.length %}
             {% for edp in quote.edps %}
               <h2 class="govuk-heading-s">{{ edp.edpName }}</h2>
-              <p class="govuk-body">EDP start date: {{ edp.edpStartDate | formatDate }}</p>
 
               {% if edp.catchments and edp.catchments.length %}
                 <h3 class="govuk-heading-s">Catchments</h3>
