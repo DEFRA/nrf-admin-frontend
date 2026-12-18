@@ -83,6 +83,11 @@ describe('context and cache', () => {
               text: 'SSCL file exchange',
               active: false
             },
+            {
+              href: '/edp-capacity',
+              text: 'EDP capacity',
+              active: false
+            },
             { href: '/sign-out', text: 'Sign out' }
           ],
           serviceName: 'Nature Restoration Fund Admin',
@@ -184,6 +189,11 @@ describe('context and cache', () => {
             {
               href: '/sscl-file-exchange',
               text: 'SSCL file exchange',
+              active: false
+            },
+            {
+              href: '/edp-capacity',
+              text: 'EDP capacity',
               active: false
             },
             { href: '/sign-out', text: 'Sign out' }

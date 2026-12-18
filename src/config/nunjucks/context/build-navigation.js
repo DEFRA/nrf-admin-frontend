@@ -1,3 +1,5 @@
+import { config } from '#/config/config.js'
+
 const sections = [
   { text: 'Quotes', href: '/', pathPrefixes: ['/quote'] },
   { text: 'Base prices', href: '/base-prices', pathPrefixes: ['/base-prices'] },
@@ -25,6 +27,12 @@ const sections = [
     text: 'SSCL file exchange',
     href: '/sscl-file-exchange',
     pathPrefixes: ['/sscl-file-exchange']
+  },
+  {
+    text: 'EDP capacity',
+    href: '/edp-capacity',
+    pathPrefixes: ['/edp-capacity'],
+    isTestingOnly: true
   }
 ]
 
@@ -42,12 +50,15 @@ export function buildNavigation(request) {
 
   if (isAuthenticated) {
     const path = request.path ?? ''
+    const isProduction = config.get('cdpEnvironment') === 'prod'
     return [
-      ...sections.map((section) => ({
-        text: section.text,
-        href: section.href,
-        active: isActive({ section, path })
-      })),
+      ...sections
+        .filter((section) => !(isProduction && section.isTestingOnly))
+        .map((section) => ({
+          text: section.text,
+          href: section.href,
+          active: isActive({ section, path })
+        })),
       {
         text: 'Sign out',
         href: '/sign-out'
