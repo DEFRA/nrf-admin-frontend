@@ -1,3 +1,8 @@
+export const LPA_BROADLAND = 'Broadland District'
+export const LPA_NORTH_NORFOLK = 'North Norfolk District'
+/** An LPA name holding markup, which the page must show as text. */
+export const LPA_WITH_MARKUP = '<b>Broadland</b>'
+
 export const singleQuoteFixture = [
   {
     id: 1,
@@ -5,6 +10,7 @@ export const singleQuoteFixture = [
     createdAt: '2026-03-23T00:00:00.000Z',
     planningType: 'full-planning-permission',
     housingUnits: 10,
+    lpaNames: [LPA_BROADLAND],
     boundary: {
       geoJsonWgs84: '{"type":"Polygon"}',
       userInputType: 'draw',
@@ -285,4 +291,20 @@ export const quoteWithOperationsEmailFixture = {
       notifyStatusUrl: null
     }
   ]
+}
+
+/**
+ * A quote whose boundary crosses two LPAs.
+ */
+export const quoteWithTwoLpasFixture = {
+  ...singleQuoteFixture[0],
+  lpaNames: [LPA_BROADLAND, LPA_NORTH_NORFOLK]
+}
+
+/**
+ * A quote saved before LPAs were recorded, or whose lookup failed.
+ */
+export const quoteWithoutLpasFixture = {
+  ...singleQuoteFixture[0],
+  lpaNames: []
 }
