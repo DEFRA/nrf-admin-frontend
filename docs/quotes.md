@@ -80,7 +80,7 @@ One "Levy calculation history" table for each EDP (Environmental Delivery Plan) 
 | Units         | The number of dwellings priced                                                  |
 | Model version | The version of the calculation model                                            |
 
-The other five columns hold the amounts of that calculation: Original base charge per unit, Base charge per unit, Original base amount, Provisional amount and Inflation adjusted amount. nrf-backend stores them in `quote_edp_results`, and its [database diagram](https://github.com/DEFRA/nrf-backend/blob/main/docs/quote-database-diagram.md) describes each column.
+The other five columns hold the amounts of that calculation: Original base charge per unit, Base charge per unit, Original base amount, Provisional amount and Inflation adjusted amount. nrf-backend stores them in `quote_levy_history`, and its [database diagram](https://github.com/DEFRA/nrf-backend/blob/main/docs/quote-database-diagram.md) describes each column.
 
 For a calculation recorded before `provisionalAmount` and `inflationAdjustedAmount` existed, the table uses `amountExcludingVat` and `amountInflationAdjusted` instead.
 
@@ -115,7 +115,7 @@ When the quote has no email notification records, the tab says "No email has bee
 
 ### EDPs
 
-For each EDP, the tab shows the EDP's name, its start date (for example "EDP start date: 1 January 2026") and, where it has catchments, a list of each catchment with its overlap percentage.
+For each EDP, the tab shows the EDP's name and, where it has catchments, a list of each catchment with its overlap percentage.
 
 When the quote has no EDPs, the tab says "No EDPs have been recorded for this quote."
 

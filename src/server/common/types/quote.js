@@ -29,7 +29,6 @@
  * @typedef {object} Edp
  * @property {number} edpId
  * @property {string} edpName
- * @property {string} edpStartDate
  * @property {Catchment[] | null} catchments
  * @property {LevyCalculation} [levyGbp]
  * @property {LevyCalculation[]} [previousLevyCalculations]
