@@ -6,7 +6,7 @@ import { http, HttpResponse } from 'msw'
  *
  * @param {object} params
  * @param {import('msw/node').SetupServer} params.mswServer
- * @param {'get' | 'post' | 'patch' | 'delete'} params.method
+ * @param {'get' | 'post' | 'put' | 'patch' | 'delete'} params.method
  * @param {string} params.url
  * @param {() => import('msw').HttpResponse} params.respond
  * @returns {Promise<{ headers: Headers, body?: string }>[]} The requests made so far
@@ -28,3 +28,11 @@ export function captureRequests({ mswServer, method, url, respond }) {
 /** A responder that fails the call with the given status and body. */
 export const failWith = (status, body) => () =>
   HttpResponse.json(body, { status })
+
+/**
+ * Binds captureRequests to a file's MSW server, as the service tests call it.
+ * @param {import('msw/node').SetupServer} mswServer
+ * @returns {(method: 'get' | 'post' | 'put' | 'patch' | 'delete', url: string, respond: () => import('msw').HttpResponse) => { headers: Headers, body?: string }[]}
+ */
+export const captureOn = (mswServer) => (method, url, respond) =>
+  captureRequests({ mswServer, method, url, respond })

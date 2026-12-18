@@ -7,7 +7,7 @@ vi.hoisted(() => {
 })
 
 import { setupMswServer } from '#/test-utils/setup-msw-server.js'
-import { captureRequests, failWith } from '#/test-utils/msw-capture.js'
+import { captureOn, failWith } from '#/test-utils/msw-capture.js'
 import { config } from '#/config/config.js'
 import {
   addInflationIndex,
@@ -20,8 +20,7 @@ import {
 const baseUrl = `${config.get('impactAssessor.apiUrl')}/inflation-indexes`
 const mswServer = setupMswServer()
 
-const capture = (method, url, respond) =>
-  captureRequests({ mswServer, method, url, respond })
+const capture = captureOn(mswServer)
 
 describe('impact assessor inflation index service', () => {
   describe('getInflationIndexes', () => {

@@ -1,3 +1,4 @@
+import { config } from '#/config/config.js'
 import { buildNavigation } from './build-navigation.js'
 
 function mockRequest(options) {
@@ -26,6 +27,7 @@ describe('#buildNavigation', () => {
       { text: 'Certificate access', href: '/certificate-access' },
       { text: 'Private beta users', href: '/private-beta-users' },
       { text: 'SSCL file exchange', href: '/sscl-file-exchange' },
+      { text: 'EDP capacity', href: '/edp-capacity' },
       { text: 'Sign out', href: '/sign-out' }
     ])
   })
@@ -43,6 +45,7 @@ describe('#buildNavigation', () => {
     ['/base-prices/12/change', 'Base prices'],
     ['/inflation-index', 'Inflation index'],
     ['/inflation-index/an-id/delete', 'Inflation index'],
+    ['/edp-capacity/1/change', 'EDP capacity'],
     ['/about', undefined]
   ])('Should mark the section for %s as active', (path, activeText) => {
     const active = buildNavigation(mockRequest({ path, auth: signedIn }))
@@ -50,5 +53,26 @@ describe('#buildNavigation', () => {
       .map((item) => item.text)
 
     expect(active).toEqual(activeText ? [activeText] : [])
+  })
+
+  describe('in production', () => {
+    let environment
+
+    beforeEach(() => {
+      environment = config.get('cdpEnvironment')
+      config.set('cdpEnvironment', 'prod')
+    })
+
+    afterEach(() => {
+      config.set('cdpEnvironment', environment)
+    })
+
+    it('Should leave out the testing-only sections', () => {
+      const texts = buildNavigation(
+        mockRequest({ path: '/', auth: signedIn })
+      ).map(({ text }) => text)
+
+      expect(texts).not.toContain('EDP capacity')
+    })
   })
 })
