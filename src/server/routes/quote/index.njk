@@ -37,6 +37,18 @@
           <a class="govuk-link" href="{{ commitmentCertificateUrl }}" target="_blank" rel="noopener noreferrer">View<span class="govuk-visually-hidden"> commitment certificate (opens in new tab)</span></a> (created {{ quote.commitmentCertificateCreatedAt | formatDateTime({ shortMonth: true }) }})
         {% endset %}
 
+        {% set lpasValue %}
+          {% if quote.lpaNames and quote.lpaNames.length %}
+            <ul class="govuk-list">
+              {% for lpaName in quote.lpaNames %}
+                <li>{{ lpaName }}</li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            Not recorded
+          {% endif %}
+        {% endset %}
+
         {% set detailsPanel %}
           {{ govukSummaryList({
             rows: [
@@ -52,6 +64,10 @@
                 key: { text: "Boundary type" },
                 value: { text: quote.boundary.userInputType ~ (" (" ~ quote.boundary.filename ~ ")" if quote.boundary.userInputType === "upload" and quote.boundary.filename else "") }
               } if quote.boundary and quote.boundary.userInputType,
+              {
+                key: { text: "Local planning authorities" },
+                value: { html: lpasValue }
+              },
               {
                 key: { text: "Commitment certificate" },
                 value: { html: commitmentCertificateValue } if commitmentCertificateUrl else { text: "Not created" }

@@ -7,7 +7,9 @@ import { runAxeChecks } from '#/test-utils/axe-helper.js'
 import {
   singleQuoteFixture,
   quoteWithLevyBreakdownFixture,
-  quoteWithLevyHistoryFixture
+  quoteWithLevyHistoryFixture,
+  quoteWithTwoLpasFixture,
+  quoteWithoutLpasFixture
 } from '#/test-utils/fixtures/quotes.js'
 import { config } from '#/config/config.js'
 
@@ -64,4 +66,22 @@ describe('Quote page accessibility checks', () => {
 
     await runAxeChecks(document.documentElement)
   })
+
+  it.each([
+    { case: 'several LPAs', quote: quoteWithTwoLpasFixture },
+    { case: 'no LPAs recorded', quote: quoteWithoutLpasFixture }
+  ])(
+    'should have no HTML accessibility issues with $case',
+    async ({ quote }) => {
+      mswServer.use(http.get(quotesEndpoint, () => HttpResponse.json([quote])))
+
+      const document = await loadPage({
+        requestUrl: '/quote/NRL-000001',
+        server: getServer(),
+        auth: authenticatedRequest
+      })
+
+      await runAxeChecks(document.documentElement)
+    }
+  )
 })
