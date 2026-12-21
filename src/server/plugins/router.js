@@ -8,6 +8,7 @@ import { basePrices } from '../routes/base-prices/index.js'
 import { certificateAccess } from '../routes/certificate-access/index.js'
 import { privateBetaUsers } from '../routes/private-beta-users/index.js'
 import { inflationIndex } from '../routes/inflation-index/index.js'
+import { edpCapacity } from '../routes/edp-capacity/index.js'
 import { tileCache } from '../routes/map-tile-cache/index.js'
 import { ssclFileExchange } from '../routes/sscl-file-exchange/index.js'
 import { about } from '../routes/about/index.js'
@@ -44,6 +45,12 @@ export const router = {
         apiDataSync,
         auth
       ])
+
+      // Changing an EDP's capacity is for testing only: the impact assessor
+      // refuses it in production too
+      if (config.get('cdpEnvironment') !== 'prod') {
+        await server.register([edpCapacity])
+      }
 
       // Static assets
       if (!config.get('isProduction') && !config.get('isTest')) {

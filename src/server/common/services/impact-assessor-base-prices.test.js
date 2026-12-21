@@ -7,7 +7,7 @@ vi.hoisted(() => {
 })
 
 import { setupMswServer } from '#/test-utils/setup-msw-server.js'
-import { captureRequests, failWith } from '#/test-utils/msw-capture.js'
+import { captureOn, failWith } from '#/test-utils/msw-capture.js'
 import { config } from '#/config/config.js'
 import {
   getBasePrices,
@@ -19,8 +19,7 @@ import {
 const baseUrl = `${config.get('impactAssessor.apiUrl')}/base-prices`
 const mswServer = setupMswServer()
 
-const capture = (method, url, respond) =>
-  captureRequests({ mswServer, method, url, respond })
+const capture = captureOn(mswServer)
 
 describe('impact assessor base prices service', () => {
   describe('getBasePrices', () => {

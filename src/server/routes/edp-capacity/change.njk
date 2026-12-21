@@ -1,0 +1,57 @@
+{% extends 'layouts/page.njk' %}
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+
+{% block beforeContent %}
+  <nav>
+    {{ govukBackLink({
+      text: "Back to EDP capacity",
+      href: backHref
+    }) }}
+  </nav>
+{% endblock %}
+
+{% block pageTitle %}
+  {{ "Error: " if errorList.length }}{{ pageTitle }} | {{ serviceName }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds-from-desktop">
+      {% if errorList.length %}
+        {{ govukErrorSummary({
+          titleText: "There is a problem",
+          errorList: errorList
+        }) }}
+      {% endif %}
+
+      <form method="post" action="{{ formAction }}" novalidate>
+        {% include "partials/csrf-token.njk" %}
+        {{ govukInput({
+          id: "capacity",
+          name: "capacity",
+          inputmode: "numeric",
+          label: {
+            text: heading,
+            classes: "govuk-label--l",
+            isPageHeading: true
+          },
+          hint: { text: "The housing units the EDP can commit to." },
+          classes: "govuk-input--width-10",
+          spellcheck: false,
+          value: values.capacity,
+          errorMessage: { text: errors.capacity } if errors.capacity
+        }) }}
+
+        <div class="govuk-button-group">
+          {{ govukButton({
+            text: "Save"
+          }) }}
+          <a class="govuk-link" href="{{ backHref }}">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

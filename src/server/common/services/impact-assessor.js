@@ -64,11 +64,19 @@ const apiKeyHeaders = () =>
   })
 
 /**
+ * @typedef {object} ImpactAssessorFailure
+ * @property {string} error Describes the call that failed
+ * @property {number} [statusCode] The impact assessor's status, when it answered
+ * @property {string} [detail] Its message about the failure, when it sent one
+ * @property {string} [code] Its machine-readable error code, when it sent one
+ */
+
+/**
  * Calls an impact assessor endpoint with the API key and tracing header,
  * returning either its payload or the failure the caller shows the user.
  *
  * @param {object} params
- * @param {'get' | 'post' | 'patch' | 'delete'} params.method
+ * @param {'get' | 'post' | 'put' | 'patch' | 'delete'} params.method
  * @param {string} params.path
  * @param {Record<string, unknown>} [params.body] the JSON body, in camelCase
  * @param {string} params.action Describes the call in log messages
