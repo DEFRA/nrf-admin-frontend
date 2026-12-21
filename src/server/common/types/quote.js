@@ -93,6 +93,7 @@
  * @property {string | null} commitmentCertificateCreatedAt
  * @property {string | null} planningType
  * @property {number | null} housingUnits
+ * @property {string[]} [lpaNames] - the local planning authorities the boundary overlaps, distinct and sorted; empty when not recorded
  * @property {{ userInputType: string, filename: string | null, geoJsonWgs84?: string | null }} boundary
  * @property {QuoteEmail} [email]
  * @property {EmailNotification[]} [emailNotifications]

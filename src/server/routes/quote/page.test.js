@@ -10,6 +10,7 @@ import { vi } from 'vitest'
 import { setupTestServer } from '#/test-utils/setup-test-server.js'
 import { setupMswServer } from '#/test-utils/setup-msw-server.js'
 import { loadPage, authenticatedRequest } from '#/test-utils/load-page.js'
+import { summaryListValue } from '#/test-utils/summary-list-value.js'
 import {
   certificateCreatedAt,
   commitmentCertificateEmailNotification,
@@ -24,7 +25,12 @@ import {
   quoteWithOperationsEmailFixture,
   quoteWithRequestToUseFixture,
   requestToUseAddressHtml,
-  ineligibleQuoteFixture
+  ineligibleQuoteFixture,
+  LPA_BROADLAND,
+  LPA_NORTH_NORFOLK,
+  LPA_WITH_MARKUP,
+  quoteWithTwoLpasFixture,
+  quoteWithoutLpasFixture
 } from '#/test-utils/fixtures/quotes.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { config } from '#/config/config.js'
@@ -149,6 +155,58 @@ describe('Quote page', () => {
     expect(document.getElementById('details-and-dates')).toHaveTextContent(
       'Boundary type draw'
     )
+  })
+
+  describe('local planning authorities', () => {
+    const lpasValue = (document) =>
+      summaryListValue(
+        document.getElementById('details-and-dates'),
+        'Local planning authorities'
+      )
+
+    it.each([
+      {
+        case: 'the one LPA',
+        quote: singleQuoteFixture[0],
+        shown: [LPA_BROADLAND]
+      },
+      {
+        case: 'each LPA on its own line',
+        quote: quoteWithTwoLpasFixture,
+        shown: [LPA_BROADLAND, LPA_NORTH_NORFOLK]
+      }
+    ])(
+      'lists $case the boundary overlaps in the details and dates tab',
+      async ({ quote, shown }) => {
+        const document = await loadQuotePageWithQuotes([quote])
+
+        const items = getAllByRole(lpasValue(document), 'listitem')
+        expect(items.map((item) => item.textContent.trim())).toEqual(shown)
+      }
+    )
+
+    it.each([
+      { case: 'none were recorded', quote: quoteWithoutLpasFixture },
+      {
+        case: 'the backend does not send them',
+        quote: { ...singleQuoteFixture[0], lpaNames: undefined }
+      }
+    ])('says Not recorded when $case', async ({ quote }) => {
+      const document = await loadQuotePageWithQuotes([quote])
+
+      expect(lpasValue(document)).toHaveTextContent('Not recorded')
+      expect(queryByRole(lpasValue(document), 'list')).not.toBeInTheDocument()
+    })
+
+    it('shows an LPA name as text, not markup', async () => {
+      const document = await loadQuotePageWithQuotes([
+        { ...singleQuoteFixture[0], lpaNames: [LPA_WITH_MARKUP] }
+      ])
+
+      expect(
+        getByRole(lpasValue(document), 'listitem').textContent.trim()
+      ).toBe(LPA_WITH_MARKUP)
+    })
   })
 
   it('shows the file name beside an uploaded boundary', async () => {
