@@ -375,6 +375,34 @@ describe('Quote page', () => {
       expect(panel.queryByText(/EDP start date/)).not.toBeInTheDocument()
     })
 
+    it('shows the nitrogen and phosphorus totals of each EDP in the EDPs tab', async () => {
+      const document = await loadQuotePageWithQuotes(singleQuoteFixture)
+      const [{ impact }] = singleQuoteFixture[0].edps
+
+      const panel = document.getElementById('edps')
+      expect(panel).toHaveTextContent(
+        `Nitrogen total (kg per year) ${impact.nitrogenTotal.amount}`
+      )
+      expect(panel).toHaveTextContent(
+        `Phosphorus total (kg per year) ${impact.phosphorusTotal.amount}`
+      )
+    })
+
+    it('says the impact assessment has not been received for an EDP with no impact yet', async () => {
+      const [quote] = singleQuoteFixture
+      const document = await loadQuotePageWithQuotes([
+        { ...quote, edps: [{ ...quote.edps[0], impact: null }] }
+      ])
+
+      const panel = within(document.getElementById('edps'))
+      expect(
+        panel.getByText('The impact assessment has not been received yet.')
+      ).toBeInTheDocument()
+      expect(
+        panel.queryByText('Nitrogen total (kg per year)')
+      ).not.toBeInTheDocument()
+    })
+
     it('keeps the levy history out of the EDPs tab', async () => {
       const document = await loadQuotePageWithQuotes(singleQuoteFixture)
 
