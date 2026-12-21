@@ -76,7 +76,9 @@ export const changeEdpCapacityController = {
           errors: { capacity: error }
         }
       })
-      return h.redirect(request.path).code(statusCodes.redirectAfterPost)
+      // The empty fragment clears a #main-content left by the skip link, which
+      // would otherwise take focus away from the error summary
+      return h.redirect(`${request.path}#`).code(statusCodes.redirectAfterPost)
     }
 
     const result = await setEdpCapacity({

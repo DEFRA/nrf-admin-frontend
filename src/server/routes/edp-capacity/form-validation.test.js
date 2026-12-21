@@ -15,6 +15,7 @@ describe('validateCapacity', () => {
     [String(testEdp.capacity), testEdp.capacity],
     [raisedCapacity.typed, raisedCapacity.value],
     [' 42 ', 42],
+    ['15,780', 15780],
     [String(maxInteger), maxInteger]
   ])('accepts %j', (raw, value) => {
     expect(validateCapacity(raw)).toEqual({ value })
@@ -24,6 +25,10 @@ describe('validateCapacity', () => {
     ['', 'Enter the capacity'],
     ['   ', 'Enter the capacity'],
     ['1.5', wholeNumberError],
+    ['1,5', wholeNumberError],
+    ['1,,00', wholeNumberError],
+    ['1000,000', wholeNumberError],
+    [',100', wholeNumberError],
     ['-1', wholeNumberError],
     [notAWholeNumber.typed, wholeNumberError],
     ['0', rangeError],

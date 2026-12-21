@@ -159,7 +159,7 @@ describe('EDP capacity pages', () => {
       })
 
       expect(response.statusCode).toBe(303)
-      expect(response.headers.location).toBe(changeUrl)
+      expect(response.headers.location).toBe(`${changeUrl}#`)
       expect(getByRole(document, 'alert')).toHaveTextContent(
         notAWholeNumber.error
       )
