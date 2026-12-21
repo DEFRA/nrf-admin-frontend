@@ -2,7 +2,7 @@ import { INTERNAL_STAFF_ACCESS_TYPES } from '@defra/nrf-library'
 import { HttpResponse } from 'msw'
 
 import { setupMswServer } from '#/test-utils/setup-msw-server.js'
-import { captureRequests, failWith } from '#/test-utils/msw-capture.js'
+import { captureOn, failWith } from '#/test-utils/msw-capture.js'
 import {
   newerAccess,
   olderAccess
@@ -17,8 +17,7 @@ import {
 const endpoint = `${config.get('backend.apiUrl')}/internal-staff-access`
 const mswServer = setupMswServer()
 
-const capture = (method, url, respond) =>
-  captureRequests({ mswServer, method, url, respond })
+const capture = captureOn(mswServer)
 
 describe('internal staff access service', () => {
   describe('getInternalStaffAccess', () => {
