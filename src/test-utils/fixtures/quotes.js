@@ -244,6 +244,27 @@ export const quoteWithRequestToUseFixture = {
   ...requestToUseAnswers
 }
 
+// singleQuoteFixture with a nitrogen total big enough for a thousands separator
+const [largeImpactEdp] = singleQuoteFixture[0].edps
+export const quoteWithLargeImpactFixture = {
+  ...singleQuoteFixture[0],
+  edps: [
+    {
+      ...largeImpactEdp,
+      impact: {
+        ...largeImpactEdp.impact,
+        nitrogenTotal: {
+          ...largeImpactEdp.impact.nitrogenTotal,
+          amount: 1234.5
+        }
+      }
+    }
+  ]
+}
+
+// How the quote page shows quoteWithLargeImpactFixture's nitrogen total
+export const largeNitrogenTotalText = '1,234.5'
+
 // When the commitment certificate was created, for a quote that has one but
 // was certified before request to use details were saved
 export const certificateCreatedAt = '2026-01-02T14:30:00.000Z'

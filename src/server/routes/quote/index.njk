@@ -171,8 +171,8 @@
               {% if edp.impact %}
                 {{ govukSummaryList({
                   rows: [
-                    { key: { text: "Nitrogen total (kg per year)" }, value: { text: edp.impact.nitrogenTotal.amount } },
-                    { key: { text: "Phosphorus total (kg per year)" }, value: { text: edp.impact.phosphorusTotal.amount } }
+                    { key: { text: "Nitrogen total (kg per year)" }, value: { text: edp.impact.nitrogenTotal.amount | formatNumber } },
+                    { key: { text: "Phosphorus total (kg per year)" }, value: { text: edp.impact.phosphorusTotal.amount | formatNumber } }
                   ]
                 }) }}
               {% else %}

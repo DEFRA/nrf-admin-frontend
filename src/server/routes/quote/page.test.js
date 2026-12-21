@@ -30,7 +30,9 @@ import {
   LPA_NORTH_NORFOLK,
   LPA_WITH_MARKUP,
   quoteWithTwoLpasFixture,
-  quoteWithoutLpasFixture
+  quoteWithoutLpasFixture,
+  largeNitrogenTotalText,
+  quoteWithLargeImpactFixture
 } from '#/test-utils/fixtures/quotes.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { config } from '#/config/config.js'
@@ -375,13 +377,15 @@ describe('Quote page', () => {
       expect(panel.queryByText(/EDP start date/)).not.toBeInTheDocument()
     })
 
-    it('shows the nitrogen and phosphorus totals of each EDP in the EDPs tab', async () => {
-      const document = await loadQuotePageWithQuotes(singleQuoteFixture)
-      const [{ impact }] = singleQuoteFixture[0].edps
+    it('shows the nitrogen and phosphorus totals of each EDP in the EDPs tab, with thousands separators', async () => {
+      const document = await loadQuotePageWithQuotes([
+        quoteWithLargeImpactFixture
+      ])
+      const [{ impact }] = quoteWithLargeImpactFixture.edps
 
       const panel = document.getElementById('edps')
       expect(panel).toHaveTextContent(
-        `Nitrogen total (kg per year) ${impact.nitrogenTotal.amount}`
+        `Nitrogen total (kg per year) ${largeNitrogenTotalText}`
       )
       expect(panel).toHaveTextContent(
         `Phosphorus total (kg per year) ${impact.phosphorusTotal.amount}`
