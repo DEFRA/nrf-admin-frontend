@@ -1,0 +1,56 @@
+{% extends 'layouts/page.njk' %}
+{% from "govuk/components/table/macro.njk" import govukTable %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+
+{% block content %}
+  {% if banner %}
+    {{ govukNotificationBanner({
+      type: banner.type,
+      role: 'alert',
+      titleText: banner.titleText,
+      text: banner.text
+    }) }}
+  {% endif %}
+
+  {{ appHeading({
+    text: heading
+  }) }}
+
+  <p class="govuk-body">The housing units each EDP can commit to. Requests to use the levy are refused once commitment certificates hold all of an EDP's capacity.</p>
+  <p class="govuk-body">This page is not available in production.</p>
+
+  {% if errorMessage %}
+    {{ govukErrorSummary({
+      titleText: "There is a problem",
+      errorList: [{ text: errorMessage }]
+    }) }}
+  {% endif %}
+
+  {% set tableRows = [] %}
+  {% for edp in edps %}
+    {% set actionHtml %}
+      <a class="govuk-link" href="{{ edp.changePath }}">Change<span class="govuk-visually-hidden"> the capacity of {{ edp.name }}</span></a>
+    {% endset %}
+    {% set tableRows = (tableRows.push([
+      { text: edp.name },
+      { text: edp.capacityText, format: "numeric" },
+      { html: actionHtml }
+    ]), tableRows) %}
+  {% endfor %}
+
+  {% if tableRows.length %}
+    {{ govukTable({
+      caption: "EDPs and the housing units each can commit to",
+      captionClasses: "govuk-visually-hidden",
+      head: [
+        { text: "EDP" },
+        { text: "Capacity (housing units)", format: "numeric" },
+        { html: '<span class="govuk-visually-hidden">Actions</span>' }
+      ],
+      rows: tableRows
+    }) }}
+  {% elif not errorMessage %}
+    <p class="govuk-body">There are no EDPs.</p>
+  {% endif %}
+{% endblock %}
