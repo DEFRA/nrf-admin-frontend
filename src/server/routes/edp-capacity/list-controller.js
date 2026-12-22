@@ -1,8 +1,11 @@
 import Joi from 'joi'
 
-import { getEdps } from '#/server/common/services/impact-assessor-edps.js'
 import { changeEdpCapacityPath } from './constants.js'
+import { getEdpCapacities } from './get-edp-capacities.js'
 import { notifications } from './notifications.js'
+
+/** @param {number} units */
+const formatUnits = (units) => units.toLocaleString('en-GB')
 
 export const listEdpCapacityController = {
   options: {
@@ -13,18 +16,20 @@ export const listEdpCapacityController = {
     }
   },
   async handler(request, h) {
-    const result = await getEdps()
+    const { edps, errorMessage } = await getEdpCapacities()
 
     return h.view('edp-capacity/index', {
       pageTitle: 'EDP capacity',
       heading: 'EDP capacity',
       banner: notifications[request.query.notification],
-      errorMessage: result.error
-        ? 'The EDPs could not be loaded. Check the logs for details.'
-        : undefined,
-      edps: (result.edps ?? []).map((edp) => ({
-        ...edp,
-        capacityText: edp.capacity.toLocaleString('en-GB'),
+      errorMessage,
+      edps: edps.map((edp) => ({
+        name: edp.name,
+        originalCapacityText: formatUnits(edp.capacity),
+        remainingCapacityText:
+          edp.remainingCapacity === undefined
+            ? 'Not available'
+            : formatUnits(edp.remainingCapacity),
         changePath: changeEdpCapacityPath(edp.id)
       }))
     })

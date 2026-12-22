@@ -3,7 +3,8 @@ import { maxInteger } from '@defra/nrf-library'
 import {
   notAWholeNumber,
   raisedCapacity,
-  testEdp
+  testEdp,
+  testEdpCapacityText
 } from '#/test-utils/fixtures/edps.js'
 import { validateCapacity } from './form-validation.js'
 
@@ -15,7 +16,7 @@ describe('validateCapacity', () => {
     [String(testEdp.capacity), testEdp.capacity],
     [raisedCapacity.typed, raisedCapacity.value],
     [' 42 ', 42],
-    ['15,780', 15780],
+    [testEdpCapacityText, testEdp.capacity],
     [String(maxInteger), maxInteger]
   ])('accepts %j', (raw, value) => {
     expect(validateCapacity(raw)).toEqual({ value })

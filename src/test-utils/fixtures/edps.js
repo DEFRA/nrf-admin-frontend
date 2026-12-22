@@ -14,6 +14,21 @@ export const secondEdp = {
   capacity: 500
 }
 
+/** The EDPs' original capacities as the admin pages show them */
+export const testEdpCapacityText = '15,780'
+export const secondEdpCapacityText = '500'
+
+/** The units held in the first test EDP, leaving 780 of its capacity */
+export const heldUnits = 15000
+
+/** An id no EDP has */
+export const unknownEdpId = 99
+
+export const edpsNotLoaded =
+  'The EDPs could not be loaded. Check the logs for details.'
+export const remainingNotLoaded =
+  'The remaining capacity could not be loaded. Check the logs for details.'
+
 /** A capacity the journey tests set, typed with commas as a person might */
 export const raisedCapacity = { typed: '1,000,000', value: 1000000 }
 
