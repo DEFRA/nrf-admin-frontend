@@ -1,6 +1,8 @@
 import { getByLabelText, getByRole, queryAllByRole } from '@testing-library/dom'
 import { http, HttpResponse } from 'msw'
 import { setupTestServer } from '#/test-utils/setup-test-server.js'
+import { edpRowText } from '#/test-utils/edp-row-text.js'
+import { failBackend, failImpactAssessor } from '#/test-utils/msw-capture.js'
 import { setupMswServer } from '#/test-utils/setup-msw-server.js'
 import { loadPage, loadPageWithCookie } from '#/test-utils/load-page.js'
 import { submitForm } from '#/test-utils/submit-form.js'
@@ -11,6 +13,7 @@ import {
   notAWholeNumber,
   raisedCapacity,
   remainingNotLoaded,
+  remainingUnits,
   secondEdp,
   secondEdpCapacityText,
   testEdp,
@@ -51,8 +54,16 @@ describe('EDP capacity pages', () => {
       )
       expect(tableRowTexts(document)).toEqual([
         'EDP Original capacity (housing units) Remaining capacity (housing units) Actions',
-        `${testEdp.name} ${testEdpCapacityText} 780 Change the capacity of ${testEdp.name}`,
-        `${secondEdp.name} ${secondEdpCapacityText} 480 Change the capacity of ${secondEdp.name}`
+        edpRowText({
+          edp: testEdp,
+          original: testEdpCapacityText,
+          remaining: remainingUnits
+        }),
+        edpRowText({
+          edp: secondEdp,
+          original: secondEdpCapacityText,
+          remaining: 480
+        })
       ])
     })
 
@@ -67,7 +78,7 @@ describe('EDP capacity pages', () => {
       const document = await loadList()
 
       expect(tableRowTexts(document)[1]).toBe(
-        `${testEdp.name} ${testEdpCapacityText} ${remaining} Change the capacity of ${testEdp.name}`
+        edpRowText({ edp: testEdp, original: testEdpCapacityText, remaining })
       )
     })
 
@@ -77,7 +88,11 @@ describe('EDP capacity pages', () => {
       const document = await loadList()
 
       expect(tableRowTexts(document)[1]).toBe(
-        `${testEdp.name} ${testEdpCapacityText} ${testEdpCapacityText} Change the capacity of ${testEdp.name}`
+        edpRowText({
+          edp: testEdp,
+          original: testEdpCapacityText,
+          remaining: testEdpCapacityText
+        })
       )
       expect(queryAllByRole(document, 'textbox')).toEqual([])
       expect(queryAllByRole(document, 'spinbutton')).toEqual([])
@@ -97,19 +112,22 @@ describe('EDP capacity pages', () => {
 
     it('still shows the original capacity when the units held could not be loaded', async () => {
       mswServer.use(...edpCapacityHandlers())
-      mswServer.use(
-        http.get(
-          capacityHeldEndpoint(testEdp.id),
-          () => new HttpResponse(null, { status: 500 })
-        )
-      )
+      mswServer.use(http.get(capacityHeldEndpoint(testEdp.id), failBackend))
 
       const document = await loadList()
 
       expect(getByRole(document, 'alert')).toHaveTextContent(remainingNotLoaded)
       expect(tableRowTexts(document).slice(1)).toEqual([
-        `${testEdp.name} ${testEdpCapacityText} Not available Change the capacity of ${testEdp.name}`,
-        `${secondEdp.name} ${secondEdpCapacityText} ${secondEdpCapacityText} Change the capacity of ${secondEdp.name}`
+        edpRowText({
+          edp: testEdp,
+          original: testEdpCapacityText,
+          remaining: 'Not available'
+        }),
+        edpRowText({
+          edp: secondEdp,
+          original: secondEdpCapacityText,
+          remaining: secondEdpCapacityText
+        })
       ])
     })
 
@@ -124,9 +142,7 @@ describe('EDP capacity pages', () => {
     })
 
     it('says when the EDPs could not be loaded', async () => {
-      mswServer.use(
-        http.get(edpsEndpoint(), () => new HttpResponse(null, { status: 500 }))
-      )
+      mswServer.use(http.get(edpsEndpoint(), failImpactAssessor))
 
       const document = await loadList()
 
@@ -229,10 +245,7 @@ describe('EDP capacity pages', () => {
 
     it('says the capacity was not changed when the impact assessor fails', async () => {
       mswServer.use(
-        http.put(
-          setCapacityEndpoint(testEdp.id),
-          () => new HttpResponse(null, { status: 500 })
-        )
+        http.put(setCapacityEndpoint(testEdp.id), failImpactAssessor)
       )
 
       const { response } = await submitForm({

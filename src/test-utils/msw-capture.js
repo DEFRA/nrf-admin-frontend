@@ -29,6 +29,20 @@ export function captureRequests({ mswServer, method, url, respond }) {
 export const failWith = (status, body) => () =>
   HttpResponse.json(body, { status })
 
+/** A responder that fails as any backend endpoint does on an unexpected error. */
+export const failBackend = failWith(500, {
+  statusCode: 500,
+  error: 'Internal Server Error',
+  message: 'An internal server error occurred'
+})
+
+/**
+ * A responder that fails as any impact assessor endpoint does on an unexpected
+ * error, which it reports as plain text rather than JSON.
+ */
+export const failImpactAssessor = () =>
+  HttpResponse.text('Internal Server Error', { status: 500 })
+
 /**
  * Binds captureRequests to a file's MSW server, as the service tests call it.
  * @param {import('msw/node').SetupServer} mswServer

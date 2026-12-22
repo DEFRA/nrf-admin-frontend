@@ -1,5 +1,6 @@
 import Joi from 'joi'
 
+import { countField } from '#/server/common/validation/count-field.js'
 import { createLogger } from '../helpers/logging/logger.js'
 import { callBackend } from './nrf-backend.js'
 
@@ -8,7 +9,7 @@ const logger = createLogger()
 /** @typedef {import('./nrf-backend.js').BackendFailure} BackendFailure */
 
 const responseSchema = Joi.object({
-  capacityHeld: Joi.number().strict().integer().min(0).required()
+  capacityHeld: countField.strict().required()
 })
   .unknown()
   .required()

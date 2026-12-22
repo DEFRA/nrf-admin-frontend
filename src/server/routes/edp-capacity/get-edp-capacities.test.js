@@ -4,10 +4,15 @@ import {
   edpsNotLoaded,
   heldUnits,
   remainingNotLoaded,
+  remainingUnits,
   secondEdp,
   testEdp
 } from '#/test-utils/fixtures/edps.js'
-import { captureOn, failWith } from '#/test-utils/msw-capture.js'
+import {
+  captureOn,
+  failBackend,
+  failImpactAssessor
+} from '#/test-utils/msw-capture.js'
 import { setupMswServer } from '#/test-utils/setup-msw-server.js'
 import {
   capacityHeldEndpoint,
@@ -27,14 +32,14 @@ describe('getEdpCapacities', () => {
   it('takes the units held in each EDP off its own capacity', async () => {
     expect(await getEdpCapacities()).toEqual({
       edps: [
-        { ...testEdp, remainingCapacity: 780 },
+        { ...testEdp, remainingCapacity: remainingUnits },
         { ...secondEdp, remainingCapacity: secondEdp.capacity }
       ]
     })
   })
 
   it('leaves out only the remaining capacity that could not be loaded', async () => {
-    capture('get', capacityHeldEndpoint(testEdp.id), failWith(500, {}))
+    capture('get', capacityHeldEndpoint(testEdp.id), failBackend)
 
     expect(await getEdpCapacities()).toEqual({
       edps: [testEdp, { ...secondEdp, remainingCapacity: secondEdp.capacity }],
@@ -43,7 +48,7 @@ describe('getEdpCapacities', () => {
   })
 
   it.each([
-    ['the call fails', failWith(500, {})],
+    ['the call fails', failImpactAssessor],
     ['the response is empty', () => HttpResponse.json(null)]
   ])('returns no EDPs and an error when %s', async (_, respond) => {
     capture('get', edpsEndpoint(), respond)

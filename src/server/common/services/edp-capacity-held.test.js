@@ -1,7 +1,7 @@
 import { HttpResponse } from 'msw'
 
 import { heldUnits, testEdp } from '#/test-utils/fixtures/edps.js'
-import { captureOn, failWith } from '#/test-utils/msw-capture.js'
+import { captureOn, failBackend } from '#/test-utils/msw-capture.js'
 import { setupMswServer } from '#/test-utils/setup-msw-server.js'
 import { capacityHeldEndpoint } from '#/test-utils/stub-edp-capacity.js'
 import { getCapacityHeld } from './edp-capacity-held.js'
@@ -20,7 +20,7 @@ describe('EDP capacity held service', () => {
   })
 
   it('reports the status code when the call fails', async () => {
-    capture('get', url, failWith(500, {}))
+    capture('get', url, failBackend)
 
     expect(await getCapacityHeld(testEdp.id)).toEqual({
       error,
@@ -33,6 +33,7 @@ describe('EDP capacity held service', () => {
     ['has null units', { capacityHeld: null }],
     ['has units that are not a number', { capacityHeld: String(heldUnits) }],
     ['has negative units', { capacityHeld: -1 }],
+    ['has a fraction of a unit', { capacityHeld: 1.5 }],
     ['is empty', null]
   ])('reports a failure when the response %s', async (_, body) => {
     capture('get', url, () => HttpResponse.json(body))

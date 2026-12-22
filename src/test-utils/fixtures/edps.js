@@ -18,8 +18,9 @@ export const secondEdp = {
 export const testEdpCapacityText = '15,780'
 export const secondEdpCapacityText = '500'
 
-/** The units held in the first test EDP, leaving 780 of its capacity */
+/** The units held in the first test EDP, and what they leave of its capacity */
 export const heldUnits = 15000
+export const remainingUnits = 780
 
 /** An id no EDP has */
 export const unknownEdpId = 99

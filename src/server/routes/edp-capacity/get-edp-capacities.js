@@ -1,13 +1,15 @@
 import { getCapacityHeld } from '#/server/common/services/edp-capacity-held.js'
 import { getEdps } from '#/server/common/services/impact-assessor-edps.js'
 
+/** @typedef {import('#/server/common/services/impact-assessor-edps.js').Edp} Edp */
+
 /**
- * @typedef {import('#/server/common/services/impact-assessor-edps.js').Edp & { remainingCapacity?: number }} EdpCapacity
+ * @typedef {Edp & { remainingCapacity?: number }} EdpCapacity
  * remainingCapacity is left out when the units held could not be loaded
  */
 
 /**
- * @param {import('#/server/common/services/impact-assessor-edps.js').Edp} edp
+ * @param {Edp} edp
  * @returns {Promise<EdpCapacity>}
  */
 const withRemainingCapacity = async (edp) => {

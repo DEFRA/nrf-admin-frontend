@@ -1,5 +1,6 @@
 import joi from 'joi'
 
+import { countField } from '#/server/common/validation/count-field.js'
 import { clearTileCachePath } from './constants.js'
 
 export const tileCacheController = {
@@ -9,7 +10,7 @@ export const tileCacheController = {
         notification: joi
           .string()
           .valid('tile-cache-cleared', 'tile-cache-error'),
-        count: joi.number().integer().min(0)
+        count: countField
       })
     }
   },
