@@ -179,6 +179,7 @@ describe('Delete quote confirmation page', () => {
   })
 
   it('redirects with an error notification when the backend rejects the delete', async () => {
+    stubQuotes()
     stubDeleteResponse(statusCodes.internalServerError)
 
     const response = await getServer().inject({
