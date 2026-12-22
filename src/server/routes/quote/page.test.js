@@ -32,7 +32,10 @@ import {
   quoteWithTwoLpasFixture,
   quoteWithoutLpasFixture,
   largeNitrogenTotalText,
-  quoteWithLargeImpactFixture
+  quoteWithLargeImpactFixture,
+  PENDING_EDP_NAME,
+  pendingImpactEdp,
+  quoteWithTwoEdpsFixture
 } from '#/test-utils/fixtures/quotes.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { config } from '#/config/config.js'
@@ -49,6 +52,25 @@ vi.mock('#/config/config.js', async (importOriginal) => {
 const backendUrl = config.get('backend.apiUrl')
 const quotesEndpoint = `${backendUrl}/quotes`
 const emailsSentTabName = 'Emails sent'
+const nitrogenTotalLabel = 'Nitrogen total (kg per year)'
+const impactNotReceivedText = 'The impact assessment has not been received yet.'
+
+// The text shown under an EDP's heading in the EDPs tab, up to the next EDP's
+const edpSectionText = (document, edpName) => {
+  const heading = within(document.getElementById('edps')).getByRole('heading', {
+    level: 2,
+    name: edpName
+  })
+  const texts = []
+  for (
+    let element = heading.nextElementSibling;
+    element && element.tagName !== 'H2';
+    element = element.nextElementSibling
+  ) {
+    texts.push(element.textContent)
+  }
+  return texts.join(' ').replaceAll(/\s+/g, ' ')
+}
 
 const mswServer = setupMswServer()
 
@@ -395,16 +417,66 @@ describe('Quote page', () => {
     it('says the impact assessment has not been received for an EDP with no impact yet', async () => {
       const [quote] = singleQuoteFixture
       const document = await loadQuotePageWithQuotes([
-        { ...quote, edps: [{ ...quote.edps[0], impact: null }] }
+        { ...quote, edps: [pendingImpactEdp] }
       ])
 
       const panel = within(document.getElementById('edps'))
-      expect(
-        panel.getByText('The impact assessment has not been received yet.')
-      ).toBeInTheDocument()
-      expect(
-        panel.queryByText('Nitrogen total (kg per year)')
-      ).not.toBeInTheDocument()
+      expect(panel.getByText(impactNotReceivedText)).toBeInTheDocument()
+      expect(panel.queryByText(nitrogenTotalLabel)).not.toBeInTheDocument()
+    })
+
+    it('shows each EDP its own totals, or that its assessment has not been received', async () => {
+      const document = await loadQuotePageWithQuotes([quoteWithTwoEdpsFixture])
+      const [assessedEdp] = quoteWithTwoEdpsFixture.edps
+
+      const assessed = edpSectionText(document, assessedEdp.edpName)
+      expect(assessed).toContain(
+        `${nitrogenTotalLabel} ${largeNitrogenTotalText}`
+      )
+      expect(assessed).not.toContain(impactNotReceivedText)
+
+      const pending = edpSectionText(document, PENDING_EDP_NAME)
+      expect(pending).toContain(impactNotReceivedText)
+      expect(pending).not.toContain(nitrogenTotalLabel)
+      expect(pending).not.toContain('Catchments')
+    })
+
+    it.each([
+      { nutrient: 'nitrogen', label: nitrogenTotalLabel },
+      { nutrient: 'phosphorus', label: 'Phosphorus total (kg per year)' }
+    ])('shows a $nutrient total of 0', async ({ nutrient, label }) => {
+      const [quote] = singleQuoteFixture
+      const [edp] = quote.edps
+      const totalKey = `${nutrient}Total`
+      const document = await loadQuotePageWithQuotes([
+        {
+          ...quote,
+          edps: [
+            {
+              ...edp,
+              impact: {
+                ...edp.impact,
+                [totalKey]: { ...edp.impact[totalKey], amount: 0 }
+              }
+            }
+          ]
+        }
+      ])
+
+      const panel = document.getElementById('edps')
+      expect(panel).toHaveTextContent(`${label} 0`)
+      expect(panel).not.toHaveTextContent(impactNotReceivedText)
+    })
+
+    it('says the impact assessment has not been received for an empty impact', async () => {
+      const [quote] = singleQuoteFixture
+      const document = await loadQuotePageWithQuotes([
+        { ...quote, edps: [{ ...quote.edps[0], impact: {} }] }
+      ])
+
+      const panel = document.getElementById('edps')
+      expect(panel).toHaveTextContent(impactNotReceivedText)
+      expect(panel).not.toHaveTextContent('NaN')
     })
 
     it('keeps the levy history out of the EDPs tab', async () => {

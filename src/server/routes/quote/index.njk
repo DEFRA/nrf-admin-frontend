@@ -168,7 +168,8 @@
             {% for edp in quote.edps %}
               <h2 class="govuk-heading-s">{{ edp.edpName }}</h2>
 
-              {% if edp.impact %}
+              {# Not a truthiness check: 0 is a valid total, and an old backend can send impact as {} #}
+              {% if edp.impact.nitrogenTotal.amount is number and edp.impact.phosphorusTotal.amount is number %}
                 {{ govukSummaryList({
                   rows: [
                     { key: { text: "Nitrogen total (kg per year)" }, value: { text: edp.impact.nitrogenTotal.amount | formatNumber } },

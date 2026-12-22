@@ -265,6 +265,23 @@ export const quoteWithLargeImpactFixture = {
 // How the quote page shows quoteWithLargeImpactFixture's nitrogen total
 export const largeNitrogenTotalText = '1,234.5'
 
+// A second EDP whose impact assessment has not arrived; the backend returns
+// null for impact and catchments together until it does
+export const PENDING_EDP_NAME = 'Norfolk Fens West'
+export const pendingImpactEdp = {
+  ...largeImpactEdp,
+  edpId: 43,
+  edpName: PENDING_EDP_NAME,
+  impact: null,
+  catchments: null
+}
+
+// quoteWithLargeImpactFixture with a second EDP still awaiting its assessment
+export const quoteWithTwoEdpsFixture = {
+  ...quoteWithLargeImpactFixture,
+  edps: [...quoteWithLargeImpactFixture.edps, pendingImpactEdp]
+}
+
 // When the commitment certificate was created, for a quote that has one but
 // was certified before request to use details were saved
 export const certificateCreatedAt = '2026-01-02T14:30:00.000Z'
