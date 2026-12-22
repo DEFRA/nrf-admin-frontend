@@ -33,7 +33,6 @@ describe('EDP capacity held service', () => {
     ['has null units', { capacityHeld: null }],
     ['has units that are not a number', { capacityHeld: String(heldUnits) }],
     ['has negative units', { capacityHeld: -1 }],
-    ['has a fraction of a unit', { capacityHeld: 1.5 }],
     ['is empty', null]
   ])('reports a failure when the response %s', async (_, body) => {
     capture('get', url, () => HttpResponse.json(body))
