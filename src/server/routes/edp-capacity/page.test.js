@@ -76,6 +76,9 @@ describe('EDP capacity pages', () => {
 
       const document = await loadList()
 
+      expect(tableRowTexts(document)[1]).toBe(
+        `${testEdp.name} ${testEdpCapacityText} ${testEdpCapacityText} Change the capacity of ${testEdp.name}`
+      )
       expect(queryAllByRole(document, 'textbox')).toEqual([])
       expect(queryAllByRole(document, 'spinbutton')).toEqual([])
     })

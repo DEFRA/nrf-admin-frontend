@@ -25,7 +25,7 @@ const withRemainingCapacity = async (edp) => {
  */
 export const getEdpCapacities = async () => {
   const result = await getEdps()
-  if (result.error) {
+  if (!result.edps) {
     return {
       edps: [],
       errorMessage: 'The EDPs could not be loaded. Check the logs for details.'

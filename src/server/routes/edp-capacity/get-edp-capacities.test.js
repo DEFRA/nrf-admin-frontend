@@ -1,3 +1,5 @@
+import { HttpResponse } from 'msw'
+
 import {
   edpsNotLoaded,
   heldUnits,
@@ -40,8 +42,11 @@ describe('getEdpCapacities', () => {
     })
   })
 
-  it('returns no EDPs when they could not be loaded', async () => {
-    capture('get', edpsEndpoint(), failWith(500, {}))
+  it.each([
+    ['the call fails', failWith(500, {})],
+    ['the response is empty', () => HttpResponse.json(null)]
+  ])('returns no EDPs and an error when %s', async (_, respond) => {
+    capture('get', edpsEndpoint(), respond)
 
     expect(await getEdpCapacities()).toEqual({
       edps: [],
