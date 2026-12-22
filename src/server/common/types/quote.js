@@ -26,10 +26,23 @@
  */
 
 /**
+ * @typedef {object} ImpactMeasurement
+ * @property {number} amount
+ * @property {string} unit
+ * @property {{ min: number, max: number }} [band]
+ */
+
+/**
+ * @typedef {object} Impact
+ * @property {ImpactMeasurement} nitrogenTotal
+ * @property {ImpactMeasurement} phosphorusTotal
+ */
+
+/**
  * @typedef {object} Edp
  * @property {number} edpId
  * @property {string} edpName
- * @property {string} edpStartDate
+ * @property {Impact | null} impact null until the impact assessment is received
  * @property {Catchment[] | null} catchments
  * @property {LevyCalculation} [levyGbp]
  * @property {LevyCalculation[]} [previousLevyCalculations]

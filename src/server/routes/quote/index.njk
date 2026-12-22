@@ -167,7 +167,18 @@
           {% if quote.edps and quote.edps.length %}
             {% for edp in quote.edps %}
               <h2 class="govuk-heading-s">{{ edp.edpName }}</h2>
-              <p class="govuk-body">EDP start date: {{ edp.edpStartDate | formatDate }}</p>
+
+              {# Not a truthiness check: 0 is a valid total, and an old backend can send impact as {} #}
+              {% if edp.impact.nitrogenTotal.amount is number and edp.impact.phosphorusTotal.amount is number %}
+                {{ govukSummaryList({
+                  rows: [
+                    { key: { text: "Nitrogen total (kg per year)" }, value: { text: edp.impact.nitrogenTotal.amount | formatNumber } },
+                    { key: { text: "Phosphorus total (kg per year)" }, value: { text: edp.impact.phosphorusTotal.amount | formatNumber } }
+                  ]
+                }) }}
+              {% else %}
+                <p class="govuk-body">The impact assessment has not been received yet.</p>
+              {% endif %}
 
               {% if edp.catchments and edp.catchments.length %}
                 <h3 class="govuk-heading-s">Catchments</h3>

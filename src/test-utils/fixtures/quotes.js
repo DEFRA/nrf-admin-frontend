@@ -42,7 +42,6 @@ export const singleQuoteFixture = [
       {
         edpId: 42,
         edpName: 'Norfolk Fens East',
-        edpStartDate: '2026-01-01',
         impact: {
           nitrogenTotal: {
             amount: 80,
@@ -243,6 +242,44 @@ export const quoteWithRequestToUseFixture = {
   ...singleQuoteFixture[0],
   commitmentCertificateCreatedAt: '2026-10-02T09:00:00.000Z',
   ...requestToUseAnswers
+}
+
+// singleQuoteFixture with a nitrogen total big enough for a thousands separator
+const [largeImpactEdp] = singleQuoteFixture[0].edps
+export const quoteWithLargeImpactFixture = {
+  ...singleQuoteFixture[0],
+  edps: [
+    {
+      ...largeImpactEdp,
+      impact: {
+        ...largeImpactEdp.impact,
+        nitrogenTotal: {
+          ...largeImpactEdp.impact.nitrogenTotal,
+          amount: 1234.5
+        }
+      }
+    }
+  ]
+}
+
+// How the quote page shows quoteWithLargeImpactFixture's nitrogen total
+export const largeNitrogenTotalText = '1,234.5'
+
+// A second EDP whose impact assessment has not arrived; the backend returns
+// null for impact and catchments together until it does
+export const PENDING_EDP_NAME = 'Norfolk Fens West'
+export const pendingImpactEdp = {
+  ...largeImpactEdp,
+  edpId: 43,
+  edpName: PENDING_EDP_NAME,
+  impact: null,
+  catchments: null
+}
+
+// quoteWithLargeImpactFixture with a second EDP still awaiting its assessment
+export const quoteWithTwoEdpsFixture = {
+  ...quoteWithLargeImpactFixture,
+  edps: [...quoteWithLargeImpactFixture.edps, pendingImpactEdp]
 }
 
 // When the commitment certificate was created, for a quote that has one but
