@@ -20,3 +20,27 @@ export const olderAccess = {
   createdByName: 'Grace Hopper',
   createdAt: '2026-06-01T10:00:00Z'
 }
+
+export const defaultAllowedEmails = [
+  '@defra.gov.uk',
+  '@defra.onmicrosoft.com',
+  '@naturalengland.org.uk'
+]
+
+export const defaultAllowedEmailsText =
+  '@defra.gov.uk, @defra.onmicrosoft.com or @naturalengland.org.uk'
+
+export const allowedStaffEmails = [
+  'name@defra.gov.uk',
+  'name@defra.onmicrosoft.com',
+  'name@naturalengland.org.uk',
+  'Name@DEFRA.GOV.UK'
+]
+
+export const disallowedStaffEmails = [
+  'name@example.com',
+  'name@defra.gov.uk.example.com',
+  'name@notdefra.gov.uk'
+]
+
+export const configuredAllowedEmails = ['@equalexperts.com', 'tester@gmail.com']

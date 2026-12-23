@@ -7,7 +7,7 @@ import {
   certificateAccessPath
 } from './constants.js'
 import { saveFormState, takeFormState } from './form-state.js'
-import { validateStaffEmail } from './form-validation.js'
+import { allowedEmailsText, validateStaffEmail } from './form-validation.js'
 import {
   duplicateStatus,
   notificationFor,
@@ -30,7 +30,8 @@ export const addCertificateAccessFormController = {
       formAction: request.path,
       values,
       errors,
-      errorList
+      errorList,
+      allowedEmails: allowedEmailsText()
     })
   }
 }
