@@ -1,4 +1,5 @@
 import { getQuotes } from './get-quotes.js'
+import { homeNotifications } from './notifications.js'
 import { homeQuerySchema } from './schemas.js'
 
 export const homeController = {
@@ -14,6 +15,7 @@ export const homeController = {
       pageTitle: 'Quotes',
       heading: 'Quotes',
       notification,
+      notifications: homeNotifications,
       deletedReference: reference,
       deletedCount,
       totalCount,

@@ -14,7 +14,7 @@ const NO_CRUMB_PATH_PREFIXES = ['/api/', '/upload-and-scan/']
 
 /**
  * The crumb plugin, with its cookie settings read from config when called.
- * @returns {import('@hapi/hapi').ServerRegisterPluginObject<import('@hapi/crumb').RegisterOptions>} The plugin to register
+ * @returns {import('@hapi/hapi').ServerRegisterPluginObject<unknown>} The plugin to register (@hapi/crumb ships no types for its options)
  */
 export const getCsrf = () => ({
   plugin: crumb,

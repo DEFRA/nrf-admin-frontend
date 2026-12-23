@@ -4,7 +4,7 @@ const JIRA_BROWSE_URL = 'https://eaflood.atlassian.net/browse/'
 
 /**
  * @param {string} rawTicket
- * @returns {{ value?: string, error?: string }} The ticket in upper case, such as PROJ-1234
+ * @returns {{ value?: string, error?: string }} The ticket in upper case: NRF2- followed by 1 to 10 digits
  */
 export function validateJiraTicket(rawTicket) {
   if (!rawTicket) {
