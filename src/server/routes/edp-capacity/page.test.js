@@ -53,7 +53,7 @@ describe('EDP capacity pages', () => {
         'EDP capacity'
       )
       expect(tableRowTexts(document)).toEqual([
-        'EDP Original capacity (housing units) Remaining capacity (housing units) Actions',
+        'EDP Original capacity (housing units) Remaining capacity (housing units)',
         edpRowText({
           edp: testEdp,
           original: testEdpCapacityText,
@@ -105,7 +105,7 @@ describe('EDP capacity pages', () => {
 
       expect(
         getByRole(document, 'link', {
-          name: new RegExp(`^Change\\s*the capacity of ${testEdp.name}$`)
+          name: new RegExp(`^change\\s*the capacity of ${testEdp.name}$`)
         })
       ).toHaveAttribute('href', changeUrl)
     })

@@ -29,14 +29,13 @@
 
   {% set tableRows = [] %}
   {% for edp in edps %}
-    {% set actionHtml %}
-      <a class="govuk-link" href="{{ edp.changePath }}">Change<span class="govuk-visually-hidden"> the capacity of {{ edp.name }}</span></a>
+    {% set originalCapacityHtml %}
+      {{ edp.originalCapacityText }} (<a class="govuk-link" href="{{ edp.changePath }}">change<span class="govuk-visually-hidden"> the capacity of {{ edp.name }}</span></a>)
     {% endset %}
     {% set tableRows = (tableRows.push([
       { text: edp.name },
-      { text: edp.originalCapacityText, format: "numeric" },
-      { text: edp.remainingCapacityText, format: "numeric" },
-      { html: actionHtml }
+      { html: originalCapacityHtml, format: "numeric" },
+      { text: edp.remainingCapacityText, format: "numeric" }
     ]), tableRows) %}
   {% endfor %}
 
@@ -47,8 +46,7 @@
       head: [
         { text: "EDP" },
         { text: "Original capacity (housing units)", format: "numeric" },
-        { text: "Remaining capacity (housing units)", format: "numeric" },
-        { html: '<span class="govuk-visually-hidden">Actions</span>' }
+        { text: "Remaining capacity (housing units)", format: "numeric" }
       ],
       rows: tableRows
     }) }}

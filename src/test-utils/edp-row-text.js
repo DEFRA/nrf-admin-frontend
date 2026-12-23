@@ -8,4 +8,4 @@
  * @returns {string}
  */
 export const edpRowText = ({ edp, original, remaining }) =>
-  `${edp.name} ${original} ${remaining} Change the capacity of ${edp.name}`
+  `${edp.name} ${original} (change the capacity of ${edp.name}) ${remaining}`
