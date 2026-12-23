@@ -293,7 +293,7 @@ export const fullPlanningPermissionText = 'Full planning permission'
 export const quoteResultsEmailTypeText = 'Quote results'
 export const commitmentCertificateEmailTypeText = 'Commitment certificate'
 
-// The email a completed request to use sends the developer, with the link to
+// The email a completed request to use sends the signed-in user, with the link to
 // the commitment certificate: its notification record as the backend returns
 // it once Notify has reported a permanent failure
 export const commitmentCertificateEmailNotification = {
@@ -301,6 +301,16 @@ export const commitmentCertificateEmailNotification = {
   emailType: 'commitment_certificate_link',
   notifySendStatus: 'permanent-failure',
   sendRequestAt: '2026-10-02T09:05:00.000Z'
+}
+
+// A quote whose request to use sent the commitment certificate email to the
+// signed-in user, whose address differs from the quote's
+export const quoteWithCertificateEmailFixture = {
+  ...quoteWithRequestToUseFixture,
+  emailNotifications: [
+    ...quoteWithRequestToUseFixture.emailNotifications,
+    commitmentCertificateEmailNotification
+  ]
 }
 
 // The request to use address as the developer tab shows it, one line per row
