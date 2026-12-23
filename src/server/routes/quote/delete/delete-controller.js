@@ -50,6 +50,13 @@ export const deleteQuoteController = {
         .code(statusCodes.redirectAfterPost)
     }
 
+    // The quote was given a commitment certificate since it was read
+    if (result.statusCode === statusCodes.conflict) {
+      return h
+        .redirect('/?notification=quote-delete-committed')
+        .code(statusCodes.redirectAfterPost)
+    }
+
     if (result.errorMessage) {
       return h
         .redirect('/?notification=quote-delete-error')

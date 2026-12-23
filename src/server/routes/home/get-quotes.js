@@ -1,8 +1,7 @@
 import { getRequestFromBackend } from '#/server/common/services/nrf-backend.js'
 import { createLogger } from '#/server/common/helpers/logging/logger.js'
 import { emailStatusTag } from '#/server/common/helpers/email-status-tag.js'
-import { getDeleteBlockReason } from '#/server/common/helpers/can-delete-quote.js'
-import { config } from '#/config/config.js'
+import { getDeleteEligibility } from '#/server/common/helpers/can-delete-quote.js'
 
 const logger = createLogger()
 
@@ -13,30 +12,21 @@ const logger = createLogger()
  * @returns {import('#/server/common/types/quote.js').QuoteWithDeleteEligibility[]}
  */
 const transformQuotes = (quotes) =>
-  quotes.map((quote) => {
-    const deleteBlockReason = getDeleteBlockReason({
-      quote,
-      patterns: config.get('quoteDelete.eligibleEmailPatterns'),
-      isProd: config.get('cdpEnvironment') === 'prod'
-    })
-
-    return {
-      ...quote,
-      boundary: {
-        userInputType: quote.boundary.userInputType,
-        filename: quote.boundary.filename
-      },
-      email: {
-        ...quote.email,
-        statusTag: emailStatusTag(
-          quote.email?.notifySendStatus,
-          quote.email?.emailType
-        )
-      },
-      deleteBlockReason,
-      deleteEligible: deleteBlockReason === null
+  quotes.map((quote) => ({
+    ...quote,
+    ...getDeleteEligibility(quote),
+    boundary: {
+      userInputType: quote.boundary.userInputType,
+      filename: quote.boundary.filename
+    },
+    email: {
+      ...quote.email,
+      statusTag: emailStatusTag(
+        quote.email?.notifySendStatus,
+        quote.email?.emailType
+      )
     }
-  })
+  }))
 
 /**
  * @returns {Promise<{ quotes: ReturnType<typeof transformQuotes> } | { errorMessage: string }>}

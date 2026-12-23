@@ -153,8 +153,8 @@ export const deleteBlockedByApprovedEmailText =
 export const deleteBlockedByCommitmentCertificateText =
   'This quote cannot be deleted because it has a commitment certificate.'
 
-// What the quotes list says when a bulk delete deleted only quotes that have
-// a commitment certificate
+// What the quotes list says when a bulk delete could delete nothing because
+// every selected quote has a commitment certificate
 export const bulkDeleteBlockedByCommitmentCertificateText =
   'No quotes were deleted because they have commitment certificates.'
 

@@ -26,6 +26,8 @@ const backendUrl = config.get('backend.apiUrl')
 const quotesEndpoint = `${backendUrl}/quotes`
 const deleteEndpoint = (reference) => `${backendUrl}/quotes/${reference}`
 const bulkDeleteUrl = '/quotes/delete'
+const partialResultUrl =
+  '/?notification=quotes-delete-partial&deletedCount=1&totalCount=2'
 
 const mswServer = setupMswServer()
 
@@ -164,9 +166,7 @@ describe('Bulk delete quotes confirmation page', () => {
     })
 
     expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
-    expect(response.headers.location).toBe(
-      '/?notification=quotes-delete-partial&deletedCount=1&totalCount=2'
-    )
+    expect(response.headers.location).toBe(partialResultUrl)
   })
 
   it('reports a not-eligible banner and deletes nothing when every quote fails the eligibility check', async () => {
@@ -201,6 +201,23 @@ describe('Bulk delete quotes confirmation page', () => {
     )
   })
 
+  it('names the commitment certificates when the backend keeps every quote it was asked to delete', async () => {
+    stubQuotes()
+    stubDelete(deletableQuote.reference, statusCodes.conflict)
+
+    const response = await getServer().inject({
+      method: 'POST',
+      url: bulkDeleteUrl,
+      payload: { references: [deletableQuote.reference] },
+      auth: authenticatedRequest
+    })
+
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe(
+      '/?notification=quotes-delete-committed'
+    )
+  })
+
   it('reports a quote kept for its commitment certificate among the quotes that could not be deleted', async () => {
     stubQuotes([...singleQuoteFixture, ...committedQuoteFixture])
     stubDelete(deletableQuote.reference, statusCodes.noContent)
@@ -215,9 +232,7 @@ describe('Bulk delete quotes confirmation page', () => {
     })
 
     expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(
-      '/?notification=quotes-delete-partial&deletedCount=1&totalCount=2'
-    )
+    expect(response.headers.location).toBe(partialResultUrl)
   })
 
   it('deletes only the eligible quotes and reports a partial result', async () => {
@@ -232,9 +247,7 @@ describe('Bulk delete quotes confirmation page', () => {
     })
 
     expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
-    expect(response.headers.location).toBe(
-      '/?notification=quotes-delete-partial&deletedCount=1&totalCount=2'
-    )
+    expect(response.headers.location).toBe(partialResultUrl)
   })
 
   it('reports a failure when no quotes could be deleted', async () => {

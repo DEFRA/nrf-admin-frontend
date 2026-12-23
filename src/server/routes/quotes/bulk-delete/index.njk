@@ -58,8 +58,6 @@
         <li>email notification records for the quote</li>
       </ul>
 
-      {# Every selected quote goes with the form: the ones that cannot be
-         deleted are left alone and reported in the result #}
       <form method="post" action="/quotes/delete">
         {% include "partials/csrf-token.njk" %}
         {% for reference in references %}

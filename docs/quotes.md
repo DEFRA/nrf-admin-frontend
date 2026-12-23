@@ -164,7 +164,7 @@ The result is a redirect to the quotes list with a banner:
 | Outcome                                                                                         | Banner key                  |
 | ----------------------------------------------------------------------------------------------- | --------------------------- |
 | Deleted                                                                                         | `quote-deleted`             |
-| The backend keeps the quote for its commitment certificate                                      | `quote-delete-committed`    |
+| The backend keeps the quote for its commitment certificate, which it can say by answering 409   | `quote-delete-committed`    |
 | The quote is missing or no longer passes the approved-address rule, or the backend answered 403 | `quote-delete-not-eligible` |
 | The backend could not be reached, or the delete call failed for another reason                  | `quote-delete-error`        |
 
@@ -173,7 +173,7 @@ The result is a redirect to the quotes list with a banner:
 1. Tick quotes on the quotes list and choose "Delete selected". The form is a GET to `/quotes/delete` with the ticked `references`. It accepts up to 100 references, each in the form `NRL-000001`.
 2. The confirmation page lists only the selected quotes that can be deleted. Unknown references are dropped. The selected quotes that cannot be deleted go with the form, so that the result reports them. If nothing can be deleted, the user is sent back to the list: with the commitment certificate as the reason when every quote left out has one, otherwise with "Select at least one quote to delete."
 3. As well as the warning and the list above, the confirmation page says: "If any did not have analytics disabled, then audit and Google Analytics events would have been created and will need to be cleaned up or filtered out of reports."
-4. "Yes, delete N quotes" posts the references to `/quotes/delete`. The handler fetches the list again and deletes each selected quote that can be. If the list cannot be fetched, nothing is deleted.
+4. "Yes, delete N quotes" posts the references to `/quotes/delete`. The handler fetches the list again and deletes each selected quote that can be. If the list cannot be fetched, nothing is deleted. A quote the backend then keeps, by answering 409, is counted among the quotes that could not be deleted.
 
 One quote failing does not stop the others. The result is a redirect to the quotes list with a banner:
 

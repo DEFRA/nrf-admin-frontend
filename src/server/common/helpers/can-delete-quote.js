@@ -1,3 +1,4 @@
+import { config } from '#/config/config.js'
 import { matchesEmailPattern } from './matches-email-pattern.js'
 
 /**
@@ -70,4 +71,20 @@ export const getDeleteBlockReason = ({ quote, patterns, isProd }) => {
   return canDeleteQuote({ email: quote.email?.address, patterns, isProd })
     ? null
     : deleteBlockReasons.approvedEmail
+}
+
+/**
+ * What the admin pages work out about deleting a quote, with this app's own
+ * settings applied.
+ * @param {import('#/server/common/types/quote.js').Quote} quote - the quote as the backend returns it
+ * @returns {DeleteEligibility}
+ */
+export const getDeleteEligibility = (quote) => {
+  const deleteBlockReason = getDeleteBlockReason({
+    quote,
+    patterns: config.get('quoteDelete.eligibleEmailPatterns'),
+    isProd: config.get('cdpEnvironment') === 'prod'
+  })
+
+  return { deleteBlockReason, deleteEligible: deleteBlockReason === null }
 }

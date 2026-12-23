@@ -1,3 +1,4 @@
+import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { deleteBlockReasons } from '#/server/common/helpers/can-delete-quote.js'
 import { deleteQuote } from '../../quote/delete/delete-quote.js'
 import { getQuotes } from '../../home/get-quotes.js'
@@ -7,7 +8,7 @@ import { getQuotes } from '../../home/get-quotes.js'
  * @typedef {object} BulkDeleteOutcome
  * @property {number} deleted
  * @property {number} failed - every selected quote that was not deleted
- * @property {number} notEligible - the quotes refused before anything was sent, or unknown to the backend, as distinct from server faults
+ * @property {number} notEligible - the quotes refused because they have a commitment certificate or by the approved-address rule, and those the backend does not know, as distinct from server faults
  * @property {number} committed - of those, the quotes refused because they have a commitment certificate
  */
 
@@ -55,14 +56,21 @@ export async function deleteQuotes(references) {
   )
 
   const deleted = results.filter((result) => result.deleted).length
-  const committed = selected.filter(
-    (quote) =>
-      quote.deleteBlockReason === deleteBlockReasons.commitmentCertificate
+  // A quote given a commitment certificate since the list was read is kept
+  // by the backend, like one the list already said it keeps
+  const refusedByBackend = results.filter(
+    (result) => result.statusCode === statusCodes.conflict
   ).length
+  const committed =
+    selected.filter(
+      (quote) =>
+        quote.deleteBlockReason === deleteBlockReasons.commitmentCertificate
+    ).length + refusedByBackend
+
   return {
     deleted,
     failed: references.length - deleted,
-    notEligible: references.length - deletable.length,
+    notEligible: references.length - deletable.length + refusedByBackend,
     committed
   }
 }

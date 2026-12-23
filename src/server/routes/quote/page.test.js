@@ -98,6 +98,8 @@ describe('Quote page', () => {
     return loadQuotePage(reference)
   }
 
+  const deleteQuoteButtonName = 'Delete quote'
+
   it('renders the page title and heading', async () => {
     const document = await loadQuotePageWithQuotes(singleQuoteFixture)
 
@@ -662,7 +664,7 @@ describe('Quote page', () => {
     const document = await loadQuotePageWithQuotes(singleQuoteFixture)
 
     expect(
-      getByRole(document, 'button', { name: 'Delete quote' })
+      getByRole(document, 'button', { name: deleteQuoteButtonName })
     ).toHaveAttribute('href', '/quote/NRL-000001/delete')
   })
 
@@ -673,7 +675,7 @@ describe('Quote page', () => {
     )
 
     expect(
-      queryByRole(document, 'button', { name: 'Delete quote' })
+      queryByRole(document, 'button', { name: deleteQuoteButtonName })
     ).not.toBeInTheDocument()
     expect(document.body).toHaveTextContent(deleteBlockedByApprovedEmailText)
   })
@@ -685,7 +687,7 @@ describe('Quote page', () => {
     )
 
     expect(
-      queryByRole(document, 'button', { name: 'Delete quote' })
+      queryByRole(document, 'button', { name: deleteQuoteButtonName })
     ).not.toBeInTheDocument()
     expect(document.body).toHaveTextContent(
       deleteBlockedByCommitmentCertificateText
@@ -699,7 +701,7 @@ describe('Quote page', () => {
     )
 
     expect(
-      getByRole(document, 'button', { name: 'Delete quote' })
+      getByRole(document, 'button', { name: deleteQuoteButtonName })
     ).toHaveAttribute('href', '/quote/NRL-000001/delete')
   })
 

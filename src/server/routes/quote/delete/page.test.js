@@ -210,6 +210,23 @@ describe('Delete quote confirmation page', () => {
     )
   })
 
+  it('redirects with the certificate as the reason when the backend keeps the quote', async () => {
+    stubQuotes()
+    stubDeleteResponse(statusCodes.conflict)
+
+    const response = await getServer().inject({
+      method: 'POST',
+      url: '/quote/NRL-000001/delete',
+      payload: {},
+      auth: authenticatedRequest
+    })
+
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe(
+      '/?notification=quote-delete-committed'
+    )
+  })
+
   it('redirects with an error notification when the backend rejects the delete', async () => {
     stubDeleteResponse(statusCodes.internalServerError)
 
