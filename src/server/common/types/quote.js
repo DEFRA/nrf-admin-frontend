@@ -29,7 +29,6 @@
  * @typedef {object} ImpactMeasurement
  * @property {number} amount
  * @property {string} unit
- * @property {{ min: number, max: number }} [band]
  */
 
 /**
