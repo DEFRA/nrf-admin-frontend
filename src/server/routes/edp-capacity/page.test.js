@@ -1,33 +1,35 @@
-import { getByLabelText, getByRole, getAllByRole } from '@testing-library/dom'
+import { getByLabelText, getByRole, queryAllByRole } from '@testing-library/dom'
 import { http, HttpResponse } from 'msw'
 import { setupTestServer } from '#/test-utils/setup-test-server.js'
+import { edpRowText } from '#/test-utils/edp-row-text.js'
+import { failBackend, failImpactAssessor } from '#/test-utils/msw-capture.js'
 import { setupMswServer } from '#/test-utils/setup-msw-server.js'
 import { loadPage, loadPageWithCookie } from '#/test-utils/load-page.js'
 import { submitForm } from '#/test-utils/submit-form.js'
 import { signedInStaff } from '#/test-utils/fixtures/base-prices.js'
 import {
+  edpsNotLoaded,
+  heldUnits,
   notAWholeNumber,
   raisedCapacity,
+  remainingNotLoaded,
+  remainingUnits,
   secondEdp,
-  testEdp
+  secondEdpCapacityText,
+  testEdp,
+  testEdpCapacityText,
+  unknownEdpId
 } from '#/test-utils/fixtures/edps.js'
-import { config } from '#/config/config.js'
+import {
+  capacityHeldEndpoint,
+  edpCapacityHandlers,
+  edpsEndpoint,
+  setCapacityEndpoint
+} from '#/test-utils/stub-edp-capacity.js'
+import { tableRowTexts } from '#/test-utils/table-row-texts.js'
 
-const apiUrl = config.get('impactAssessor.apiUrl')
-const edpsEndpoint = `${apiUrl}/edps`
-const capacityEndpoint = `${apiUrl}/test/edps/${testEdp.id}/capacity`
 const changeUrl = `/edp-capacity/${testEdp.id}/change`
 const mswServer = setupMswServer()
-
-const stubEdps = () =>
-  mswServer.use(
-    http.get(edpsEndpoint, () => HttpResponse.json([testEdp, secondEdp])),
-    http.get(`${edpsEndpoint}/${testEdp.id}`, () => HttpResponse.json(testEdp)),
-    http.get(
-      `${edpsEndpoint}/99`,
-      () => new HttpResponse(null, { status: 404 })
-    )
-  )
 
 describe('EDP capacity pages', () => {
   const getServer = setupTestServer()
@@ -40,38 +42,111 @@ describe('EDP capacity pages', () => {
         auth: signedInStaff
       })
 
-    it('lists each EDP with its capacity and a link to change it', async () => {
-      stubEdps()
+    it('lists the original and remaining capacity of each EDP', async () => {
+      mswServer.use(
+        ...edpCapacityHandlers({ [testEdp.id]: heldUnits, [secondEdp.id]: 20 })
+      )
 
       const document = await loadList()
-      const rows = getAllByRole(document, 'row').slice(1)
 
       expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
         'EDP capacity'
       )
-      expect(
-        rows.map((row) => row.textContent.replace(/\s+/g, ' ').trim())
-      ).toEqual([
-        `${testEdp.name} 15,780 Change the capacity of ${testEdp.name}`,
-        `${secondEdp.name} 500 Change the capacity of ${secondEdp.name}`
+      expect(tableRowTexts(document)).toEqual([
+        'EDP Original capacity (housing units) Remaining capacity (housing units)',
+        edpRowText({
+          edp: testEdp,
+          original: testEdpCapacityText,
+          remaining: remainingUnits
+        }),
+        edpRowText({
+          edp: secondEdp,
+          original: secondEdpCapacityText,
+          remaining: 480
+        })
       ])
+    })
+
+    it.each([
+      ['no units are held', 0, testEdpCapacityText],
+      ['1,200 units are held', 1200, '14,580'],
+      ['15,100 units are held', heldUnits + 100, '680'],
+      ['more units are held than the EDP has', testEdp.capacity + 100, '-100']
+    ])('shows what remains when %s', async (_, held, remaining) => {
+      mswServer.use(...edpCapacityHandlers({ [testEdp.id]: held }))
+
+      const document = await loadList()
+
+      expect(tableRowTexts(document)[1]).toBe(
+        edpRowText({ edp: testEdp, original: testEdpCapacityText, remaining })
+      )
+    })
+
+    it('shows the capacities as text that cannot be edited', async () => {
+      mswServer.use(...edpCapacityHandlers())
+
+      const document = await loadList()
+
+      expect(tableRowTexts(document)[1]).toBe(
+        edpRowText({
+          edp: testEdp,
+          original: testEdpCapacityText,
+          remaining: testEdpCapacityText
+        })
+      )
+      expect(queryAllByRole(document, 'textbox')).toEqual([])
+      expect(queryAllByRole(document, 'spinbutton')).toEqual([])
+    })
+
+    it('links to the page that changes each capacity', async () => {
+      mswServer.use(...edpCapacityHandlers())
+
+      const document = await loadList()
+
       expect(
         getByRole(document, 'link', {
-          name: new RegExp(`^Change\\s*the capacity of ${testEdp.name}$`)
+          name: new RegExp(`^change\\s*the capacity of ${testEdp.name}$`)
         })
       ).toHaveAttribute('href', changeUrl)
     })
 
-    it('says when the EDPs could not be loaded', async () => {
-      mswServer.use(
-        http.get(edpsEndpoint, () => new HttpResponse(null, { status: 500 }))
-      )
+    it('still shows the original capacity when the units held could not be loaded', async () => {
+      mswServer.use(...edpCapacityHandlers())
+      mswServer.use(http.get(capacityHeldEndpoint(testEdp.id), failBackend))
 
       const document = await loadList()
 
-      expect(getByRole(document, 'alert')).toHaveTextContent(
-        'The EDPs could not be loaded. Check the logs for details.'
-      )
+      expect(getByRole(document, 'alert')).toHaveTextContent(remainingNotLoaded)
+      expect(tableRowTexts(document).slice(1)).toEqual([
+        edpRowText({
+          edp: testEdp,
+          original: testEdpCapacityText,
+          remaining: 'Not available'
+        }),
+        edpRowText({
+          edp: secondEdp,
+          original: secondEdpCapacityText,
+          remaining: secondEdpCapacityText
+        })
+      ])
+    })
+
+    it('sends a signed-out user to sign in', async () => {
+      const response = await getServer().inject({
+        method: 'GET',
+        url: '/edp-capacity'
+      })
+
+      expect(response.statusCode).toBe(302)
+      expect(response.headers.location).toBe('/sign-in?next=%2Fedp-capacity')
+    })
+
+    it('says when the EDPs could not be loaded', async () => {
+      mswServer.use(http.get(edpsEndpoint(), failImpactAssessor))
+
+      const document = await loadList()
+
+      expect(getByRole(document, 'alert')).toHaveTextContent(edpsNotLoaded)
     })
 
     it.each([
@@ -81,7 +156,7 @@ describe('EDP capacity pages', () => {
         'The capacity was not changed. Check the logs for details.'
       ]
     ])('shows the %s banner', async (notification, text) => {
-      stubEdps()
+      mswServer.use(...edpCapacityHandlers())
 
       const document = await loadList(`?notification=${notification}`)
 
@@ -91,7 +166,7 @@ describe('EDP capacity pages', () => {
 
   describe('change', () => {
     it('fills the form with the EDP capacity', async () => {
-      stubEdps()
+      mswServer.use(...edpCapacityHandlers())
 
       const document = await loadPage({
         requestUrl: changeUrl,
@@ -105,11 +180,11 @@ describe('EDP capacity pages', () => {
     })
 
     it('returns a 404 page for an EDP that does not exist', async () => {
-      stubEdps()
+      mswServer.use(...edpCapacityHandlers())
 
       const response = await getServer().inject({
         method: 'GET',
-        url: '/edp-capacity/99/change',
+        url: `/edp-capacity/${unknownEdpId}/change`,
         auth: signedInStaff
       })
 
@@ -119,7 +194,7 @@ describe('EDP capacity pages', () => {
     it('saves the capacity and says so', async () => {
       let sent
       mswServer.use(
-        http.put(capacityEndpoint, async ({ request }) => {
+        http.put(setCapacityEndpoint(testEdp.id), async ({ request }) => {
           sent = await request.json()
           return HttpResponse.json({
             ...testEdp,
@@ -143,7 +218,7 @@ describe('EDP capacity pages', () => {
     })
 
     it('shows the problem and keeps what was typed when the capacity is invalid', async () => {
-      stubEdps()
+      mswServer.use(...edpCapacityHandlers())
       const { response, cookie } = await submitForm({
         server: getServer(),
         url: changeUrl,
@@ -170,10 +245,7 @@ describe('EDP capacity pages', () => {
 
     it('says the capacity was not changed when the impact assessor fails', async () => {
       mswServer.use(
-        http.put(
-          capacityEndpoint,
-          () => new HttpResponse(null, { status: 500 })
-        )
+        http.put(setCapacityEndpoint(testEdp.id), failImpactAssessor)
       )
 
       const { response } = await submitForm({

@@ -7,8 +7,9 @@ import {
 
 /**
  * Sets up the routes used to see and change the housing units each EDP can
- * commit to. Registered outside production only, where the journey tests
- * raise the capacity so leftover commitment certificates can't use it up.
+ * commit to, and see how many remain. Registered outside production only,
+ * where the journey tests raise the capacity so leftover commitment
+ * certificates can't use it up.
  */
 export const edpCapacity = {
   plugin: {

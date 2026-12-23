@@ -17,7 +17,7 @@
     text: heading
   }) }}
 
-  <p class="govuk-body">The housing units each EDP can commit to. Requests to use the levy are refused once commitment certificates hold all of an EDP's capacity.</p>
+  <p class="govuk-body">The housing units each EDP can commit to, and how many remain once the units ring fenced by submitted requests to use are taken off. Requests to use the levy are refused once commitment certificates hold all of an EDP's capacity.</p>
   <p class="govuk-body">This page is not available in production.</p>
 
   {% if errorMessage %}
@@ -29,24 +29,24 @@
 
   {% set tableRows = [] %}
   {% for edp in edps %}
-    {% set actionHtml %}
-      <a class="govuk-link" href="{{ edp.changePath }}">Change<span class="govuk-visually-hidden"> the capacity of {{ edp.name }}</span></a>
+    {% set originalCapacityHtml %}
+      {{ edp.originalCapacityText }} (<a class="govuk-link" href="{{ edp.changePath }}">change<span class="govuk-visually-hidden"> the capacity of {{ edp.name }}</span></a>)
     {% endset %}
     {% set tableRows = (tableRows.push([
       { text: edp.name },
-      { text: edp.capacityText, format: "numeric" },
-      { html: actionHtml }
+      { html: originalCapacityHtml, format: "numeric" },
+      { text: edp.remainingCapacityText, format: "numeric" }
     ]), tableRows) %}
   {% endfor %}
 
   {% if tableRows.length %}
     {{ govukTable({
-      caption: "EDPs and the housing units each can commit to",
+      caption: "Original and remaining capacity of each EDP",
       captionClasses: "govuk-visually-hidden",
       head: [
         { text: "EDP" },
-        { text: "Capacity (housing units)", format: "numeric" },
-        { html: '<span class="govuk-visually-hidden">Actions</span>' }
+        { text: "Original capacity (housing units)", format: "numeric" },
+        { text: "Remaining capacity (housing units)", format: "numeric" }
       ],
       rows: tableRows
     }) }}

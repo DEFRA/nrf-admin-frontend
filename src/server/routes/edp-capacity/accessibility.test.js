@@ -1,19 +1,13 @@
 // @vitest-environment jsdom
-import { http, HttpResponse } from 'msw'
 import { setupTestServer } from '#/test-utils/setup-test-server.js'
 import { setupMswServer } from '#/test-utils/setup-msw-server.js'
 import { loadPage } from '#/test-utils/load-page.js'
 import { runAxeChecks } from '#/test-utils/axe-helper.js'
 import { signedInStaff } from '#/test-utils/fixtures/base-prices.js'
-import { secondEdp, testEdp } from '#/test-utils/fixtures/edps.js'
-import { config } from '#/config/config.js'
+import { testEdp } from '#/test-utils/fixtures/edps.js'
+import { edpCapacityHandlers } from '#/test-utils/stub-edp-capacity.js'
 
-const edpsEndpoint = `${config.get('impactAssessor.apiUrl')}/edps`
-
-setupMswServer(
-  http.get(edpsEndpoint, () => HttpResponse.json([testEdp, secondEdp])),
-  http.get(`${edpsEndpoint}/${testEdp.id}`, () => HttpResponse.json(testEdp))
-)
+setupMswServer(...edpCapacityHandlers())
 
 describe.each([
   ['EDP capacity page', '/edp-capacity'],
