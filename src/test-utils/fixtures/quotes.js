@@ -4,8 +4,8 @@ export const LPA_NORTH_NORFOLK = 'North Norfolk District'
 export const LPA_WITH_MARKUP = '<b>Broadland</b>'
 
 /**
- * Housing units of a thousand or more, and the figure as the admin shows it,
- * with a comma between the thousands.
+ * A figure of a thousand or more housing units, and the figure as the admin
+ * shows it, with a comma between the thousands.
  */
 export const housingUnitsInThousands = 1200
 export const housingUnitsInThousandsText = '1,200'
