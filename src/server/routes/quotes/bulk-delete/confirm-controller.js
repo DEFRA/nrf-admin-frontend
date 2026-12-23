@@ -1,7 +1,46 @@
 import Boom from '@hapi/boom'
 
+import { deleteBlockReasons } from '#/server/common/helpers/can-delete-quote.js'
 import { getQuotes } from '../../home/get-quotes.js'
 import { referencesQuerySchema } from './schemas.js'
+
+/**
+ * The selected quotes, split into those that can be deleted and those that
+ * cannot.
+ * @typedef {object} SplitSelection
+ * @property {import('#/server/common/types/quote.js').QuoteWithDeleteEligibility[]} deletable
+ * @property {import('#/server/common/types/quote.js').QuoteWithDeleteEligibility[]} blocked
+ */
+
+/**
+ * References the backend does not know belong to neither group.
+ * @param {object} params
+ * @param {import('#/server/common/types/quote.js').QuoteWithDeleteEligibility[]} params.quotes
+ * @param {Set<string>} params.references - the selected NRL references
+ * @returns {SplitSelection}
+ */
+const splitSelection = ({ quotes, references }) => {
+  const selected = quotes.filter((quote) => references.has(quote.reference))
+
+  return {
+    deletable: selected.filter((quote) => quote.deleteEligible),
+    blocked: selected.filter((quote) => !quote.deleteEligible)
+  }
+}
+
+/**
+ * Where the user is sent when nothing selected can be deleted.
+ * @param {SplitSelection['blocked']} blockedQuotes - the selected quotes that cannot be deleted
+ * @returns {string} the banner's notification key
+ */
+const nothingDeletableNotification = (blockedQuotes) =>
+  blockedQuotes.length > 0 &&
+  blockedQuotes.every(
+    (quote) =>
+      quote.deleteBlockReason === deleteBlockReasons.commitmentCertificate
+  )
+    ? 'quotes-delete-committed'
+    : 'quotes-bulk-none-selected'
 
 export const bulkDeleteConfirmController = {
   options: {
@@ -19,21 +58,25 @@ export const bulkDeleteConfirmController = {
       })
     }
 
-    // Only eligible quotes can be deleted — drop anything the client sent
-    // that is unknown or no longer eligible
-    const selectedQuotes = (result.quotes ?? []).filter(
-      (quote) => references.has(quote.reference) && quote.deleteEligible
-    )
+    const { deletable, blocked } = splitSelection({
+      quotes: result.quotes ?? [],
+      references
+    })
 
-    if (selectedQuotes.length === 0) {
-      return h.redirect('/?notification=quotes-bulk-none-selected')
+    if (deletable.length === 0) {
+      return h.redirect(
+        `/?notification=${nothingDeletableNotification(blocked)}`
+      )
     }
 
-    const quotePlural = selectedQuotes.length === 1 ? 'quote' : 'quotes'
+    const quotePlural = deletable.length === 1 ? 'quote' : 'quotes'
     return h.view('quotes/bulk-delete/index', {
-      pageTitle: `Delete ${selectedQuotes.length} ${quotePlural}?`,
-      heading: `Delete ${selectedQuotes.length} ${quotePlural}?`,
-      quotes: selectedQuotes
+      pageTitle: `Delete ${deletable.length} ${quotePlural}?`,
+      heading: `Delete ${deletable.length} ${quotePlural}?`,
+      quotes: deletable,
+      // The quotes that cannot be deleted go with the form, so the result
+      // reports them
+      references: [...deletable, ...blocked].map((quote) => quote.reference)
     })
   }
 }

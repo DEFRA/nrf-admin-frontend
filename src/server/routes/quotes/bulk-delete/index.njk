@@ -58,10 +58,12 @@
         <li>email notification records for the quote</li>
       </ul>
 
+      {# Every selected quote goes with the form: the ones that cannot be
+         deleted are left alone and reported in the result #}
       <form method="post" action="/quotes/delete">
         {% include "partials/csrf-token.njk" %}
-        {% for quote in quotes %}
-          <input type="hidden" name="references" value="{{ quote.reference }}">
+        {% for reference in references %}
+          <input type="hidden" name="references" value="{{ reference }}">
         {% endfor %}
         {{ govukButton({
           text: "Yes, delete " + quotes.length + " quote" + ("s" if quotes.length != 1 else ""),

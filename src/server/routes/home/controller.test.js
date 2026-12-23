@@ -8,6 +8,10 @@ import {
   singleQuoteFixture,
   multipleQuotesFixture,
   ineligibleQuoteFixture,
+  committedQuoteFixture,
+  deleteBlockedByApprovedEmailText,
+  deleteBlockedByCommitmentCertificateText,
+  bulkDeleteBlockedByCommitmentCertificateText,
   housingUnitsInThousands,
   housingUnitsInThousandsText
 } from '#/test-utils/fixtures/quotes.js'
@@ -172,11 +176,15 @@ describe('Home page', () => {
     },
     {
       description:
-        'a banner explaining when a quote is not eligible for deletion',
+        'a banner explaining when a quote cannot be deleted for its email address',
       url: '/?notification=quote-delete-not-eligible',
-      expectedText: [
-        'This quote cannot be deleted because it was not created with an approved internal email address.'
-      ]
+      expectedText: [deleteBlockedByApprovedEmailText]
+    },
+    {
+      description:
+        'a banner giving the commitment certificate as the reason a quote cannot be deleted',
+      url: '/?notification=quote-delete-committed',
+      expectedText: [deleteBlockedByCommitmentCertificateText]
     },
     {
       description: 'a success banner after quotes are bulk deleted',
@@ -195,11 +203,18 @@ describe('Home page', () => {
       expectedText: [problemBannerTitle, 'No quotes were deleted']
     },
     {
-      description: 'a banner when no bulk-deleted quote was eligible',
+      description:
+        'a banner when no bulk-deleted quote passed the approved-address rule',
       url: '/?notification=quotes-delete-not-eligible',
       expectedText: [
         'No quotes were deleted because they were not created with an approved internal email address.'
       ]
+    },
+    {
+      description:
+        'a banner giving commitment certificates as the reason no bulk-deleted quote was deleted',
+      url: '/?notification=quotes-delete-committed',
+      expectedText: [bulkDeleteBlockedByCommitmentCertificateText]
     },
     {
       description: 'a banner prompting a selection when no quote was ticked',
@@ -246,6 +261,23 @@ describe('Home page', () => {
     const checkboxes = table.querySelectorAll('input[name="references"]')
     expect(checkboxes).toHaveLength(1)
     expect(checkboxes[0].getAttribute('value')).toBe('NRL-000001')
+    expect(
+      getByRole(table, 'checkbox', { name: 'Select quote NRL-000001' })
+    ).toBeInTheDocument()
+  })
+
+  it('renders no checkbox for a committed quote the backend keeps', async () => {
+    const [committedQuote] = committedQuoteFixture
+    const table = await loadHomeTable([
+      ...singleQuoteFixture,
+      ...committedQuoteFixture
+    ])
+
+    expect(
+      queryByRole(table, 'checkbox', {
+        name: `Select quote ${committedQuote.reference}`
+      })
+    ).not.toBeInTheDocument()
     expect(
       getByRole(table, 'checkbox', { name: 'Select quote NRL-000001' })
     ).toBeInTheDocument()

@@ -1,5 +1,6 @@
 import Boom from '@hapi/boom'
 
+import { deleteBlockReasons } from '#/server/common/helpers/can-delete-quote.js'
 import { getQuote } from '../get-quote.js'
 import { referenceParamSchema } from './schemas.js'
 
@@ -26,10 +27,14 @@ export const confirmDeleteController = {
     }
 
     // Belt and braces with the quote page — hides the confirmation page from
-    // direct URLs when the backend has flagged the quote as not deletable
+    // direct URLs when the quote cannot be deleted
     if (!result.quote.deleteEligible) {
       throw Boom.forbidden('Quote not eligible for deletion', {
-        message: `Quote ${reference} was not created with an approved internal email address`
+        message:
+          result.quote.deleteBlockReason ===
+          deleteBlockReasons.commitmentCertificate
+            ? `Quote ${reference} has a commitment certificate`
+            : `Quote ${reference} was not created with an approved internal email address`
       })
     }
 

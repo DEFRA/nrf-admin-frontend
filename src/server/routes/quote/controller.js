@@ -1,6 +1,7 @@
 import Boom from '@hapi/boom'
 
 import { config } from '#/config/config.js'
+import { deleteBlockReasons } from '#/server/common/helpers/can-delete-quote.js'
 import { getQuote } from './get-quote.js'
 
 export const quoteController = {
@@ -21,6 +22,7 @@ export const quoteController = {
 
     return h.view('quote/index', {
       commitmentCertificateUrl,
+      deleteBlockReasons,
       pageTitle: `Quote ${reference}`,
       heading: `Quote ${reference}`,
       ...result

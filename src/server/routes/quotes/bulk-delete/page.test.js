@@ -7,7 +7,8 @@ import { loadPage, authenticatedRequest } from '#/test-utils/load-page.js'
 import {
   singleQuoteFixture,
   multipleQuotesFixture,
-  ineligibleQuoteFixture
+  ineligibleQuoteFixture,
+  committedQuoteFixture
 } from '#/test-utils/fixtures/quotes.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { config } from '#/config/config.js'
@@ -38,6 +39,11 @@ const stubDelete = (reference, status) =>
       () => new HttpResponse(null, { status })
     )
   )
+
+const [committedQuote] = committedQuoteFixture
+const [deletableQuote] = singleQuoteFixture
+const committedSelectionUrl = `/quotes/delete?references=${committedQuote.reference}`
+const mixedSelectionUrl = `/quotes/delete?references=${deletableQuote.reference}&references=${committedQuote.reference}`
 
 describe('Bulk delete quotes confirmation page', () => {
   const getServer = setupTestServer()
@@ -82,6 +88,39 @@ describe('Bulk delete quotes confirmation page', () => {
     expect(response.headers.location).toBe(
       '/?notification=quotes-bulk-none-selected'
     )
+  })
+
+  it('sends the user back with the commitment certificate as the reason when every selected quote has one', async () => {
+    stubQuotes(committedQuoteFixture)
+
+    const response = await getServer().inject({
+      method: 'GET',
+      url: committedSelectionUrl,
+      auth: authenticatedRequest
+    })
+
+    expect(response.statusCode).toBe(302)
+    expect(response.headers.location).toBe(
+      '/?notification=quotes-delete-committed'
+    )
+  })
+
+  it('lists the quotes that can be deleted and keeps the commitment certificate ones with the form', async () => {
+    stubQuotes([...singleQuoteFixture, ...committedQuoteFixture])
+
+    const document = await loadPage({
+      requestUrl: mixedSelectionUrl,
+      server: getServer(),
+      auth: authenticatedRequest
+    })
+
+    expect(document.body).toHaveTextContent('Delete 1 quote?')
+    expect(document.body).not.toHaveTextContent(committedQuote.reference)
+    expect(
+      document.querySelector(
+        `form[action="/quotes/delete"] input[name="references"][value="${committedQuote.reference}"]`
+      )
+    ).not.toBeNull()
   })
 
   it('rejects references that do not match the NRL format', async () => {
@@ -143,6 +182,41 @@ describe('Bulk delete quotes confirmation page', () => {
     expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
     expect(response.headers.location).toBe(
       '/?notification=quotes-delete-not-eligible'
+    )
+  })
+
+  it('deletes nothing and names the commitment certificates when every selected quote has one', async () => {
+    stubQuotes(committedQuoteFixture)
+
+    const response = await getServer().inject({
+      method: 'POST',
+      url: bulkDeleteUrl,
+      payload: { references: [committedQuote.reference] },
+      auth: authenticatedRequest
+    })
+
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe(
+      '/?notification=quotes-delete-committed'
+    )
+  })
+
+  it('reports a quote kept for its commitment certificate among the quotes that could not be deleted', async () => {
+    stubQuotes([...singleQuoteFixture, ...committedQuoteFixture])
+    stubDelete(deletableQuote.reference, statusCodes.noContent)
+
+    const response = await getServer().inject({
+      method: 'POST',
+      url: bulkDeleteUrl,
+      payload: {
+        references: [deletableQuote.reference, committedQuote.reference]
+      },
+      auth: authenticatedRequest
+    })
+
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe(
+      '/?notification=quotes-delete-partial&deletedCount=1&totalCount=2'
     )
   })
 

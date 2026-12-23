@@ -1,26 +1,42 @@
+import { deleteBlockReasons } from '#/server/common/helpers/can-delete-quote.js'
 import { deleteQuote } from '../../quote/delete/delete-quote.js'
 import { getQuotes } from '../../home/get-quotes.js'
 
 /**
- * Deletes each quote via the backend delete endpoint. Eligibility is this
- * app's check now the backend no longer gates the endpoint, so ineligible or
- * unknown references are filtered out before anything is sent — and when the
- * quotes cannot be fetched, nothing is deleted at all (fail safe). Failures
- * are counted rather than thrown so one bad quote does not block the rest.
+ * The outcome of a bulk delete.
+ * @typedef {object} BulkDeleteOutcome
+ * @property {number} deleted
+ * @property {number} failed - every selected quote that was not deleted
+ * @property {number} notEligible - the quotes refused before anything was sent, or unknown to the backend, as distinct from server faults
+ * @property {number} committed - of those, the quotes refused because they have a commitment certificate
+ */
+
+/**
+ * Deletes each quote via the backend delete endpoint. A quote the backend
+ * keeps, or this app's approved-address rule refuses, is filtered out before
+ * anything is sent — and when the quotes cannot be fetched, nothing is deleted
+ * at all (fail safe). Failures are counted rather than thrown so one bad quote
+ * does not block the rest.
  *
  * @param {string[]} references - NRL references, e.g. ['NRL-000001']
- * @returns {Promise<{ deleted: number, failed: number, notEligible: number }>}
- *   notEligible counts the references refused by the local eligibility check
- *   (or unknown to the backend), as distinct from server faults
+ * @returns {Promise<BulkDeleteOutcome>}
  */
 export async function deleteQuotes(references) {
   const { quotes, errorMessage } = await getQuotes()
   if (errorMessage) {
-    return { deleted: 0, failed: references.length, notEligible: 0 }
+    return {
+      deleted: 0,
+      failed: references.length,
+      notEligible: 0,
+      committed: 0
+    }
   }
 
+  const selected = (quotes ?? []).filter((quote) =>
+    references.includes(quote.reference)
+  )
   const eligibleReferences = new Set(
-    (quotes ?? [])
+    selected
       .filter((quote) => quote.deleteEligible)
       .map((quote) => quote.reference)
   )
@@ -39,6 +55,14 @@ export async function deleteQuotes(references) {
   )
 
   const deleted = results.filter((result) => result.deleted).length
-  const notEligible = references.length - deletable.length
-  return { deleted, failed: references.length - deleted, notEligible }
+  const committed = selected.filter(
+    (quote) =>
+      quote.deleteBlockReason === deleteBlockReasons.commitmentCertificate
+  ).length
+  return {
+    deleted,
+    failed: references.length - deleted,
+    notEligible: references.length - deletable.length,
+    committed
+  }
 }

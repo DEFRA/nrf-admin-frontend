@@ -1,4 +1,12 @@
-import { canDeleteQuote } from './can-delete-quote.js'
+import {
+  canDeleteQuote,
+  deleteBlockReasons,
+  getDeleteBlockReason
+} from './can-delete-quote.js'
+import {
+  ineligibleQuoteFixture,
+  singleQuoteFixture
+} from '#/test-utils/fixtures/quotes.js'
 
 describe('canDeleteQuote', () => {
   it.each([
@@ -30,6 +38,46 @@ describe('canDeleteQuote', () => {
     'refuses to delete a quote created by $email in production',
     ({ email, patterns }) => {
       expect(canDeleteQuote({ email, patterns, isProd: true })).toBe(false)
+    }
+  )
+})
+
+describe('getDeleteBlockReason', () => {
+  const [unapprovedQuote] = ineligibleQuoteFixture
+  const [approvedQuote] = singleQuoteFixture
+  const patterns = [approvedQuote.email.address]
+
+  it('names the commitment certificate when the backend keeps the quote', () => {
+    expect(
+      getDeleteBlockReason({
+        quote: { ...unapprovedQuote, deleteEligible: false },
+        patterns,
+        isProd: true
+      })
+    ).toBe(deleteBlockReasons.commitmentCertificate)
+  })
+
+  it('names the approved-address rule when only that rule refuses the quote', () => {
+    expect(
+      getDeleteBlockReason({ quote: unapprovedQuote, patterns, isProd: true })
+    ).toBe(deleteBlockReasons.approvedEmail)
+  })
+
+  it.each([
+    {
+      description: 'outside production, whatever its address',
+      quote: unapprovedQuote,
+      isProd: false
+    },
+    {
+      description: 'in production, with an approved address',
+      quote: approvedQuote,
+      isProd: true
+    }
+  ])(
+    'returns null when nothing refuses the quote $description',
+    ({ quote, isProd }) => {
+      expect(getDeleteBlockReason({ quote, patterns, isProd })).toBeNull()
     }
   )
 })

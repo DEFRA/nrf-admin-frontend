@@ -1,7 +1,7 @@
 import { getRequestFromBackend } from '#/server/common/services/nrf-backend.js'
 import { createLogger } from '#/server/common/helpers/logging/logger.js'
 import { emailStatusTag } from '#/server/common/helpers/email-status-tag.js'
-import { canDeleteQuote } from '#/server/common/helpers/can-delete-quote.js'
+import { getDeleteBlockReason } from '#/server/common/helpers/can-delete-quote.js'
 import { buildLevyHistory } from '#/server/common/helpers/build-levy-history.js'
 import { config } from '#/config/config.js'
 import { getAmendmentRows, getDeveloperDetails } from './developer-details.js'
@@ -33,14 +33,13 @@ const emailRecipient = ({ emailType, quote }) => {
 }
 
 /**
- * A quote from the backend, with what the quote page shows added.
- * @typedef {import('#/server/common/types/quote.js').Quote & {
+ * A quote from the list, with what the quote page shows added.
+ * @typedef {import('#/server/common/types/quote.js').QuoteWithDeleteEligibility & {
  *   edps: Array<import('#/server/common/types/quote.js').Edp & { levyHistory: import('#/server/common/helpers/build-levy-history.js').LevyHistoryEntry[] }>,
  *   hasLevyHistory: boolean,
  *   developerDetails: ReturnType<typeof getDeveloperDetails>,
  *   amendmentRows: import('#/server/common/types/summary-list.js').SummaryListRow[],
- *   emailNotifications: Array<import('#/server/common/types/quote.js').EmailNotification & { recipient?: string, statusTag: { text: string, classes: string } }>,
- *   deleteEligible: boolean
+ *   emailNotifications: Array<import('#/server/common/types/quote.js').EmailNotification & { recipient?: string, statusTag: { text: string, classes: string } }>
  * }} QuotePage
  */
 
@@ -59,6 +58,13 @@ export async function getQuote(reference) {
       ...edp,
       levyHistory: edp.levyGbp ? buildLevyHistory(edp) : []
     }))
+    const deleteBlockReason = found
+      ? getDeleteBlockReason({
+          quote: found,
+          patterns: config.get('quoteDelete.eligibleEmailPatterns'),
+          isProd: config.get('cdpEnvironment') === 'prod'
+        })
+      : null
     const quote = found
       ? {
           ...found,
@@ -75,11 +81,8 @@ export async function getQuote(reference) {
               n.notificationId ?? null
             )
           })),
-          deleteEligible: canDeleteQuote({
-            email: found.email?.address,
-            patterns: config.get('quoteDelete.eligibleEmailPatterns'),
-            isProd: config.get('cdpEnvironment') === 'prod'
-          })
+          deleteBlockReason,
+          deleteEligible: deleteBlockReason === null
         }
       : null
     return { quote }
