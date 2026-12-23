@@ -119,7 +119,7 @@
         { html: referenceHtml },
         { text: quote.planningType | planningTypeText },
         { html: boundaryHtml },
-        { text: quote.housingUnits },
+        { text: quote.housingUnits | formatNumber },
         { text: quote.email.address },
         { text: "Yes" if quote.disableAnalyticsAudit else "No" }
       ])), tableRows) %}

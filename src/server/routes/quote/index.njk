@@ -88,7 +88,7 @@
                 {% set historyRows = (historyRows.push([
                   { text: calculation.calculatedAt | formatDateTime({ shortMonth: true }) },
                   { text: journeyLabels[calculation.journey] },
-                  { text: calculation.units, format: "numeric" },
+                  { text: calculation.units | formatNumber, format: "numeric" },
                   { text: calculation.originalBaseChargePerUnit | formatCurrencyPrecise, format: "numeric" },
                   { text: calculation.baseChargePerUnit | formatCurrencyPrecise, format: "numeric" },
                   { text: calculation.originalBaseAmount | formatCurrency({ hideZeroPence: true }), format: "numeric" },

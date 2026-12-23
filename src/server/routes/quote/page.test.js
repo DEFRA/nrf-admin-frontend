@@ -20,6 +20,8 @@ import {
   singleQuoteFixture,
   multipleQuotesFixture,
   quoteWithLevyHistoryFixture,
+  housingUnitsInThousands,
+  housingUnitsInThousandsText,
   NE_OPERATIONS_EMAIL_TYPE,
   NE_OPERATIONS_RECIPIENT,
   quoteWithOperationsEmailFixture,
@@ -633,6 +635,23 @@ describe('Quote page', () => {
       const { rows } = await loadHistoryRows(singleQuoteFixture[0])
 
       expect(rows).toHaveLength(1)
+    })
+
+    it('shows units of a thousand or more with a comma between the thousands', async () => {
+      const [edp] = quoteWithLevyHistoryFixture.edps
+      const { rows } = await loadHistoryRows({
+        ...quoteWithLevyHistoryFixture,
+        edps: [
+          {
+            ...edp,
+            levyGbp: { ...edp.levyGbp, units: housingUnitsInThousands }
+          }
+        ]
+      })
+
+      expect(
+        getByRole(rows[0], 'cell', { name: housingUnitsInThousandsText })
+      ).toBeInTheDocument()
     })
   })
 

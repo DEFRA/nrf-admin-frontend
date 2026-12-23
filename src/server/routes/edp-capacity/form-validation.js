@@ -1,4 +1,4 @@
-import { maxInteger } from '@defra/nrf-library'
+import { formatNumber, maxInteger } from '@defra/nrf-library'
 
 const WHOLE_NUMBER_PATTERN = /^\d+$/
 const THOUSANDS_SEPARATED_PATTERN = /^\d{1,3}(,\d{3})+$/
@@ -24,7 +24,7 @@ export function validateCapacity(rawCapacity) {
   const capacity = Number(entered)
   if (capacity < 1 || capacity > maxInteger) {
     return {
-      error: `Capacity must be between 1 and ${maxInteger.toLocaleString('en-GB')}`
+      error: `Capacity must be between 1 and ${formatNumber(maxInteger)}`
     }
   }
   return { value: capacity }

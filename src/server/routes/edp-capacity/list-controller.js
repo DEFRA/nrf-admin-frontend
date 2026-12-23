@@ -1,11 +1,9 @@
 import Joi from 'joi'
+import { formatNumber } from '@defra/nrf-library'
 
 import { changeEdpCapacityPath } from './constants.js'
 import { getEdpCapacities } from './get-edp-capacities.js'
 import { notifications } from './notifications.js'
-
-/** @param {number} units */
-const formatUnits = (units) => units.toLocaleString('en-GB')
 
 export const listEdpCapacityController = {
   options: {
@@ -25,11 +23,11 @@ export const listEdpCapacityController = {
       errorMessage,
       edps: edps.map((edp) => ({
         name: edp.name,
-        originalCapacityText: formatUnits(edp.capacity),
+        originalCapacityText: formatNumber(edp.capacity),
         remainingCapacityText:
           edp.remainingCapacity === undefined
             ? 'Not available'
-            : formatUnits(edp.remainingCapacity),
+            : formatNumber(edp.remainingCapacity),
         changePath: changeEdpCapacityPath(edp.id)
       }))
     })
