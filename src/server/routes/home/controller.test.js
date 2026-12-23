@@ -7,7 +7,9 @@ import { loadPage, authenticatedRequest } from '#/test-utils/load-page.js'
 import {
   singleQuoteFixture,
   multipleQuotesFixture,
-  ineligibleQuoteFixture
+  ineligibleQuoteFixture,
+  housingUnitsInThousands,
+  housingUnitsInThousandsText
 } from '#/test-utils/fixtures/quotes.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { config } from '#/config/config.js'
@@ -110,6 +112,28 @@ describe('Home page', () => {
     const table = await loadHomeTable(singleQuoteFixture)
 
     expect(table).toHaveTextContent('23 Mar 2026 at 00:00')
+  })
+
+  it('shows housing units of a thousand or more with a comma between the thousands', async () => {
+    const [quote] = singleQuoteFixture
+    const table = await loadHomeTable([
+      { ...quote, housingUnits: housingUnitsInThousands }
+    ])
+
+    expect(
+      getByRole(table, 'cell', { name: housingUnitsInThousandsText })
+    ).toBeInTheDocument()
+  })
+
+  it('leaves the housing units cell blank for a quote with no housing', async () => {
+    const [quote] = singleQuoteFixture
+    const table = await loadHomeTable([{ ...quote, housingUnits: null }])
+    const headings = Array.from(table.querySelectorAll('thead th')).map(
+      (heading) => heading.textContent.trim()
+    )
+
+    const cells = table.querySelectorAll('tbody tr td')
+    expect(cells[headings.indexOf('Housing units')]).toHaveTextContent(/^$/)
   })
 
   it('renders error message when backend call fails', async () => {
