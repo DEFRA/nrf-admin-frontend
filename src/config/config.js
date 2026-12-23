@@ -287,6 +287,18 @@ export const config = convict({
       env: 'QUOTE_DELETE_ELIGIBLE_EMAIL_PATTERNS'
     }
   },
+  certificateAccess: {
+    allowedEmails: {
+      doc: 'Comma-separated email addresses or @domain suffixes that may be given commitment certificate access (from cdp-app-config)',
+      format: Array,
+      default: [
+        '@defra.gov.uk',
+        '@defra.onmicrosoft.com',
+        '@naturalengland.org.uk'
+      ],
+      env: 'CERTIFICATE_ACCESS_ALLOWED_EMAILS'
+    }
+  },
   frontend: {
     apiUrl: {
       doc: 'Base URL for the NRF frontend service',

@@ -9,7 +9,9 @@ import { loadPage, loadPageWithCookie } from '#/test-utils/load-page.js'
 import { submitForm } from '#/test-utils/submit-form.js'
 import {
   newerAccess,
-  olderAccess
+  olderAccess,
+  defaultAllowedEmailsText,
+  disallowedStaffEmails
 } from '#/test-utils/fixtures/certificate-access.js'
 import { signedInStaff } from '#/test-utils/fixtures/base-prices.js'
 import { config } from '#/config/config.js'
@@ -156,6 +158,18 @@ describe('Commitment certificate access pages', () => {
       ).toBeInTheDocument()
     })
 
+    it('names the allowed emails in the hint', async () => {
+      const document = await loadPage({
+        requestUrl: addUrl,
+        server: getServer(),
+        auth: signedInStaff
+      })
+
+      expect(document.querySelector('#email-hint')).toHaveTextContent(
+        `The person's Defra ID email address, ending in ${defaultAllowedEmailsText}.`
+      )
+    })
+
     it('saves the email with who added it, audits it and shows the list', async () => {
       let sent
       mswServer.use(
@@ -195,8 +209,8 @@ describe('Commitment certificate access pages', () => {
         'Enter an email address in the correct format, like name@defra.gov.uk'
       ],
       [
-        'someone@example.com',
-        'Enter an email address ending in @defra.gov.uk, @defra.onmicrosoft.com, @naturalengland.org.uk'
+        disallowedStaffEmails[0],
+        `Enter an email address ending in ${defaultAllowedEmailsText}`
       ]
     ])(
       'shows an error for "%s", keeps the value and saves nothing',

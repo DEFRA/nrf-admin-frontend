@@ -1,3 +1,5 @@
+import { matchesEmailPattern } from './matches-email-pattern.js'
+
 /**
  * Determines whether a quote may be deleted based on its creator's email.
  *
@@ -26,13 +28,5 @@ export const canDeleteQuote = ({ email, patterns, isProd }) => {
     return false
   }
 
-  const normalisedEmail = email.toLowerCase()
-
-  return patterns.some((pattern) => {
-    const normalisedPattern = pattern.trim().toLowerCase()
-
-    return normalisedPattern.startsWith('@')
-      ? normalisedEmail.endsWith(normalisedPattern)
-      : normalisedEmail === normalisedPattern
-  })
+  return matchesEmailPattern({ email, patterns })
 }
