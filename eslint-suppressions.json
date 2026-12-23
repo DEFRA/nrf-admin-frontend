@@ -1,0 +1,282 @@
+{
+  "src/config/nunjucks/context/context.js": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "src/config/nunjucks/context/context.test.js": {
+    "no-restricted-syntax": {
+      "count": 7
+    }
+  },
+  "src/index.js": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/server/common/components/heading/template.test.js": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "src/server/common/constants/status-codes.js": {
+    "local/no-path-or-ticket-in-comment": {
+      "count": 1
+    }
+  },
+  "src/server/common/helpers/can-delete-quote.js": {
+    "local/no-path-or-ticket-in-comment": {
+      "count": 1
+    }
+  },
+  "src/server/common/helpers/errors.js": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/server/common/helpers/errors.test.js": {
+    "no-restricted-syntax": {
+      "count": 10
+    }
+  },
+  "src/server/common/helpers/jira-ticket.js": {
+    "local/no-path-or-ticket-in-comment": {
+      "count": 1
+    }
+  },
+  "src/server/common/helpers/proxy/setup-proxy.js": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/server/common/helpers/proxy/setup-proxy.test.js": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/server/common/helpers/redis-client.js": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "src/server/common/helpers/redis-client.test.js": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/server/common/helpers/session-cache/cache-engine.js": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "src/server/common/helpers/session-cache/cache-engine.test.js": {
+    "no-restricted-syntax": {
+      "count": 7
+    }
+  },
+  "src/server/common/helpers/start-server.js": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/server/common/helpers/start-server.test.js": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "src/server/common/helpers/uk-local-time.js": {
+    "no-restricted-properties": {
+      "count": 1
+    }
+  },
+  "src/server/common/services/cdp-uploader/cdp-uploader.js": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "src/server/common/services/cdp-uploader/cdp-uploader.test.js": {
+    "no-restricted-properties": {
+      "count": 1
+    }
+  },
+  "src/server/common/services/impact-assessor.js": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "src/server/common/services/private-beta-users.js": {
+    "local/no-path-or-ticket-in-comment": {
+      "count": 1
+    }
+  },
+  "src/server/common/services/s3/s3.js": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/server/common/services/s3/s3.test.js": {
+    "no-restricted-properties": {
+      "count": 1
+    }
+  },
+  "src/server/plugins/content-security-policy.test.js": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "src/server/plugins/logger-options.js": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "src/server/plugins/logger-options.test.js": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/server/plugins/oidc-auth-plugin.js": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/server/plugins/security-headers.test.js": {
+    "no-restricted-syntax": {
+      "count": 10
+    }
+  },
+  "src/server/plugins/serve-static-files.test.js": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/server/plugins/session-cache.js": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/server/plugins/session-cookie.js": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "src/server/routes/about/controller.test.js": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/server/routes/about/index.js": {
+    "local/no-path-or-ticket-in-comment": {
+      "count": 1
+    }
+  },
+  "src/server/routes/api/uploads/schemas.js": {
+    "local/joi-bounded": {
+      "count": 2
+    }
+  },
+  "src/server/routes/api/uploads/uploads.test.js": {
+    "no-restricted-properties": {
+      "count": 6
+    }
+  },
+  "src/server/routes/auth/sign-in-controller.js": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/server/routes/base-prices/index.js": {
+    "local/no-path-or-ticket-in-comment": {
+      "count": 1
+    }
+  },
+  "src/server/routes/certificate-access/index.js": {
+    "local/no-path-or-ticket-in-comment": {
+      "count": 1
+    }
+  },
+  "src/server/routes/health/controller.test.js": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/server/routes/home/controller.test.js": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/server/routes/home/index.js": {
+    "local/no-path-or-ticket-in-comment": {
+      "count": 1
+    }
+  },
+  "src/server/routes/home/schemas.js": {
+    "local/joi-bounded": {
+      "count": 1
+    }
+  },
+  "src/server/routes/inflation-index/index.js": {
+    "local/no-path-or-ticket-in-comment": {
+      "count": 1
+    }
+  },
+  "src/server/routes/map-tile-cache/index.js": {
+    "local/no-path-or-ticket-in-comment": {
+      "count": 1
+    }
+  },
+  "src/server/routes/quote/delete/index.js": {
+    "local/no-path-or-ticket-in-comment": {
+      "count": 1
+    }
+  },
+  "src/server/routes/quote/delete/page.test.js": {
+    "no-restricted-syntax": {
+      "count": 9
+    }
+  },
+  "src/server/routes/quote/index.js": {
+    "local/no-path-or-ticket-in-comment": {
+      "count": 1
+    }
+  },
+  "src/server/routes/quote/page.test.js": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/server/routes/quotes/bulk-delete/index.js": {
+    "local/no-path-or-ticket-in-comment": {
+      "count": 1
+    }
+  },
+  "src/server/routes/quotes/bulk-delete/page.test.js": {
+    "no-restricted-syntax": {
+      "count": 8
+    }
+  },
+  "src/server/routes/sscl-file-exchange/index.js": {
+    "local/joi-bounded": {
+      "count": 1
+    }
+  },
+  "src/server/routes/sscl-file-exchange/schemas.js": {
+    "local/joi-bounded": {
+      "count": 5
+    }
+  },
+  "src/server/server.js": {
+    "local/no-path-or-ticket-in-comment": {
+      "count": 1
+    }
+  },
+  "src/test-utils/fixtures/quotes.js": {
+    "local/no-path-or-ticket-in-comment": {
+      "count": 2
+    }
+  },
+  "src/test-utils/production-delete-eligibility.js": {
+    "local/no-path-or-ticket-in-comment": {
+      "count": 1
+    }
+  }
+}
