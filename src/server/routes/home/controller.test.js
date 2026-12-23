@@ -217,6 +217,14 @@ describe('Home page', () => {
       expectedText: [bulkDeleteBlockedByCommitmentCertificateText]
     },
     {
+      description:
+        'a banner naming neither rule when commitment certificates and email addresses each stopped a bulk delete',
+      url: '/?notification=quotes-delete-blocked',
+      expectedText: [
+        'No quotes were deleted because none of the selected quotes can be deleted.'
+      ]
+    },
+    {
       description: 'a banner prompting a selection when no quote was ticked',
       url: '/?notification=quotes-bulk-none-selected',
       expectedText: ['Select at least one quote to delete.']
@@ -260,9 +268,13 @@ describe('Home page', () => {
 
     const checkboxes = table.querySelectorAll('input[name="references"]')
     expect(checkboxes).toHaveLength(1)
-    expect(checkboxes[0].getAttribute('value')).toBe('NRL-000001')
+    expect(checkboxes[0].getAttribute('value')).toBe(
+      singleQuoteFixture[0].reference
+    )
     expect(
-      getByRole(table, 'checkbox', { name: 'Select quote NRL-000001' })
+      getByRole(table, 'checkbox', {
+        name: `Select quote ${singleQuoteFixture[0].reference}`
+      })
     ).toBeInTheDocument()
   })
 
@@ -279,7 +291,9 @@ describe('Home page', () => {
       })
     ).not.toBeInTheDocument()
     expect(
-      getByRole(table, 'checkbox', { name: 'Select quote NRL-000001' })
+      getByRole(table, 'checkbox', {
+        name: `Select quote ${singleQuoteFixture[0].reference}`
+      })
     ).toBeInTheDocument()
   })
 

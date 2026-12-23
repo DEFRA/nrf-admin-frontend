@@ -46,6 +46,10 @@ const [committedQuote] = committedQuoteFixture
 const [deletableQuote] = singleQuoteFixture
 const committedSelectionUrl = `/quotes/delete?references=${committedQuote.reference}`
 const mixedSelectionUrl = `/quotes/delete?references=${deletableQuote.reference}&references=${committedQuote.reference}`
+const [unapprovedQuote] = ineligibleQuoteFixture
+const blockedSelectionUrl = `/quotes/delete?references=${committedQuote.reference}&references=${unapprovedQuote.reference}`
+const committedResultUrl = '/?notification=quotes-delete-committed'
+const blockedResultUrl = '/?notification=quotes-delete-blocked'
 
 describe('Bulk delete quotes confirmation page', () => {
   const getServer = setupTestServer()
@@ -102,9 +106,20 @@ describe('Bulk delete quotes confirmation page', () => {
     })
 
     expect(response.statusCode).toBe(302)
-    expect(response.headers.location).toBe(
-      '/?notification=quotes-delete-committed'
-    )
+    expect(response.headers.location).toBe(committedResultUrl)
+  })
+
+  it('sends the user back naming neither rule when a commitment certificate and an unapproved address each refused a quote', async () => {
+    stubQuotes([...committedQuoteFixture, ...ineligibleQuoteFixture])
+
+    const response = await getServer().inject({
+      method: 'GET',
+      url: blockedSelectionUrl,
+      auth: authenticatedRequest
+    })
+
+    expect(response.statusCode).toBe(302)
+    expect(response.headers.location).toBe(blockedResultUrl)
   })
 
   it('lists the quotes that can be deleted and keeps the commitment certificate ones with the form', async () => {
@@ -196,9 +211,7 @@ describe('Bulk delete quotes confirmation page', () => {
     })
 
     expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(
-      '/?notification=quotes-delete-committed'
-    )
+    expect(response.headers.location).toBe(committedResultUrl)
   })
 
   it('names the commitment certificates when the backend keeps every quote it was asked to delete', async () => {
@@ -213,9 +226,23 @@ describe('Bulk delete quotes confirmation page', () => {
     })
 
     expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(
-      '/?notification=quotes-delete-committed'
-    )
+    expect(response.headers.location).toBe(committedResultUrl)
+  })
+
+  it('names neither rule when a commitment certificate and an unapproved address each refused a quote', async () => {
+    stubQuotes([...committedQuoteFixture, ...ineligibleQuoteFixture])
+
+    const response = await getServer().inject({
+      method: 'POST',
+      url: bulkDeleteUrl,
+      payload: {
+        references: [committedQuote.reference, unapprovedQuote.reference]
+      },
+      auth: authenticatedRequest
+    })
+
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe(blockedResultUrl)
   })
 
   it('reports a quote kept for its commitment certificate among the quotes that could not be deleted', async () => {

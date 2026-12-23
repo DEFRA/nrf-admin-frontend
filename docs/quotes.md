@@ -50,6 +50,7 @@ The delete pages redirect back to the list with a `notification` query parameter
 | `quotes-delete-failed`                                        | "There is a problem". "No quotes were deleted. Check the logs for details."                                                          |
 | `quotes-delete-not-eligible`                                  | "No quotes were deleted because they were not created with an approved internal email address."                                      |
 | `quotes-delete-committed`                                     | "No quotes were deleted because they have commitment certificates."                                                                  |
+| `quotes-delete-blocked`                                       | "No quotes were deleted because none of the selected quotes can be deleted."                                                         |
 | `quotes-bulk-none-selected`                                   | "There is a problem". "Select at least one quote to delete."                                                                         |
 
 ## Quote detail
@@ -171,19 +172,20 @@ The result is a redirect to the quotes list with a banner:
 ## Deleting several quotes
 
 1. Tick quotes on the quotes list and choose "Delete selected". The form is a GET to `/quotes/delete` with the ticked `references`. It accepts up to 100 references, each in the form `NRL-000001`.
-2. The confirmation page lists only the selected quotes that can be deleted. Unknown references are dropped. The selected quotes that cannot be deleted go with the form, so that the result reports them. If nothing can be deleted, the user is sent back to the list: with the commitment certificate as the reason when every quote left out has one, otherwise with "Select at least one quote to delete."
+2. The confirmation page lists only the selected quotes that can be deleted. Unknown references are dropped. The selected quotes that cannot be deleted go with the form, so that the result reports them. If nothing can be deleted, the user is sent back to the list: with the commitment certificate as the reason when every quote left out has one, with "No quotes were deleted because none of the selected quotes can be deleted." when commitment certificates and the approved-address rule each left one out, otherwise with "Select at least one quote to delete."
 3. As well as the warning and the list above, the confirmation page says: "If any did not have analytics disabled, then audit and Google Analytics events would have been created and will need to be cleaned up or filtered out of reports."
 4. "Yes, delete N quotes" posts the references to `/quotes/delete`. The handler fetches the list again and deletes each selected quote that can be. If the list cannot be fetched, nothing is deleted. A quote the backend then keeps, by answering 409, is counted among the quotes that could not be deleted.
 
 One quote failing does not stop the others. The result is a redirect to the quotes list with a banner:
 
-| Outcome                                                        | Banner key                   |
-| -------------------------------------------------------------- | ---------------------------- |
-| Every selected quote deleted                                   | `quotes-deleted`             |
-| Some deleted, others failed or could not be deleted            | `quotes-delete-partial`      |
-| None deleted, because every quote has a commitment certificate | `quotes-delete-committed`    |
-| None deleted, because none passed the approved-address rule    | `quotes-delete-not-eligible` |
-| None deleted, for any other reason                             | `quotes-delete-failed`       |
+| Outcome                                                                                       | Banner key                   |
+| --------------------------------------------------------------------------------------------- | ---------------------------- |
+| Every selected quote deleted                                                                  | `quotes-deleted`             |
+| Some deleted, others failed or could not be deleted                                           | `quotes-delete-partial`      |
+| None deleted, because every quote has a commitment certificate                                | `quotes-delete-committed`    |
+| None deleted, because none passed the approved-address rule                                   | `quotes-delete-not-eligible` |
+| None deleted, because commitment certificates and the approved-address rule each refused some | `quotes-delete-blocked`      |
+| None deleted, for any other reason                                                            | `quotes-delete-failed`       |
 
 Every deletion leaves the same record, whether one quote was deleted on its own or several together. nrf-backend writes an audit event naming the quote by its reference. The event does not say which staff member made the deletion, and the admin UI writes no audit event of its own.
 

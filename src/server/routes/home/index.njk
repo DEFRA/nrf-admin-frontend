@@ -54,6 +54,11 @@
       role: 'alert',
       text: 'No quotes were deleted because they have commitment certificates.'
     }) }}
+  {% elif notification == 'quotes-delete-blocked' %}
+    {{ govukNotificationBanner({
+      role: 'alert',
+      text: 'No quotes were deleted because none of the selected quotes can be deleted.'
+    }) }}
   {% elif notification == 'quotes-bulk-none-selected' %}
     {{ govukNotificationBanner({
       role: 'alert',

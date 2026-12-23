@@ -29,18 +29,27 @@ const splitSelection = ({ quotes, references }) => {
 }
 
 /**
- * Where the user is sent when nothing selected can be deleted.
+ * Where the user is sent when nothing selected can be deleted: the
+ * commitment certificate as the reason when it refused every quote, a banner
+ * that names neither rule when it and the approved-address rule each refused
+ * some, and the prompt to select a quote otherwise.
  * @param {SplitSelection['blocked']} blockedQuotes - the selected quotes that cannot be deleted
  * @returns {string} the banner's notification key
  */
-const nothingDeletableNotification = (blockedQuotes) =>
-  blockedQuotes.length > 0 &&
-  blockedQuotes.every(
+const nothingDeletableNotification = (blockedQuotes) => {
+  const committed = blockedQuotes.filter(
     (quote) =>
       quote.deleteBlockReason === deleteBlockReasons.commitmentCertificate
-  )
+  ).length
+
+  if (committed === 0) {
+    return 'quotes-bulk-none-selected'
+  }
+
+  return committed === blockedQuotes.length
     ? 'quotes-delete-committed'
-    : 'quotes-bulk-none-selected'
+    : 'quotes-delete-blocked'
+}
 
 export const bulkDeleteConfirmController = {
   options: {

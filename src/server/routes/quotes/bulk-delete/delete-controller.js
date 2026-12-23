@@ -4,8 +4,9 @@ import { referencesPayloadSchema } from './schemas.js'
 
 /**
  * The list page's banner for a bulk delete that deleted nothing: the rule that
- * refused every quote before anything was sent, when one did, and a failure
- * otherwise.
+ * refused every quote when one did, a banner that names neither rule when
+ * commitment certificates and the approved-address rule each refused some,
+ * and a failure otherwise.
  * @param {import('./bulk-delete-quote.js').BulkDeleteOutcome} outcome - what the bulk delete reports
  * @returns {string} the banner's notification key
  */
@@ -14,9 +15,13 @@ const nothingDeletedNotification = ({ notEligible, failed, committed }) => {
     return 'quotes-delete-failed'
   }
 
+  if (committed === 0) {
+    return 'quotes-delete-not-eligible'
+  }
+
   return committed === failed
     ? 'quotes-delete-committed'
-    : 'quotes-delete-not-eligible'
+    : 'quotes-delete-blocked'
 }
 
 export const bulkDeleteController = {
