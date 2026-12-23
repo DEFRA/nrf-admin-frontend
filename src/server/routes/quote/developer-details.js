@@ -1,6 +1,6 @@
 import { formatAddress, yesNo } from '@defra/nrf-library'
 
-const relationshipLabels = { employee: 'Employee', agent: 'Agent' }
+import { applicantTypeText } from '#/server/common/helpers/applicant-type.js'
 
 /**
  * @typedef {import('#/server/common/types/summary-list.js').SummaryListValue} SummaryListValue
@@ -39,10 +39,7 @@ const requestToUseAnswers = ({
   ],
   ['Email address', asText(user.email)],
   ['Defra ID', asText(user.defraId)],
-  [
-    'Requesting to use the levy as',
-    asText(relationshipLabels[organisation?.relationshipType] ?? 'Individual')
-  ],
+  ['Requesting to use the levy as', asText(applicantTypeText(organisation))],
   ['Organisation', asText(organisation?.name)],
   ['Organisation Defra ID', asText(organisation?.defraId)],
   ['Developer name', asText(developerFullName)],

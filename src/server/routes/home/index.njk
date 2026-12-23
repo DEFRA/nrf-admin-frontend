@@ -79,22 +79,16 @@
       {% set tableHead = (tableHead.push({ html: selectAllHtml }), tableHead) %}
     {% endif %}
     {% set tableHead = (tableHead.push(
-      { text: "Date submitted" },
-      { text: "Reference" },
-      { text: "Planning application type" },
-      { text: "Red line boundary" },
-      { text: "Housing units" },
-      { text: "Email" },
-      { text: "Analytics disabled" }
+      { text: "Quote created", attributes: { "aria-sort": "descending" } },
+      { text: "Certificate created", attributes: { "aria-sort": "none" } },
+      { text: "Reference", attributes: { "aria-sort": "none" } },
+      { text: "Housing units", format: "numeric", attributes: { "aria-sort": "none" } },
+      { text: "Email", attributes: { "aria-sort": "none" } },
+      { text: "Amendment", attributes: { "aria-sort": "none" } },
+      { text: "Organisation", attributes: { "aria-sort": "none" } },
+      { text: "Applicant type", attributes: { "aria-sort": "none" } }
     ), tableHead) %}
     {% for quote in quotes %}
-      {% set boundaryHtml %}
-        {% if quote.boundary.userInputType === 'upload' and quote.boundary.filename %}
-          <abbr title="{{ quote.boundary.filename }}">upload</abbr>
-        {% else %}
-        {{ quote.boundary.userInputType }}
-        {% endif %}
-      {% endset %}
       {% set referenceHtml %}
         <a class="govuk-link" href="/quote/{{ quote.reference }}">{{ quote.reference }}</a>
       {% endset %}
@@ -115,13 +109,24 @@
         {% set rowCells = (rowCells.push({ html: selectHtml }), rowCells) %}
       {% endif %}
       {% set tableRows = (tableRows.push(rowCells.concat([
-        { text: quote.createdAt | formatDateTime({ shortMonth: true }) },
-        { html: referenceHtml },
-        { text: quote.planningType | planningTypeText },
-        { html: boundaryHtml },
-        { text: quote.housingUnits | formatNumber },
-        { text: quote.email.address },
-        { text: "Yes" if quote.disableAnalyticsAudit else "No" }
+        {
+          text: quote.createdAt | formatDateTime({ shortMonth: true }),
+          attributes: { "data-sort-value": quote.createdAt }
+        },
+        {
+          text: quote.commitmentCertificateCreatedAt | formatDateTime({ shortMonth: true, noValuePlaceholder: "" }),
+          attributes: { "data-sort-value": quote.commitmentCertificateCreatedAt or "" }
+        },
+        { html: referenceHtml, attributes: { "data-sort-value": quote.reference } },
+        {
+          text: quote.housingUnits | formatNumber,
+          format: "numeric",
+          attributes: { "data-sort-value": quote.housingUnits if quote.housingUnits != null else "" }
+        },
+        { text: quote.displayEmail },
+        { text: quote.isAmendmentText },
+        { text: quote.organisation.name },
+        { text: quote.applicantType }
       ])), tableRows) %}
     {% endfor %}
 
@@ -141,6 +146,7 @@
       caption: quotes.length + " quotes",
       captionClasses: "govuk-table__caption--s",
       classes: "govuk-table--small-text-until-tablet",
+      attributes: { "data-module": "moj-sortable-table" },
       head: tableHead,
       rows: tableRows
     }) }}

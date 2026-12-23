@@ -1,6 +1,8 @@
 import { getAmendmentRows, getDeveloperDetails } from './developer-details.js'
 import {
+  agentApplicantTypeText,
   certificateCreatedAt,
+  individualApplicantTypeText,
   quoteWithRequestToUseFixture,
   requestToUseAddressHtml,
   singleQuoteFixture
@@ -21,7 +23,7 @@ describe('getDeveloperDetails', () => {
       'Completed by': `${user.firstName} ${user.lastName}`,
       'Email address': user.email,
       'Defra ID': user.defraId,
-      'Requesting to use the levy as': 'Agent',
+      'Requesting to use the levy as': agentApplicantTypeText,
       Organisation: organisation.name,
       'Organisation Defra ID': organisation.defraId,
       'Developer name': developerFullName,
@@ -44,7 +46,7 @@ describe('getDeveloperDetails', () => {
 
     const text = summaryListRowText(rows)
     expect(text).toMatchObject({
-      'Requesting to use the levy as': 'Individual',
+      'Requesting to use the levy as': individualApplicantTypeText,
       Address: '1 Test Street<br>Bristol<br>BS1 1AA'
     })
     expect(text).not.toHaveProperty('Organisation')

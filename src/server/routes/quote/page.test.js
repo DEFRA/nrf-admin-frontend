@@ -12,6 +12,7 @@ import { setupMswServer } from '#/test-utils/setup-msw-server.js'
 import { loadPage, authenticatedRequest } from '#/test-utils/load-page.js'
 import { summaryListValue } from '#/test-utils/summary-list-value.js'
 import {
+  agentApplicantTypeText,
   certificateCreatedAt,
   commitmentCertificateEmailNotification,
   commitmentCertificateEmailTypeText,
@@ -538,7 +539,9 @@ describe('Quote page', () => {
       )
       expect(panel).toHaveTextContent(`Email address ${user.email}`)
       expect(panel).toHaveTextContent(`Defra ID ${user.defraId}`)
-      expect(panel).toHaveTextContent('Requesting to use the levy as Agent')
+      expect(panel).toHaveTextContent(
+        `Requesting to use the levy as ${agentApplicantTypeText}`
+      )
       expect(panel).toHaveTextContent(`Organisation ${organisation.name}`)
       expect(panel).toHaveTextContent(
         `Organisation Defra ID ${organisation.defraId}`

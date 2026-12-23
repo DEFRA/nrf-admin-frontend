@@ -362,3 +362,11 @@ export const quoteWithoutLpasFixture = {
   ...singleQuoteFixture[0],
   lpaNames: []
 }
+
+// How the admin labels the applicant type of requestToUseAnswers' agent, and
+// of a user who completed request to use with no organisation
+export const agentApplicantTypeText = 'Agent'
+export const individualApplicantTypeText = 'Individual'
+
+// How the quotes table shows quoteWithRequestToUseFixture's certificate date
+export const requestToUseCertificateCreatedText = '2 Oct 2026 at 09:00'
