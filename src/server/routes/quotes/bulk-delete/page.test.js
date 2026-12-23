@@ -78,7 +78,7 @@ describe('Bulk delete quotes confirmation page', () => {
       auth: authenticatedRequest
     })
 
-    expect(response.statusCode).toBe(statusCodes.found)
+    expect(response.statusCode).toBe(302)
     expect(response.headers.location).toBe(
       '/?notification=quotes-bulk-none-selected'
     )
@@ -91,7 +91,7 @@ describe('Bulk delete quotes confirmation page', () => {
       auth: authenticatedRequest
     })
 
-    expect(response.statusCode).toBe(statusCodes.badRequest)
+    expect(response.statusCode).toBe(400)
   })
 
   it('deletes the selected quotes and redirects to the quotes list', async () => {
@@ -106,7 +106,7 @@ describe('Bulk delete quotes confirmation page', () => {
       auth: authenticatedRequest
     })
 
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+    expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe(
       '/?notification=quotes-deleted&deletedCount=2'
     )
@@ -124,7 +124,7 @@ describe('Bulk delete quotes confirmation page', () => {
       auth: authenticatedRequest
     })
 
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+    expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe(
       '/?notification=quotes-delete-partial&deletedCount=1&totalCount=2'
     )
@@ -140,7 +140,7 @@ describe('Bulk delete quotes confirmation page', () => {
       auth: authenticatedRequest
     })
 
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+    expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe(
       '/?notification=quotes-delete-not-eligible'
     )
@@ -157,7 +157,7 @@ describe('Bulk delete quotes confirmation page', () => {
       auth: authenticatedRequest
     })
 
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+    expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe(
       '/?notification=quotes-delete-partial&deletedCount=1&totalCount=2'
     )
@@ -174,7 +174,7 @@ describe('Bulk delete quotes confirmation page', () => {
       auth: authenticatedRequest
     })
 
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+    expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe(
       '/?notification=quotes-delete-failed'
     )
@@ -188,6 +188,6 @@ describe('Bulk delete quotes confirmation page', () => {
       auth: authenticatedRequest
     })
 
-    expect(response.statusCode).toBe(statusCodes.badRequest)
+    expect(response.statusCode).toBe(400)
   })
 })

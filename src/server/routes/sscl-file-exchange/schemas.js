@@ -21,10 +21,15 @@ import joi from 'joi'
 
 const step = joi.object({ ok: joi.boolean().required() }).unknown()
 
+const filename = joi.string().max(255)
+// The received files' contents are kept in the session flash for the page
+// after the redirect, so each is capped to keep the session small
+const maxPulledContentLength = 64 * 1024
+
 const pulled = step.keys({
   files: joi
     .array()
-    .items(joi.object({ status: joi.string().required() }).unknown())
+    .items(joi.object({ status: joi.string().max(50).required() }).unknown())
 })
 
 // The success banners count the pulled files, so a success without them is
@@ -42,7 +47,7 @@ const pulledFilesOnSuccess = joi
 export const ssclTestExchangeSchema = joi
   .object({
     ok: joi.boolean().required(),
-    pushed: step.keys({ filename: joi.string() }).required(),
+    pushed: step.keys({ filename }).required(),
     pushFolder: step.required(),
     pulled: pulled.required()
   })
@@ -51,7 +56,7 @@ export const ssclTestExchangeSchema = joi
   .when('.ok', {
     is: true,
     then: pulledFilesOnSuccess.keys({
-      pushed: joi.object({ filename: joi.string().required() }).unknown()
+      pushed: joi.object({ filename: filename.required() }).unknown()
     })
   })
 
@@ -70,8 +75,8 @@ export const ssclTestPullSchema = joi
 /** The received files kept in the flash for the page after the redirect. */
 export const ssclPulledFilesSchema = joi.array().items(
   joi.object({
-    filename: joi.string().required(),
-    content: joi.string().allow('').required(),
+    filename: filename.required(),
+    content: joi.string().max(maxPulledContentLength).allow('').required(),
     contentTruncated: joi.boolean().required()
   })
 )

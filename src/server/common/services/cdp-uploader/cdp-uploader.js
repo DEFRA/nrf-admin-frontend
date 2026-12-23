@@ -6,7 +6,6 @@ import { config } from '#/config/config.js'
 import { createLogger } from '../../helpers/logging/logger.js'
 
 const logger = createLogger()
-const traceHeaderName = config.get('tracing.header')
 
 export function getCdpUploaderUrl() {
   return config.get('cdpUploader.url')
@@ -23,6 +22,7 @@ export async function initiateUpload({
   const url = `${baseUrl}/initiate`
 
   logger.info(
+    { event: { action: 'initiate-upload' } },
     `Initiating upload - url: ${url}, s3Bucket: ${s3Bucket}, s3Path: ${s3Path}, maxFileSize: ${maxFileSize}`
   )
 
@@ -34,7 +34,7 @@ export async function initiateUpload({
 
     const { payload } = await Wreck.post(url, {
       payload: JSON.stringify(body),
-      headers: withTraceId(traceHeaderName, {
+      headers: withTraceId(config.get('tracing.header'), {
         'Content-Type': 'application/json'
       }),
       json: true
@@ -62,7 +62,10 @@ export async function proxyUpload({ uploadId, stream, headers = {} }) {
   const baseUrl = getCdpUploaderUrl()
   const url = `${baseUrl}/upload-and-scan/${uploadId}`
 
-  logger.info(`Proxying upload - url: ${url}, uploadId: ${uploadId}`)
+  logger.info(
+    { event: { action: 'proxy-upload' } },
+    `Proxying upload - url: ${url}, uploadId: ${uploadId}`
+  )
 
   const forwarded = {}
   for (const name of proxyHeaderNames) {
@@ -76,7 +79,7 @@ export async function proxyUpload({ uploadId, stream, headers = {} }) {
     // follow CDP Uploader's 302 - we relay it to the client unchanged.
     const res = await Wreck.request('POST', url, {
       payload: stream,
-      headers: withTraceId(traceHeaderName, forwarded)
+      headers: withTraceId(config.get('tracing.header'), forwarded)
     })
     return { statusCode: res.statusCode, headers: res.headers, stream: res }
   } catch (error) {
@@ -93,12 +96,15 @@ export async function getUploadStatus(uploadId) {
   const baseUrl = getCdpUploaderUrl()
   const url = `${baseUrl}/status/${uploadId}`
 
-  logger.info(`Fetching upload status - url: ${url}, uploadId: ${uploadId}`)
+  logger.info(
+    { event: { action: 'fetch-upload-status' } },
+    `Fetching upload status - url: ${url}, uploadId: ${uploadId}`
+  )
 
   try {
     const { payload } = await Wreck.get(url, {
       json: true,
-      headers: withTraceId(traceHeaderName)
+      headers: withTraceId(config.get('tracing.header'))
     })
     return { uploadStatus: payload.uploadStatus ?? 'unknown' }
   } catch (error) {
@@ -115,12 +121,15 @@ export async function getUploadDetails(uploadId) {
   const baseUrl = getCdpUploaderUrl()
   const url = `${baseUrl}/status/${uploadId}`
 
-  logger.info(`Fetching upload details - url: ${url}, uploadId: ${uploadId}`)
+  logger.info(
+    { event: { action: 'fetch-upload-details' } },
+    `Fetching upload details - url: ${url}, uploadId: ${uploadId}`
+  )
 
   try {
     const { payload } = await Wreck.get(url, {
       json: true,
-      headers: withTraceId(traceHeaderName)
+      headers: withTraceId(config.get('tracing.header'))
     })
     return payload
   } catch (error) {

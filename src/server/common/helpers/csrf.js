@@ -12,7 +12,11 @@ import { config } from '#/config/config.js'
 const NO_CRUMB_PATHS = new Set(['/auth/callback'])
 const NO_CRUMB_PATH_PREFIXES = ['/api/', '/upload-and-scan/']
 
-export const csrf = {
+/**
+ * The crumb plugin, with its cookie settings read from config when called.
+ * @returns {import('@hapi/hapi').ServerRegisterPluginObject<import('@hapi/crumb').RegisterOptions>} The plugin to register
+ */
+export const getCsrf = () => ({
   plugin: crumb,
   options: {
     key: 'csrfToken',
@@ -29,4 +33,4 @@ export const csrf = {
       NO_CRUMB_PATHS.has(request.path) ||
       NO_CRUMB_PATH_PREFIXES.some((prefix) => request.path.startsWith(prefix))
   }
-}
+})

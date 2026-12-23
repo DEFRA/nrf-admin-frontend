@@ -59,7 +59,7 @@ export const ssclFileExchange = {
                   .valid(...Object.keys(ssclTestFileTypes))
                   .default('NRLINV'),
                 // With no file chosen, hapi parses the empty file part as {}.
-                testFile: joi.alternatives(joi.binary(), joi.object().length(0))
+                testFile: joi.alternatives(joi.binary(), joi.object({}))
               })
             }
           },
