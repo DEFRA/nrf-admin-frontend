@@ -3,6 +3,13 @@ export const LPA_NORTH_NORFOLK = 'North Norfolk District'
 /** An LPA name holding markup, which the page must show as text. */
 export const LPA_WITH_MARKUP = '<b>Broadland</b>'
 
+/**
+ * A figure of a thousand or more housing units, and the figure as the admin
+ * shows it, with a comma between the thousands.
+ */
+export const housingUnitsInThousands = 1200
+export const housingUnitsInThousandsText = '1,200'
+
 export const singleQuoteFixture = [
   {
     id: 1,

@@ -1,4 +1,5 @@
 import Joi from 'joi'
+import { formatNumber } from '@defra/nrf-library'
 
 import { getEdps } from '#/server/common/services/impact-assessor-edps.js'
 import { changeEdpCapacityPath } from './constants.js'
@@ -24,7 +25,7 @@ export const listEdpCapacityController = {
         : undefined,
       edps: (result.edps ?? []).map((edp) => ({
         ...edp,
-        capacityText: edp.capacity.toLocaleString('en-GB'),
+        capacityText: formatNumber(edp.capacity),
         changePath: changeEdpCapacityPath(edp.id)
       }))
     })

@@ -8,7 +8,7 @@ import {
 import { validateCapacity } from './form-validation.js'
 
 const wholeNumberError = notAWholeNumber.error
-const rangeError = `Capacity must be between 1 and ${maxInteger.toLocaleString('en-GB')}`
+const rangeError = 'Capacity must be between 1 and 2,147,483,647'
 
 describe('validateCapacity', () => {
   it.each([
