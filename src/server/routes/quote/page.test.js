@@ -638,15 +638,14 @@ describe('Quote page', () => {
     })
 
     it('shows units of a thousand or more with a comma between the thousands', async () => {
-      const [edp, ...otherEdps] = quoteWithLevyHistoryFixture.edps
+      const [edp] = quoteWithLevyHistoryFixture.edps
       const { rows } = await loadHistoryRows({
         ...quoteWithLevyHistoryFixture,
         edps: [
           {
             ...edp,
             levyGbp: { ...edp.levyGbp, units: housingUnitsInThousands }
-          },
-          ...otherEdps
+          }
         ]
       })
 

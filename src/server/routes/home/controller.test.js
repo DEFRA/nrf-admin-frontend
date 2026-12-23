@@ -1,4 +1,4 @@
-import { getByRole, queryByRole } from '@testing-library/dom'
+import { getAllByRole, getByRole, queryByRole } from '@testing-library/dom'
 import { http, HttpResponse } from 'msw'
 import { vi } from 'vitest'
 import { setupTestServer } from '#/test-utils/setup-test-server.js'
@@ -128,11 +128,11 @@ describe('Home page', () => {
   it('leaves the housing units cell blank for a quote with no housing', async () => {
     const [quote] = singleQuoteFixture
     const table = await loadHomeTable([{ ...quote, housingUnits: null }])
-    const headings = Array.from(table.querySelectorAll('thead th')).map(
-      (heading) => heading.textContent.trim()
+    const headings = getAllByRole(table, 'columnheader').map((heading) =>
+      heading.textContent.trim()
     )
 
-    const cells = table.querySelectorAll('tbody tr td')
+    const cells = getAllByRole(table, 'cell')
     expect(cells[headings.indexOf('Housing units')]).toHaveTextContent(/^$/)
   })
 
