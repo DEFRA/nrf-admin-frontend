@@ -5,12 +5,14 @@ import { createLogger } from '../logging/logger.js'
 import { buildRedisClient } from '../redis-client.js'
 import { config } from '#/config/config.js'
 
+const sessionCacheEngineAction = 'session-cache-engine'
+
 export function getCacheEngine(engine) {
   const logger = createLogger()
 
   if (engine === 'redis') {
     logger.info(
-      { event: { action: 'session-cache-engine' } },
+      { event: { action: sessionCacheEngineAction } },
       'Using Redis session cache'
     )
     const redisClient = buildRedisClient(config.get('redis'))
@@ -23,7 +25,7 @@ export function getCacheEngine(engine) {
     logger.warn(
       {
         event: {
-          action: 'session-cache-engine',
+          action: sessionCacheEngineAction,
           outcome: 'failure',
           reason: 'memory-cache-in-production'
         }
@@ -33,7 +35,7 @@ export function getCacheEngine(engine) {
   }
 
   logger.info(
-    { event: { action: 'session-cache-engine' } },
+    { event: { action: sessionCacheEngineAction } },
     'Using Catbox Memory session cache'
   )
   return new CatboxMemory()

@@ -21,7 +21,9 @@ import joi from 'joi'
 
 const step = joi.object({ ok: joi.boolean().required() }).unknown()
 
-const filename = joi.string().max(255)
+const maxFilenameLength = 255
+const maxStatusLength = 50
+const filename = joi.string().max(maxFilenameLength)
 // The received files' contents are kept in the session flash for the page
 // after the redirect, so each is capped to keep the session small
 const maxPulledContentLength = 64 * 1024
@@ -29,7 +31,11 @@ const maxPulledContentLength = 64 * 1024
 const pulled = step.keys({
   files: joi
     .array()
-    .items(joi.object({ status: joi.string().max(50).required() }).unknown())
+    .items(
+      joi
+        .object({ status: joi.string().max(maxStatusLength).required() })
+        .unknown()
+    )
 })
 
 // The success banners count the pulled files, so a success without them is

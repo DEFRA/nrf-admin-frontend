@@ -5,6 +5,8 @@ import { wreckErrorContext } from '@defra/nrf-library'
 import { config } from '#/config/config.js'
 import { createLogger } from '../../helpers/logging/logger.js'
 
+const getTraceHeaderName = () => config.get('tracing.header')
+
 const logger = createLogger()
 
 export function getCdpUploaderUrl() {
@@ -34,7 +36,7 @@ export async function initiateUpload({
 
     const { payload } = await Wreck.post(url, {
       payload: JSON.stringify(body),
-      headers: withTraceId(config.get('tracing.header'), {
+      headers: withTraceId(getTraceHeaderName(), {
         'Content-Type': 'application/json'
       }),
       json: true
@@ -79,7 +81,7 @@ export async function proxyUpload({ uploadId, stream, headers = {} }) {
     // follow CDP Uploader's 302 - we relay it to the client unchanged.
     const res = await Wreck.request('POST', url, {
       payload: stream,
-      headers: withTraceId(config.get('tracing.header'), forwarded)
+      headers: withTraceId(getTraceHeaderName(), forwarded)
     })
     return { statusCode: res.statusCode, headers: res.headers, stream: res }
   } catch (error) {
@@ -104,7 +106,7 @@ export async function getUploadStatus(uploadId) {
   try {
     const { payload } = await Wreck.get(url, {
       json: true,
-      headers: withTraceId(config.get('tracing.header'))
+      headers: withTraceId(getTraceHeaderName())
     })
     return { uploadStatus: payload.uploadStatus ?? 'unknown' }
   } catch (error) {
@@ -129,7 +131,7 @@ export async function getUploadDetails(uploadId) {
   try {
     const { payload } = await Wreck.get(url, {
       json: true,
-      headers: withTraceId(config.get('tracing.header'))
+      headers: withTraceId(getTraceHeaderName())
     })
     return payload
   } catch (error) {
