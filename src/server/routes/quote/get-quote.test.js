@@ -3,6 +3,7 @@ import { setupMswServer } from '#/test-utils/setup-msw-server.js'
 import {
   NE_OPERATIONS_EMAIL_TYPE,
   NE_OPERATIONS_RECIPIENT,
+  quoteWithCertificateEmailFixture,
   quoteWithOperationsEmailFixture,
   singleQuoteFixture
 } from '#/test-utils/fixtures/quotes.js'
@@ -75,6 +76,25 @@ describe('#getQuote', () => {
         recipient: NE_OPERATIONS_RECIPIENT
       }
     ])
+  })
+
+  it('should show the user who completed request to use as the recipient of the commitment certificate email', async () => {
+    stubQuotesResponse([quoteWithCertificateEmailFixture])
+
+    const { quote } = await getQuote(quoteWithCertificateEmailFixture.reference)
+
+    expect(quote.emailNotifications.map(({ recipient }) => recipient)).toEqual([
+      quoteWithCertificateEmailFixture.email.address,
+      quoteWithCertificateEmailFixture.user.email
+    ])
+  })
+
+  it('should show no recipient for a commitment certificate email when the quote has no request to use user', async () => {
+    stubQuotesResponse([{ ...quoteWithCertificateEmailFixture, user: null }])
+
+    const { quote } = await getQuote(quoteWithCertificateEmailFixture.reference)
+
+    expect(quote.emailNotifications.at(-1).recipient).toBeUndefined()
   })
 
   it('should return a null quote when no quote matches the reference', async () => {

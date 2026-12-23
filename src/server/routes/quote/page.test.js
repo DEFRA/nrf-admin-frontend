@@ -24,6 +24,7 @@ import {
   NE_OPERATIONS_RECIPIENT,
   quoteWithOperationsEmailFixture,
   quoteWithRequestToUseFixture,
+  quoteWithCertificateEmailFixture,
   requestToUseAddressHtml,
   ineligibleQuoteFixture,
   LPA_BROADLAND,
@@ -343,16 +344,9 @@ describe('Quote page', () => {
     })
 
     it('labels each email with what it was, so a commitment certificate email is recognisable', async () => {
-      const quoteWithCertificateEmail = [
-        {
-          ...singleQuoteFixture[0],
-          emailNotifications: [
-            ...singleQuoteFixture[0].emailNotifications,
-            commitmentCertificateEmailNotification
-          ]
-        }
-      ]
-      const document = await loadQuotePageWithQuotes(quoteWithCertificateEmail)
+      const document = await loadQuotePageWithQuotes([
+        quoteWithCertificateEmailFixture
+      ])
 
       const table = within(document.getElementById('emails-sent')).getByRole(
         'table',
@@ -366,9 +360,12 @@ describe('Quote page', () => {
       const certificateRow = within(table).getByRole('row', {
         name: new RegExp(commitmentCertificateEmailTypeText)
       })
-      // Still sent to the quote's email address
+      // Sent to the user who completed request to use, not the quote's address
       expect(certificateRow).toHaveTextContent(
-        singleQuoteFixture[0].email.address
+        quoteWithCertificateEmailFixture.user.email
+      )
+      expect(certificateRow).not.toHaveTextContent(
+        quoteWithCertificateEmailFixture.email.address
       )
       // The status and the retry count, read from the notification record
       expect(

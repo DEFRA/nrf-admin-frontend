@@ -9,19 +9,28 @@ import { getAmendmentRows, getDeveloperDetails } from './developer-details.js'
 const logger = createLogger()
 
 const NE_OPERATIONS_EMAIL_TYPE = 'ne_operations_certificate'
+const COMMITMENT_CERTIFICATE_EMAIL_TYPE = 'commitment_certificate_link'
 
 /**
- * Who an email went to: the Natural England operations team for the email
- * telling them about a new commitment certificate, otherwise the developer.
+ * Who an email went to. The Natural England operations team gets the email
+ * telling them about a new commitment certificate. The commitment certificate
+ * email goes to the Defra ID user who completed request to use, who may have
+ * signed in with a different address from the quote's. Every other email goes
+ * to the quote's email address.
  * @param {object} params
  * @param {string} params.emailType
- * @param {string} [params.developerEmailAddress]
+ * @param {import('#/server/common/types/quote.js').Quote} params.quote
  * @returns {string | undefined}
  */
-const emailRecipient = ({ emailType, developerEmailAddress }) =>
-  emailType === NE_OPERATIONS_EMAIL_TYPE
-    ? 'Natural England operations team'
-    : developerEmailAddress
+const emailRecipient = ({ emailType, quote }) => {
+  if (emailType === NE_OPERATIONS_EMAIL_TYPE) {
+    return 'Natural England operations team'
+  }
+  if (emailType === COMMITMENT_CERTIFICATE_EMAIL_TYPE) {
+    return quote.user?.email
+  }
+  return quote.email?.address
+}
 
 /**
  * A quote from the backend, with what the quote page shows added.
@@ -59,10 +68,7 @@ export async function getQuote(reference) {
           amendmentRows: getAmendmentRows(found),
           emailNotifications: (found.emailNotifications ?? []).map((n) => ({
             ...n,
-            recipient: emailRecipient({
-              emailType: n.emailType,
-              developerEmailAddress: found.email?.address
-            }),
+            recipient: emailRecipient({ emailType: n.emailType, quote: found }),
             statusTag: emailStatusTag(
               n.notifySendStatus,
               n.emailType,
