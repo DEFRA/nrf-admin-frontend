@@ -1,5 +1,6 @@
 import joi from 'joi'
 
+import { countField } from '#/server/common/validation/count-field.js'
 import { ssclFileExchangeController } from './controller.js'
 import { ssclTestFileController } from './test-file-controller.js'
 import { ssclCollectFilesController } from './collect-files-controller.js'
@@ -33,7 +34,7 @@ export const ssclFileExchange = {
                 filename: joi
                   .string()
                   .pattern(/^rainv_(NRLINV|NRLCUST)_\d{14}\.dat\.pgp$/),
-                received: joi.number().integer().min(0),
+                received: countField,
                 failed: joi
                   .string()
                   .pattern(new RegExp(`^(${stepPattern})(,(${stepPattern}))*$`))
