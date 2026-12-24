@@ -132,7 +132,7 @@ export const multipleQuotesFixture = [
 ]
 
 // A quote created with an address outside the approved delete list. The
-// backend always reports deleteEligible true (NRF2-1343) — the admin app's
+// backend always reports deleteEligible true — the admin app's
 // own email check decides it is not deletable.
 export const ineligibleQuoteFixture = [
   {
@@ -147,7 +147,7 @@ export const ineligibleQuoteFixture = [
 
 // Shape the quote API will return once the levy breakdown fields (units,
 // base charge price per unit, rounded price, inflation rate) are plumbed
-// through impact-assessor and nrf-backend. Values mirror the NRF2-316 example.
+// through impact-assessor and nrf-backend. Values mirror the levy breakdown example in the spec.
 export const quoteWithLevyBreakdownFixture = {
   ...singleQuoteFixture[0],
   edps: [

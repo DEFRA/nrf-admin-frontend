@@ -4,6 +4,8 @@ import { config } from '#/config/config.js'
 
 const uploadIdPattern = /^[A-Za-z0-9_-]{8,128}$/
 const subPathPattern = /^[A-Za-z0-9/_-]{1,200}$/
+const maxMetadataKeyLength = 100
+const maxMetadataValueLength = 1000
 
 export const initiateBodySchema = Joi.object({
   // CDP Uploader redirects the browser here after upload; it is a path on this
@@ -11,14 +13,21 @@ export const initiateBodySchema = Joi.object({
   redirect: Joi.string().uri({ relativeOnly: true }).required(),
   metadata: Joi.object()
     .pattern(
-      Joi.string(),
-      Joi.alternatives(Joi.string(), Joi.number(), Joi.boolean())
+      Joi.string().max(maxMetadataKeyLength),
+      Joi.alternatives(
+        Joi.string().max(maxMetadataValueLength),
+        Joi.number(),
+        Joi.boolean()
+      )
     )
     .optional(),
   maxFileSize: Joi.number()
     .integer()
     .positive()
-    .max(config.get('cdpUploader.maxFileSize'))
+    .custom((value, helpers) => {
+      const limit = config.get('cdpUploader.maxFileSize')
+      return value > limit ? helpers.error('number.max', { limit }) : value
+    })
     .optional(),
   s3SubPath: Joi.string().pattern(subPathPattern).optional()
 })

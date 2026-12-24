@@ -2,7 +2,7 @@ import { quoteController } from './controller.js'
 
 /**
  * Sets up the routes used in the quote page.
- * These routes are registered in src/server/router.js.
+ * These routes are registered by the router plugin.
  */
 export const quote = {
   plugin: {

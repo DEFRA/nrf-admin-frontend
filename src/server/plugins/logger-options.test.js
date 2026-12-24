@@ -1,6 +1,6 @@
 import { vi } from 'vitest'
 
-import { loggerOptions } from './logger-options.js'
+import { getLoggerOptions } from './logger-options.js'
 
 vi.mock('@defra/hapi-tracing', () => ({
   getTraceId: () => undefined
@@ -20,26 +20,26 @@ vi.mock('#/config/config.js', () => ({
   }
 }))
 
-describe('#loggerOptions', () => {
+describe('#getLoggerOptions', () => {
   describe('getChildBindings', () => {
-    test('returns the request path', () => {
+    it('returns the request path', () => {
       const mockRequest = {
         url: { pathname: '/some/path' },
         headers: {}
       }
 
-      expect(loggerOptions.getChildBindings(mockRequest)).toEqual({
+      expect(getLoggerOptions().getChildBindings(mockRequest)).toEqual({
         url: { path: '/some/path' }
       })
     })
 
-    test('returns trace fields when request has tracing header', () => {
+    it('returns trace fields when request has tracing header', () => {
       const mockRequest = {
         url: { pathname: '/quotes/NRL-687396' },
         headers: { 'x-cdp-request-id': 'trace-from-header' }
       }
 
-      expect(loggerOptions.getChildBindings(mockRequest)).toEqual({
+      expect(getLoggerOptions().getChildBindings(mockRequest)).toEqual({
         url: { path: '/quotes/NRL-687396' },
         trace: { id: 'trace-from-header' }
       })

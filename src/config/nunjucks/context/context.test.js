@@ -54,7 +54,7 @@ describe('context and cache', () => {
         contextResult = contextImport.context(mockRequest)
       })
 
-      test('Should provide expected context', () => {
+      it('Should provide expected context', () => {
         expect(contextResult).toEqual({
           assetPath: '/public/assets',
           breadcrumbs: [],
@@ -96,7 +96,7 @@ describe('context and cache', () => {
       })
 
       describe('With valid asset path', () => {
-        test('Should provide expected asset path', () => {
+        it('Should provide expected asset path', () => {
           expect(contextResult.getAssetPath('application.js')).toBe(
             '/public/application.js'
           )
@@ -104,7 +104,7 @@ describe('context and cache', () => {
       })
 
       describe('With invalid asset path', () => {
-        test('Should provide expected asset', () => {
+        it('Should provide expected asset', () => {
           expect(contextResult.getAssetPath('an-image.png')).toBe(
             '/public/an-image.png'
           )
@@ -125,8 +125,9 @@ describe('context and cache', () => {
         contextImport.context(mockRequest)
       })
 
-      test('Should log that the Vite Manifest file is not available', () => {
+      it('Should log that the Vite Manifest file is not available', () => {
         expect(mockLoggerError).toHaveBeenCalledWith(
+          expect.any(Error),
           'Vite manifest.json not found'
         )
       })
@@ -154,15 +155,15 @@ describe('context and cache', () => {
         contextResult = contextImport.context(mockRequest)
       })
 
-      test('Should read file', () => {
+      it('Should read file', () => {
         expect(mockReadFileSync).toHaveBeenCalled()
       })
 
-      test('Should use cache', () => {
+      it('Should use cache', () => {
         expect(mockReadFileSync).not.toHaveBeenCalled()
       })
 
-      test('Should provide expected context', () => {
+      it('Should provide expected context', () => {
         expect(contextResult).toEqual({
           assetPath: '/public/assets',
           breadcrumbs: [],

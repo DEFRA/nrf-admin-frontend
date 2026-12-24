@@ -1,6 +1,7 @@
 import Boom from '@hapi/boom'
 
 import { getQuotes } from '../../home/get-quotes.js'
+import { homeNotifications } from '../../home/notifications.js'
 import { referencesQuerySchema } from './schemas.js'
 
 export const bulkDeleteConfirmController = {
@@ -26,7 +27,9 @@ export const bulkDeleteConfirmController = {
     )
 
     if (selectedQuotes.length === 0) {
-      return h.redirect('/?notification=quotes-bulk-none-selected')
+      return h.redirect(
+        `/?notification=${homeNotifications.quotesBulkNoneSelected}`
+      )
     }
 
     const quotePlural = selectedQuotes.length === 1 ? 'quote' : 'quotes'

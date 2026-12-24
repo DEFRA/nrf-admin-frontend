@@ -118,6 +118,7 @@ export async function triggerDataSync({ force = false, manifest } = {}) {
   const tableNames = Object.keys(manifest?.tables ?? {}).join(',')
 
   logger.info(
+    { event: { action: 'data-sync-trigger' } },
     `Triggering data sync - url: ${url}, force: ${force}, tables: ${tableNames}`
   )
 
@@ -150,6 +151,7 @@ export async function rollbackDataSync({ tables } = {}) {
   const url = `${baseUrl}/admin/data-sync/rollback`
 
   logger.info(
+    { event: { action: 'data-sync-rollback' } },
     `Triggering data sync rollback - url: ${url}, tables: ${tables?.join(',') ?? 'default (last load)'}`
   )
 
@@ -181,7 +183,10 @@ export async function getDataSyncStatus(runId) {
   const baseUrl = config.get(API_URL_KEY)
   const url = `${baseUrl}/admin/data-sync/${runId}`
 
-  logger.info(`Fetching data sync status - url: ${url}, runId: ${runId}`)
+  logger.info(
+    { event: { action: 'data-sync-status' } },
+    `Fetching data sync status - url: ${url}, runId: ${runId}`
+  )
 
   try {
     const { payload } = await Wreck.get(url, {

@@ -2,9 +2,6 @@ import authCookie from '@hapi/cookie'
 import { config } from '#/config/config.js'
 import { saveUserSession } from '#/server/common/helpers/save-user-session.js'
 
-const sessionCookieConfig = config.get('session.cookie')
-const disableAuth = config.get('disableAuth')
-
 const oneDayMs = 24 * 60 * 60 * 1000
 
 const bypassSession = {
@@ -23,6 +20,8 @@ export const sessionCookie = {
   plugin: {
     name: 'user-session',
     register: async (server) => {
+      const sessionCookieConfig = config.get('session.cookie')
+      const disableAuth = config.get('disableAuth')
       await server.register(authCookie)
       server.auth.strategy('session', 'cookie', {
         cookie: {
@@ -57,7 +56,10 @@ export const sessionCookie = {
             const { token, refreshed } =
               await request.ensureValidToken(currentUserSession)
             if (refreshed) {
-              request.logger.info(`Refreshing session: ${sessionId}`)
+              request.logger.info(
+                { event: { action: 'session-refresh' } },
+                `Refreshing session: ${sessionId}`
+              )
               refreshedSession = await saveUserSession(
                 request,
                 sessionId,

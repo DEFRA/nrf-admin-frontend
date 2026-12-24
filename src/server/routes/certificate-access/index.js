@@ -15,8 +15,7 @@ import {
 
 /**
  * Sets up the routes used to list, add and remove the people who can open any
- * commitment certificate. These routes are registered in
- * src/server/plugins/router.js.
+ * commitment certificate. These routes are registered by the router plugin.
  */
 export const certificateAccess = {
   plugin: {

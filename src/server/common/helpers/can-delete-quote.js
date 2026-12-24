@@ -9,8 +9,8 @@ import { matchesEmailPattern } from './matches-email-pattern.js'
  * customer activity cannot be removed from the admin UI. An empty pattern
  * list in production disables deletion entirely (fail-safe).
  *
- * Ported from nrf-backend (NRF2-847) when the backend endpoint was opened to
- * the request-to-use journey (NRF2-1343) — eligibility is now this app's
+ * Ported from nrf-backend when the backend endpoint was opened to the
+ * request-to-use journey — eligibility is now this app's
  * concern, applied wherever a delete is offered or attempted.
  *
  * @param {object} params
