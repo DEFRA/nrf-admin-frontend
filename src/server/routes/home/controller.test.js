@@ -165,10 +165,12 @@ describe('Home page', () => {
     })
   })
 
-  it('formats dates with date and time', async () => {
+  it('formats dates with date and time, able to wrap only before the time', async () => {
     const table = await loadHomeTable(singleQuoteFixture)
 
-    expect(table).toHaveTextContent('23 Mar 2026 at 00:00')
+    expect(firstRowCellTexts(table)[quoteCreatedLabel]).toBe(
+      '23\u00a0Mar\u00a02026 at\u00a000:00'
+    )
   })
 
   it('shows housing units of a thousand or more with a comma between the thousands', async () => {
