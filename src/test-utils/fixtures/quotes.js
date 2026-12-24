@@ -52,13 +52,11 @@ export const singleQuoteFixture = [
         impact: {
           nitrogenTotal: {
             amount: 80,
-            band: { min: 1, max: 3 },
-            unit: 'mg/l N'
+            unit: 'kg/yr'
           },
           phosphorusTotal: {
             amount: 60,
-            band: { min: 1, max: 4 },
-            unit: 'mg/l TP'
+            unit: 'kg/yr'
           }
         },
         catchments: [
