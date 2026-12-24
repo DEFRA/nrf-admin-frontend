@@ -78,7 +78,7 @@ describe('Delete quote confirmation page', () => {
       auth: authenticatedRequest
     })
 
-    expect(response.statusCode).toBe(statusCodes.notFound)
+    expect(response.statusCode).toBe(404)
   })
 
   it('returns a 403 page when the quote is not eligible for deletion', async () => {
@@ -92,7 +92,7 @@ describe('Delete quote confirmation page', () => {
       auth: authenticatedRequest
     })
 
-    expect(response.statusCode).toBe(statusCodes.forbidden)
+    expect(response.statusCode).toBe(403)
   })
 
   it('returns a 400 page when the reference format is invalid', async () => {
@@ -108,8 +108,8 @@ describe('Delete quote confirmation page', () => {
       auth: authenticatedRequest
     })
 
-    expect(getResponse.statusCode).toBe(statusCodes.badRequest)
-    expect(postResponse.statusCode).toBe(statusCodes.badRequest)
+    expect(getResponse.statusCode).toBe(400)
+    expect(postResponse.statusCode).toBe(400)
   })
 
   it('deletes the quote and redirects to the quotes list', async () => {
@@ -123,7 +123,7 @@ describe('Delete quote confirmation page', () => {
       auth: authenticatedRequest
     })
 
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+    expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe(
       '/?notification=quote-deleted&reference=NRL-000001'
     )
@@ -139,7 +139,7 @@ describe('Delete quote confirmation page', () => {
       auth: authenticatedRequest
     })
 
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+    expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe(
       '/?notification=quote-delete-not-eligible'
     )
@@ -157,7 +157,7 @@ describe('Delete quote confirmation page', () => {
       auth: authenticatedRequest
     })
 
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+    expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe('/?notification=quote-delete-error')
   })
 
@@ -172,7 +172,7 @@ describe('Delete quote confirmation page', () => {
       auth: authenticatedRequest
     })
 
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+    expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe(
       '/?notification=quote-delete-not-eligible'
     )
@@ -189,7 +189,7 @@ describe('Delete quote confirmation page', () => {
       auth: authenticatedRequest
     })
 
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+    expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe('/?notification=quote-delete-error')
   })
 })

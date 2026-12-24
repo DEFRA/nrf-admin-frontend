@@ -3,7 +3,7 @@ import { bulkDeleteController } from './delete-controller.js'
 
 /**
  * Sets up the routes used to bulk delete quotes from the quotes table.
- * These routes are registered in src/server/plugins/router.js.
+ * These routes are registered by the router plugin.
  */
 export const quotesBulkDelete = {
   plugin: {

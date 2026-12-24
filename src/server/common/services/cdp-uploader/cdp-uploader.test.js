@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { StatusCodes } from 'http-status-codes'
 
 vi.mock('@hapi/wreck', () => ({
@@ -26,10 +26,6 @@ import {
   getUploadDetails,
   getCdpUploaderUrl
 } from './cdp-uploader.js'
-
-beforeEach(() => {
-  vi.clearAllMocks()
-})
 
 describe('getCdpUploaderUrl', () => {
   it('returns the configured cdpUploader.url', () => {

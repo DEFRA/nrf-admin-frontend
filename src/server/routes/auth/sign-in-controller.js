@@ -1,7 +1,5 @@
 import { config } from '#/config/config.js'
 
-const callbackPath = config.get('auth.oidc.loginCallbackUri')
-
 export const signInController = {
   options: {
     auth: false
@@ -26,7 +24,7 @@ function getRefererAsRelativeURL(referer, defaultPath) {
     }
   }
 
-  if (relative.startsWith(callbackPath)) {
+  if (relative.startsWith(config.get('auth.oidc.loginCallbackUri'))) {
     relative = defaultPath
   }
 

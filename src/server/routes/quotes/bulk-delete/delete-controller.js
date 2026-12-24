@@ -1,4 +1,5 @@
 import { statusCodes } from '#/server/common/constants/status-codes.js'
+import { homeNotifications } from '../../home/notifications.js'
 import { deleteQuotes } from './bulk-delete-quote.js'
 import { referencesPayloadSchema } from './schemas.js'
 
@@ -17,8 +18,8 @@ export const bulkDeleteController = {
       // a server fault — refused the quotes, so show the eligibility banner
       const notification =
         notEligible === failed
-          ? 'quotes-delete-not-eligible'
-          : 'quotes-delete-failed'
+          ? homeNotifications.quotesDeleteNotEligible
+          : homeNotifications.quotesDeleteFailed
 
       return h
         .redirect(`/?notification=${notification}`)
@@ -28,14 +29,14 @@ export const bulkDeleteController = {
     if (failed > 0) {
       return h
         .redirect(
-          `/?notification=quotes-delete-partial&deletedCount=${deleted}&totalCount=${references.length}`
+          `/?notification=${homeNotifications.quotesDeletePartial}&deletedCount=${deleted}&totalCount=${references.length}`
         )
         .code(statusCodes.redirectAfterPost)
     }
 
     return h
       .redirect(
-        `/?notification=quotes-deleted&deletedCount=${references.length}`
+        `/?notification=${homeNotifications.quotesDeleted}&deletedCount=${references.length}`
       )
       .code(statusCodes.redirectAfterPost)
   }

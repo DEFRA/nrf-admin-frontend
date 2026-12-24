@@ -23,7 +23,10 @@ export function getS3Client() {
 export async function listFiles({ prefix, maxKeys, token } = {}) {
   const bucket = config.get('cdpUploader.s3Bucket')
 
-  logger.info(`Listing S3 files - bucket: ${bucket}, prefix: ${prefix}`)
+  logger.info(
+    { event: { action: 's3-list-files' } },
+    `Listing S3 files - bucket: ${bucket}, prefix: ${prefix}`
+  )
 
   try {
     const out = await getS3Client().send(
