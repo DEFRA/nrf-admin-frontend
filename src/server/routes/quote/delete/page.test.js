@@ -4,9 +4,13 @@ import { vi } from 'vitest'
 import { setupTestServer } from '#/test-utils/setup-test-server.js'
 import { setupMswServer } from '#/test-utils/setup-msw-server.js'
 import { loadPage, authenticatedRequest } from '#/test-utils/load-page.js'
+import { summaryListValue } from '#/test-utils/summary-list-value.js'
 import {
   singleQuoteFixture,
-  ineligibleQuoteFixture
+  ineligibleQuoteFixture,
+  customerQuoteCompletedByApprovedUserFixture,
+  originalEmailLabel,
+  certificateEmailLabel
 } from '#/test-utils/fixtures/quotes.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { config } from '#/config/config.js'
@@ -79,6 +83,25 @@ describe('Delete quote confirmation page', () => {
     })
 
     expect(response.statusCode).toBe(404)
+  })
+
+  it('shows both emails of a quote that only its certificate email makes deletable', async () => {
+    const { reference, email, user } =
+      customerQuoteCompletedByApprovedUserFixture
+    stubQuotes([customerQuoteCompletedByApprovedUserFixture])
+
+    const document = await loadPage({
+      requestUrl: `/quote/${reference}/delete`,
+      server: getServer(),
+      auth: authenticatedRequest
+    })
+
+    expect(summaryListValue(document, originalEmailLabel)).toHaveTextContent(
+      email.address
+    )
+    expect(summaryListValue(document, certificateEmailLabel)).toHaveTextContent(
+      user.email
+    )
   })
 
   it('returns a 403 page when the quote is not eligible for deletion', async () => {

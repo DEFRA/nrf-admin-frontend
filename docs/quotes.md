@@ -17,15 +17,21 @@ Both quote pages are read-only views of nrf-backend. Each one calls `GET /quotes
 
 The page heading is "Quotes". It shows one table of every quote. There is no search, filter or paging.
 
-| Column                    | What it shows                                                                                                      |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Date submitted            | When the quote was created                                                                                         |
-| Reference                 | The quote reference, linked to the quote detail page                                                               |
-| Planning application type | The type as the backend stores it, for example `outline-planning-permission`                                       |
-| Red line boundary         | How the boundary was entered: `upload`, with the filename shown on hover, or the input type itself, such as `draw` |
-| Housing units             | The number of housing units in the quote                                                                           |
-| Email                     | The email address the quote was created with                                                                       |
-| Analytics disabled        | "Yes" or "No"                                                                                                      |
+| Column              | What it shows                                                                          |
+| ------------------- | -------------------------------------------------------------------------------------- |
+| Quote created       | When the quote was created                                                             |
+| Certificate created | When the commitment certificate was created, or blank                                  |
+| Reference           | The quote reference, linked to the quote detail page                                   |
+| Units               | The number of housing units in the quote, with a comma between the thousands, or blank |
+| Amendment           | "Yes" or "No", once request to use is completed                                        |
+| Organisation        | The organisation the user completed request to use for, or blank for an individual     |
+| User type           | "Agent", "Employee" or "Individual", once request to use is completed                  |
+| Original email      | The email address the quote was created with                                           |
+| Certificate email   | The Defra ID email of the user who created the commitment certificate, or blank        |
+
+Each column heading is a button that sorts the table by that column, and pressing it again reverses the order. Dates sort by date and housing units by number. The table starts sorted by Quote created, newest first. Sorting happens in the browser, using the MOJ sortable table component.
+
+On a narrow screen the table scrolls sideways. The two email columns come last, so the other columns are seen first.
 
 When there are no quotes the page says "No quotes have been added yet". If the backend call fails, an error summary replaces the table with "An error occurred getting quotes".
 
@@ -42,12 +48,12 @@ The delete pages redirect back to the list with a `notification` query parameter
 | `notification`                                                | Banner                                                                                                                               |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `quote-deleted`, with `reference`                             | Success. For example "Quote NRL-000001 was deleted."                                                                                 |
-| `quote-delete-not-eligible`                                   | "This quote cannot be deleted because it was not created with an approved internal email address."                                   |
+| `quote-delete-not-eligible`                                   | "This quote cannot be deleted because neither its original email nor its certificate email is an approved internal address."         |
 | `quote-delete-error`                                          | "There is a problem". "Failed to delete the quote. Check the logs for details."                                                      |
 | `quotes-deleted`, with `deletedCount`                         | Success. For example "3 quotes were deleted."                                                                                        |
 | `quotes-delete-partial`, with `deletedCount` and `totalCount` | "There is a problem". For example "2 of 3 selected quotes were deleted. The rest could not be deleted — check the logs for details." |
 | `quotes-delete-failed`                                        | "There is a problem". "No quotes were deleted. Check the logs for details."                                                          |
-| `quotes-delete-not-eligible`                                  | "No quotes were deleted because they were not created with an approved internal email address."                                      |
+| `quotes-delete-not-eligible`                                  | "No quotes were deleted because neither their original emails nor their certificate emails are approved internal addresses."         |
 | `quotes-bulk-none-selected`                                   | "There is a problem". "Select at least one quote to delete."                                                                         |
 
 ## Quote detail
@@ -121,7 +127,7 @@ When the quote has no EDPs, the tab says "No EDPs have been recorded for this qu
 
 ### Delete link
 
-When the quote can be deleted, a "Delete quote" button under the tabs leads to the confirmation page. When it cannot, the page shows inset text instead: "This quote cannot be deleted because it was not created with an approved internal email address."
+When the quote can be deleted, a "Delete quote" button under the tabs leads to the confirmation page. When it cannot, the page shows inset text instead: "This quote cannot be deleted because neither its original email nor its certificate email is an approved internal address."
 
 ## Who can delete a quote
 
@@ -130,8 +136,8 @@ Whether a quote can be deleted is decided in the admin UI, not by the backend. T
 The rule:
 
 1. Outside production, every quote can be deleted.
-2. In production, a quote can be deleted only when the email address it was created with matches an entry in `QUOTE_DELETE_ELIGIBLE_EMAIL_PATTERNS`. An entry is either a full email address or a domain suffix starting with `@`, such as `@example.gov.uk`. Matching ignores case.
-3. In production, a quote with no email address cannot be deleted.
+2. In production, a quote can be deleted only when its original email or its certificate email matches an entry in `QUOTE_DELETE_ELIGIBLE_EMAIL_PATTERNS`. An entry is either a full email address or a domain suffix starting with `@`, such as `@example.gov.uk`. Matching ignores case.
+3. In production, a quote with neither email cannot be deleted.
 4. In production, an empty pattern list means no quote can be deleted.
 
 "In production" means `ENVIRONMENT` is `prod`.
@@ -139,7 +145,7 @@ The rule:
 ## Deleting one quote
 
 1. The "Delete quote" button on the quote detail page leads to `GET /quote/{reference}/delete`.
-2. The confirmation page repeats the reference and shows a warning: "Deleting this quote is permanent and cannot be undone." It lists what will be deleted:
+2. The confirmation page repeats the reference and both emails and shows a warning: "Deleting this quote is permanent and cannot be undone." It lists what will be deleted:
    - the quote and its red line boundary
    - the levy (EDP) results for the quote
    - any quote link access tokens
@@ -159,7 +165,7 @@ The result is a redirect to the quotes list with a banner:
 ## Deleting several quotes
 
 1. Tick quotes on the quotes list and choose "Delete selected". The form is a GET to `/quotes/delete` with the ticked `references`. It accepts up to 100 references, each in the form `NRL-000001`.
-2. The confirmation page shows only the selected quotes that can be deleted. Unknown or ineligible references are dropped. If none are left, the user is sent back to the list with "Select at least one quote to delete."
+2. The confirmation page shows only the selected quotes that can be deleted, with both emails of each. Unknown or ineligible references are dropped. If none are left, the user is sent back to the list with "Select at least one quote to delete."
 3. As well as the warning and the list above, the confirmation page says: "If any did not have analytics disabled, then audit and Google Analytics events would have been created and will need to be cleaned up or filtered out of reports."
 4. "Yes, delete N quotes" posts the references to `/quotes/delete`. The handler fetches the list again and deletes each eligible selected quote. If the list cannot be fetched, nothing is deleted.
 

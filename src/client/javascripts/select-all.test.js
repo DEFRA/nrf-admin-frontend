@@ -1,43 +1,50 @@
 // @vitest-environment jsdom
+import { getByRole, queryByRole } from '@testing-library/dom'
+import userEvent from '@testing-library/user-event'
+import { setupTestServer } from '#/test-utils/setup-test-server.js'
+import { setupMswServer } from '#/test-utils/setup-msw-server.js'
+import { showHomePage } from '#/test-utils/show-home-page.js'
+import {
+  multipleQuotesFixture,
+  selectAllQuotesLabel
+} from '#/test-utils/fixtures/quotes.js'
 import { initSelectAll } from './select-all.js'
 
-const appendCheckbox = (attribute) => {
-  const input = document.createElement('input')
-  input.type = 'checkbox'
-  input.setAttribute(attribute, '')
-  document.body.appendChild(input)
-  return input
-}
+const mswServer = setupMswServer()
 
-describe('select-all', () => {
-  afterEach(() => {
-    document.body.innerHTML = ''
-  })
+const checkbox = (name) => getByRole(document.body, 'checkbox', { name })
 
-  const toggle = (controller) => controller.dispatchEvent(new Event('change'))
+const quoteCheckboxes = () =>
+  multipleQuotesFixture.map(({ reference }) =>
+    checkbox(`Select quote ${reference}`)
+  )
 
-  it('checks and unchecks every bulk-select checkbox', () => {
-    const controller = appendCheckbox('data-select-all')
-    const first = appendCheckbox('data-bulk-select')
-    const second = appendCheckbox('data-bulk-select')
+describe('Select all quotes checkbox', () => {
+  const getServer = setupTestServer()
+
+  it('ticks and unticks every quote', async () => {
+    await showHomePage({
+      server: getServer(),
+      mswServer,
+      quotes: multipleQuotesFixture
+    })
     initSelectAll()
 
-    controller.checked = true
-    toggle(controller)
-    expect(first.checked).toBe(true)
-    expect(second.checked).toBe(true)
+    await userEvent.click(checkbox(selectAllQuotesLabel))
+    for (const quoteCheckbox of quoteCheckboxes()) {
+      expect(quoteCheckbox).toBeChecked()
+    }
 
-    controller.checked = false
-    toggle(controller)
-    expect(first.checked).toBe(false)
-    expect(second.checked).toBe(false)
+    await userEvent.click(checkbox(selectAllQuotesLabel))
+    for (const quoteCheckbox of quoteCheckboxes()) {
+      expect(quoteCheckbox).not.toBeChecked()
+    }
   })
 
-  it('does nothing when there is no select-all checkbox on the page', () => {
-    const rowCheckbox = appendCheckbox('data-bulk-select')
+  it('does nothing on a page with no quotes to select', async () => {
+    await showHomePage({ server: getServer(), mswServer, quotes: [] })
 
-    initSelectAll()
-
-    expect(rowCheckbox.checked).toBe(false)
+    expect(queryByRole(document.body, 'checkbox')).not.toBeInTheDocument()
+    expect(() => initSelectAll()).not.toThrow()
   })
 })
