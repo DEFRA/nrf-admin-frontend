@@ -6,19 +6,19 @@ import { router } from './plugins/router.js'
 import { config } from '#/config/config.js'
 import { pulse } from './plugins/pulse.js'
 import { catchAll } from './common/helpers/errors.js'
-import { nunjucksConfig } from '#/config/nunjucks/nunjucks.js'
+import { getNunjucksConfig } from '#/config/nunjucks/nunjucks.js'
 import { setupProxy } from './common/helpers/proxy/setup-proxy.js'
-import { requestTracing } from './plugins/request-tracing.js'
-import { requestLogger } from './plugins/request-logger.js'
-import { sessionCache } from './plugins/session-cache.js'
-import { csrf } from './common/helpers/csrf.js'
+import { getRequestTracing } from './plugins/request-tracing.js'
+import { getRequestLogger } from './plugins/request-logger.js'
+import { getSessionCache } from './plugins/session-cache.js'
+import { getCsrf } from './common/helpers/csrf.js'
 import { getCacheEngine } from './common/helpers/session-cache/cache-engine.js'
 import { secureContext } from '@defra/hapi-secure-context'
 import { contentSecurityPolicy } from './plugins/content-security-policy.js'
 import { applySecurityHeaders } from './plugins/security-headers.js'
 import { metrics } from '@defra/cdp-metrics'
 import { bearerAuth } from './common/helpers/auth/bearer-auth.js'
-import { authOidcPlugin } from './plugins/oidc-auth-plugin.js'
+import { getAuthOidcPlugin } from './plugins/oidc-auth-plugin.js'
 import { sessionCookie } from './plugins/session-cookie.js'
 import { registerCachePlugin } from './plugins/register-cache.js'
 
@@ -63,21 +63,21 @@ export async function createServer() {
   const disableAuth = config.get('disableAuth')
 
   await server.register([
-    requestLogger,
-    requestTracing,
+    getRequestLogger(),
+    getRequestTracing(),
     metrics,
     secureContext,
     pulse,
-    sessionCache,
-    csrf,
-    nunjucksConfig,
+    getSessionCache(),
+    getCsrf(),
+    getNunjucksConfig(),
     Scooter,
     sessionCookie,
     { plugin: registerCachePlugin, options: config.get('session.cache') },
-    ...(disableAuth ? [] : [authOidcPlugin]),
+    ...(disableAuth ? [] : [getAuthOidcPlugin()]),
     contentSecurityPolicy,
     bearerAuth,
-    router // Register all the controllers/routes defined in src/server/router.js
+    router // Register all the controllers and routes from the router plugin
   ])
 
   server.ext('onPreResponse', catchAll)

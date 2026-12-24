@@ -5,46 +5,46 @@
 {% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
 
 {% block content %}
-  {% if notification == 'quote-deleted' %}
+  {% if notification == notifications.quoteDeleted %}
     {{ govukNotificationBanner({
       type: 'success',
       text: 'Quote ' + deletedReference + ' was deleted.'
     }) }}
-  {% elif notification == 'quote-delete-not-eligible' %}
+  {% elif notification == notifications.quoteDeleteNotEligible %}
     {{ govukNotificationBanner({
       role: 'alert',
       text: 'This quote cannot be deleted because it was not created with an approved internal email address.'
     }) }}
-  {% elif notification == 'quote-delete-error' %}
+  {% elif notification == notifications.quoteDeleteError %}
     {{ govukNotificationBanner({
       role: 'alert',
       titleText: 'There is a problem',
       text: 'Failed to delete the quote. Check the logs for details.'
     }) }}
-  {% elif notification == 'quotes-deleted' %}
+  {% elif notification == notifications.quotesDeleted %}
     {% set deletedQuotesCount = deletedCount | int %}
     {{ govukNotificationBanner({
       type: 'success',
       text: deletedQuotesCount + ' quote' + ('s' if deletedQuotesCount != 1 else '') + ' ' + ('were' if deletedQuotesCount != 1 else 'was') + ' deleted.'
     }) }}
-  {% elif notification == 'quotes-delete-partial' %}
+  {% elif notification == notifications.quotesDeletePartial %}
     {{ govukNotificationBanner({
       role: 'alert',
       titleText: 'There is a problem',
       text: (deletedCount | int) + ' of ' + (totalCount | int) + ' selected quotes were deleted. The rest could not be deleted — check the logs for details.'
     }) }}
-  {% elif notification == 'quotes-delete-failed' %}
+  {% elif notification == notifications.quotesDeleteFailed %}
     {{ govukNotificationBanner({
       role: 'alert',
       titleText: 'There is a problem',
       text: 'No quotes were deleted. Check the logs for details.'
     }) }}
-  {% elif notification == 'quotes-delete-not-eligible' %}
+  {% elif notification == notifications.quotesDeleteNotEligible %}
     {{ govukNotificationBanner({
       role: 'alert',
       text: 'No quotes were deleted because they were not created with an approved internal email address.'
     }) }}
-  {% elif notification == 'quotes-bulk-none-selected' %}
+  {% elif notification == notifications.quotesBulkNoneSelected %}
     {{ govukNotificationBanner({
       role: 'alert',
       titleText: 'There is a problem',

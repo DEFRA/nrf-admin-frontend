@@ -753,7 +753,7 @@ describe('Quote page', () => {
       auth: authenticatedRequest
     })
 
-    expect(response.statusCode).toBe(statusCodes.notFound)
+    expect(response.statusCode).toBe(404)
     expect(response.result).toContain(
       'No quote found with reference NRL-999999'
     )

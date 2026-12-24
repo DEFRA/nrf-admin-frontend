@@ -288,7 +288,17 @@ describe('Home page', () => {
       auth: authenticatedRequest
     })
 
-    expect(response.statusCode).toBe(statusCodes.badRequest)
+    expect(response.statusCode).toBe(400)
+  })
+
+  it('rejects a notification the app never issues', async () => {
+    const response = await getServer().inject({
+      method: 'GET',
+      url: '/?notification=something-else',
+      auth: authenticatedRequest
+    })
+
+    expect(response.statusCode).toBe(400)
   })
 
   it('renders a checkbox for each eligible quote and a select-all checkbox', async () => {

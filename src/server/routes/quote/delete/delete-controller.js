@@ -1,6 +1,7 @@
 import Joi from 'joi'
 
 import { statusCodes } from '#/server/common/constants/status-codes.js'
+import { homeNotifications } from '../../home/notifications.js'
 import { deleteQuote } from './delete-quote.js'
 import { getQuote } from '../get-quote.js'
 import { referenceParamSchema } from './schemas.js'
@@ -21,12 +22,12 @@ export const deleteQuoteController = {
     const fetched = await getQuote(reference)
     if (fetched.errorMessage) {
       return h
-        .redirect('/?notification=quote-delete-error')
+        .redirect(`/?notification=${homeNotifications.quoteDeleteError}`)
         .code(statusCodes.redirectAfterPost)
     }
     if (fetched.quote === null || !fetched.quote.deleteEligible) {
       return h
-        .redirect('/?notification=quote-delete-not-eligible')
+        .redirect(`/?notification=${homeNotifications.quoteDeleteNotEligible}`)
         .code(statusCodes.redirectAfterPost)
     }
 
@@ -34,18 +35,20 @@ export const deleteQuoteController = {
 
     if (result.statusCode === statusCodes.forbidden) {
       return h
-        .redirect('/?notification=quote-delete-not-eligible')
+        .redirect(`/?notification=${homeNotifications.quoteDeleteNotEligible}`)
         .code(statusCodes.redirectAfterPost)
     }
 
     if (result.errorMessage) {
       return h
-        .redirect('/?notification=quote-delete-error')
+        .redirect(`/?notification=${homeNotifications.quoteDeleteError}`)
         .code(statusCodes.redirectAfterPost)
     }
 
     return h
-      .redirect(`/?notification=quote-deleted&reference=${reference}`)
+      .redirect(
+        `/?notification=${homeNotifications.quoteDeleted}&reference=${reference}`
+      )
       .code(statusCodes.redirectAfterPost)
   }
 }
