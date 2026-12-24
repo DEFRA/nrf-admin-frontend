@@ -362,3 +362,62 @@ export const quoteWithoutLpasFixture = {
   ...singleQuoteFixture[0],
   lpaNames: []
 }
+
+// How the admin labels the applicant type of requestToUseAnswers' agent, and
+// of a user who completed request to use with no organisation
+export const agentApplicantTypeText = 'Agent'
+export const individualApplicantTypeText = 'Individual'
+
+// A quote whose original and certificate emails are both outside the approved
+// delete list
+export const quoteWithOnlyCustomerEmailsFixture = {
+  ...quoteWithRequestToUseFixture,
+  reference: ineligibleQuoteFixture[0].reference,
+  email: ineligibleQuoteFixture[0].email
+}
+
+// How the quotes table shows quoteWithRequestToUseFixture's certificate date
+export const requestToUseCertificateCreatedText = '2 Oct 2026 at 09:00'
+
+// A quote created with an address outside the approved delete list, whose
+// request to use was completed by a Defra ID user with an approved address, so
+// it can be deleted
+export const customerQuoteCompletedByApprovedUserFixture = {
+  ...quoteWithRequestToUseFixture,
+  reference: ineligibleQuoteFixture[0].reference,
+  email: ineligibleQuoteFixture[0].email,
+  user: {
+    ...requestToUseAnswers.user,
+    email: singleQuoteFixture[0].email.address
+  }
+}
+
+// Two quotes whose dates and housing units sort in a different order as the
+// table shows them than as values. NRL-000001 is the older quote, with fewer
+// housing units and the later certificate
+export const quotesToSortFixture = [
+  {
+    ...singleQuoteFixture[0],
+    housingUnits: 5,
+    commitmentCertificateCreatedAt: '2026-11-15T09:00:00.000Z'
+  },
+  {
+    ...multipleQuotesFixture[0],
+    housingUnits: housingUnitsInThousands,
+    commitmentCertificateCreatedAt: '2026-05-02T09:00:00.000Z'
+  }
+]
+
+// How the quote pages label a quote's two emails
+export const originalEmailLabel = 'Original email'
+export const certificateEmailLabel = 'Certificate email'
+
+// What the pages say when neither of a quote's emails is approved
+export const quoteNotDeletableText =
+  'This quote cannot be deleted because neither its original email nor its certificate email is an approved internal address.'
+
+// Column headings and the select all checkbox's label in the quotes table
+export const unitsHeading = 'Units'
+export const certificateCreatedHeading = 'Certificate created'
+export const selectAllQuotesLabel = 'Select all eligible quotes'
+export const quoteCreatedLabel = 'Quote created'

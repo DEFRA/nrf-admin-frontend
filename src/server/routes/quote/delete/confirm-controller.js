@@ -26,10 +26,10 @@ export const confirmDeleteController = {
     }
 
     // Belt and braces with the quote page — hides the confirmation page from
-    // direct URLs when the backend has flagged the quote as not deletable
+    // direct URLs when neither of the quote's emails is approved
     if (!result.quote.deleteEligible) {
       throw Boom.forbidden('Quote not eligible for deletion', {
-        message: `Quote ${reference} was not created with an approved internal email address`
+        message: `Neither email of quote ${reference} is an approved internal address`
       })
     }
 

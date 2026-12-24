@@ -76,7 +76,7 @@ export async function getQuote(reference) {
             )
           })),
           deleteEligible: canDeleteQuote({
-            email: found.email?.address,
+            quote: found,
             patterns: config.get('quoteDelete.eligibleEmailPatterns'),
             isProd: config.get('cdpEnvironment') === 'prod'
           })

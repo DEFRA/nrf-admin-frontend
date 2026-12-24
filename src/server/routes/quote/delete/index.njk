@@ -39,11 +39,15 @@
               value: { text: quote.reference }
             },
             {
-              key: { text: "Email address" },
+              key: { text: "Original email" },
               value: { text: quote.email.address }
             } if quote.email.address,
             {
-              key: { text: "Date submitted" },
+              key: { text: "Certificate email" },
+              value: { text: quote.user.email }
+            } if quote.user.email,
+            {
+              key: { text: "Quote created" },
               value: { text: quote.createdAt | formatDate }
             }
           ]

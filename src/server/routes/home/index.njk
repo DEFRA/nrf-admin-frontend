@@ -3,6 +3,7 @@
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+{% from "moj/components/scrollable-pane/macro.njk" import mojScrollablePane %}
 
 {% block content %}
   {% if notification == notifications.quoteDeleted %}
@@ -13,7 +14,7 @@
   {% elif notification == notifications.quoteDeleteNotEligible %}
     {{ govukNotificationBanner({
       role: 'alert',
-      text: 'This quote cannot be deleted because it was not created with an approved internal email address.'
+      text: 'This quote cannot be deleted because neither its original email nor its certificate email is an approved internal address.'
     }) }}
   {% elif notification == notifications.quoteDeleteError %}
     {{ govukNotificationBanner({
@@ -42,7 +43,7 @@
   {% elif notification == notifications.quotesDeleteNotEligible %}
     {{ govukNotificationBanner({
       role: 'alert',
-      text: 'No quotes were deleted because they were not created with an approved internal email address.'
+      text: 'No quotes were deleted because neither their original emails nor their certificate emails are approved internal addresses.'
     }) }}
   {% elif notification == notifications.quotesBulkNoneSelected %}
     {{ govukNotificationBanner({
@@ -79,22 +80,17 @@
       {% set tableHead = (tableHead.push({ html: selectAllHtml }), tableHead) %}
     {% endif %}
     {% set tableHead = (tableHead.push(
-      { text: "Date submitted" },
-      { text: "Reference" },
-      { text: "Planning application type" },
-      { text: "Red line boundary" },
-      { text: "Housing units" },
-      { text: "Email" },
-      { text: "Analytics disabled" }
+      { text: "Quote created", attributes: { "aria-sort": "descending" } },
+      { text: "Certificate created", attributes: { "aria-sort": "none" } },
+      { text: "Reference", attributes: { "aria-sort": "none" } },
+      { text: "Units", format: "numeric", attributes: { "aria-sort": "none" } },
+      { text: "Amendment", attributes: { "aria-sort": "none" } },
+      { text: "Organisation", attributes: { "aria-sort": "none" } },
+      { text: "User type", attributes: { "aria-sort": "none" } },
+      { text: "Original email", attributes: { "aria-sort": "none" } },
+      { text: "Certificate email", attributes: { "aria-sort": "none" } }
     ), tableHead) %}
     {% for quote in quotes %}
-      {% set boundaryHtml %}
-        {% if quote.boundary.userInputType === 'upload' and quote.boundary.filename %}
-          <abbr title="{{ quote.boundary.filename }}">upload</abbr>
-        {% else %}
-        {{ quote.boundary.userInputType }}
-        {% endif %}
-      {% endset %}
       {% set referenceHtml %}
         <a class="govuk-link" href="/quote/{{ quote.reference }}">{{ quote.reference }}</a>
       {% endset %}
@@ -115,13 +111,25 @@
         {% set rowCells = (rowCells.push({ html: selectHtml }), rowCells) %}
       {% endif %}
       {% set tableRows = (tableRows.push(rowCells.concat([
-        { text: quote.createdAt | formatDateTime({ shortMonth: true }) },
-        { html: referenceHtml },
-        { text: quote.planningType | planningTypeText },
-        { html: boundaryHtml },
-        { text: quote.housingUnits | formatNumber },
+        {
+          text: quote.createdAt | formatDateTime({ shortMonth: true }),
+          attributes: { "data-sort-value": quote.createdAt }
+        },
+        {
+          text: quote.commitmentCertificateCreatedAt | formatDateTime({ shortMonth: true, noValuePlaceholder: "" }),
+          attributes: { "data-sort-value": quote.commitmentCertificateCreatedAt or "" }
+        },
+        { html: referenceHtml, attributes: { "data-sort-value": quote.reference } },
+        {
+          text: quote.housingUnits | formatNumber,
+          format: "numeric",
+          attributes: { "data-sort-value": quote.housingUnits if quote.housingUnits != null else "" }
+        },
+        { text: quote.isAmendmentText },
+        { text: quote.organisation.name },
+        { text: quote.applicantType },
         { text: quote.email.address },
-        { text: "Yes" if quote.disableAnalyticsAudit else "No" }
+        { text: quote.user.email }
       ])), tableRows) %}
     {% endfor %}
 
@@ -137,13 +145,16 @@
         </div>
     {% endif %}
 
-    {{ govukTable({
-      caption: quotes.length + " quotes",
-      captionClasses: "govuk-table__caption--s",
-      classes: "govuk-table--small-text-until-tablet",
-      head: tableHead,
-      rows: tableRows
-    }) }}
+    {% call mojScrollablePane({ label: "Quotes", classes: "govuk-!-padding-left-1" }) %}
+      {{ govukTable({
+        caption: quotes.length + " quotes",
+        captionClasses: "govuk-table__caption--s",
+        classes: "govuk-!-font-size-16",
+        attributes: { "data-module": "moj-sortable-table" },
+        head: tableHead,
+        rows: tableRows
+      }) }}
+    {% endcall %}
 
     {% if hasEligible %}
       </form>

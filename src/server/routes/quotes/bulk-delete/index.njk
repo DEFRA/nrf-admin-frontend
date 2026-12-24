@@ -33,6 +33,7 @@
         {% set tableRows = (tableRows.push([
           { text: quote.reference },
           { text: quote.email.address },
+          { text: quote.user.email },
           { text: quote.createdAt | formatDate },
           { text: "Yes" if quote.disableAnalyticsAudit else "No" }
         ]), tableRows) %}
@@ -43,8 +44,9 @@
         captionClasses: "govuk-table__caption--s",
         head: [
           { text: "Reference" },
-          { text: "Email address" },
-          { text: "Date submitted" },
+          { text: "Original email" },
+          { text: "Certificate email" },
+          { text: "Quote created" },
           { text: "Analytics disabled" }
         ],
         rows: tableRows

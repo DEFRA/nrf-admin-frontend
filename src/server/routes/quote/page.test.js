@@ -12,6 +12,7 @@ import { setupMswServer } from '#/test-utils/setup-msw-server.js'
 import { loadPage, authenticatedRequest } from '#/test-utils/load-page.js'
 import { summaryListValue } from '#/test-utils/summary-list-value.js'
 import {
+  agentApplicantTypeText,
   certificateCreatedAt,
   commitmentCertificateEmailNotification,
   commitmentCertificateEmailTypeText,
@@ -29,6 +30,8 @@ import {
   quoteWithCertificateEmailFixture,
   requestToUseAddressHtml,
   ineligibleQuoteFixture,
+  quoteCreatedLabel,
+  quoteNotDeletableText,
   LPA_BROADLAND,
   LPA_NORTH_NORFOLK,
   LPA_WITH_MARKUP,
@@ -164,7 +167,7 @@ describe('Quote page', () => {
     const document = await loadQuotePageWithQuotes(singleQuoteFixture)
 
     const panel = within(document.getElementById('details-and-dates'))
-    expect(panel.getByText('Quote created')).toBeInTheDocument()
+    expect(panel.getByText(quoteCreatedLabel)).toBeInTheDocument()
     expect(document.body).toHaveTextContent('23 Mar 2026 at 00:00')
     expect(panel.getByText(fullPlanningPermissionText)).toBeInTheDocument()
     expect(document.body).toHaveTextContent('Commitment certificate')
@@ -538,7 +541,9 @@ describe('Quote page', () => {
       )
       expect(panel).toHaveTextContent(`Email address ${user.email}`)
       expect(panel).toHaveTextContent(`Defra ID ${user.defraId}`)
-      expect(panel).toHaveTextContent('Requesting to use the levy as Agent')
+      expect(panel).toHaveTextContent(
+        `Requesting to use the levy as ${agentApplicantTypeText}`
+      )
       expect(panel).toHaveTextContent(`Organisation ${organisation.name}`)
       expect(panel).toHaveTextContent(
         `Organisation Defra ID ${organisation.defraId}`
@@ -672,9 +677,7 @@ describe('Quote page', () => {
     expect(
       queryByRole(document, 'button', { name: 'Delete quote' })
     ).not.toBeInTheDocument()
-    expect(document.body).toHaveTextContent(
-      'This quote cannot be deleted because it was not created with an approved internal email address.'
-    )
+    expect(document.body).toHaveTextContent(quoteNotDeletableText)
   })
 
   it('renders the email delivery section with type, status, retry count, send date and Notify link', async () => {

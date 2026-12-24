@@ -212,7 +212,7 @@
           }) }}
         {% else %}
           {{ govukInsetText({
-            text: "This quote cannot be deleted because it was not created with an approved internal email address."
+            text: "This quote cannot be deleted because neither its original email nor its certificate email is an approved internal address."
           }) }}
         {% endif %}
       {% endif %}
