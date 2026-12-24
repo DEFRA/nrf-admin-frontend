@@ -29,6 +29,9 @@ import {
   quoteWithCertificateEmailFixture,
   requestToUseAddressHtml,
   ineligibleQuoteFixture,
+  committedQuoteFixture,
+  deleteBlockedByApprovedEmailText,
+  deleteBlockedByCommitmentCertificateText,
   LPA_BROADLAND,
   LPA_NORTH_NORFOLK,
   LPA_WITH_MARKUP,
@@ -94,6 +97,8 @@ describe('Quote page', () => {
     stubQuotesResponse(quotes)
     return loadQuotePage(reference)
   }
+
+  const deleteQuoteButtonName = 'Delete quote'
 
   it('renders the page title and heading', async () => {
     const document = await loadQuotePageWithQuotes(singleQuoteFixture)
@@ -659,22 +664,45 @@ describe('Quote page', () => {
     const document = await loadQuotePageWithQuotes(singleQuoteFixture)
 
     expect(
-      getByRole(document, 'button', { name: 'Delete quote' })
+      getByRole(document, 'button', { name: deleteQuoteButtonName })
     ).toHaveAttribute('href', '/quote/NRL-000001/delete')
   })
 
-  it('explains why an ineligible quote cannot be deleted', async () => {
+  it('explains why a quote created with an unapproved address cannot be deleted', async () => {
     const document = await loadQuotePageWithQuotes(
       ineligibleQuoteFixture,
       'NRL-000003'
     )
 
     expect(
-      queryByRole(document, 'button', { name: 'Delete quote' })
+      queryByRole(document, 'button', { name: deleteQuoteButtonName })
+    ).not.toBeInTheDocument()
+    expect(document.body).toHaveTextContent(deleteBlockedByApprovedEmailText)
+  })
+
+  it('gives the commitment certificate as the reason when the backend keeps a quote that has one', async () => {
+    const document = await loadQuotePageWithQuotes(
+      committedQuoteFixture,
+      committedQuoteFixture[0].reference
+    )
+
+    expect(
+      queryByRole(document, 'button', { name: deleteQuoteButtonName })
     ).not.toBeInTheDocument()
     expect(document.body).toHaveTextContent(
-      'This quote cannot be deleted because it was not created with an approved internal email address.'
+      deleteBlockedByCommitmentCertificateText
     )
+  })
+
+  it('renders a delete button for a quote with a commitment certificate when the backend does not keep it', async () => {
+    const document = await loadQuotePageWithQuotes(
+      [quoteWithRequestToUseFixture],
+      quoteWithRequestToUseFixture.reference
+    )
+
+    expect(
+      getByRole(document, 'button', { name: deleteQuoteButtonName })
+    ).toHaveAttribute('href', '/quote/NRL-000001/delete')
   })
 
   it('renders the email delivery section with type, status, retry count, send date and Notify link', async () => {

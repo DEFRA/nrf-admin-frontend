@@ -1,9 +1,20 @@
 import Joi from 'joi'
 
 import { statusCodes } from '#/server/common/constants/status-codes.js'
+import { deleteBlockReasons } from '#/server/common/helpers/can-delete-quote.js'
 import { deleteQuote } from './delete-quote.js'
 import { getQuote } from '../get-quote.js'
 import { referenceParamSchema } from './schemas.js'
+
+/**
+ * The list page's banner for a quote this app refuses to delete.
+ * @param {import('#/server/common/helpers/can-delete-quote.js').DeleteBlockReason | undefined} reason - why the quote cannot be deleted; undefined when it is unknown
+ * @returns {string} the banner's notification key
+ */
+const blockedNotification = (reason) =>
+  reason === deleteBlockReasons.commitmentCertificate
+    ? 'quote-delete-committed'
+    : 'quote-delete-not-eligible'
 
 export const deleteQuoteController = {
   options: {
@@ -15,9 +26,8 @@ export const deleteQuoteController = {
   async handler(request, h) {
     const { reference } = request.params
 
-    // Eligibility is this app's check now the backend no longer gates the
-    // endpoint — verify before deleting, so a direct POST cannot bypass the
-    // confirmation page's guard. A quote we cannot fetch fails safe.
+    // Checked again before anything is sent, so a direct POST cannot bypass
+    // the confirmation page's guard. A quote we cannot fetch fails safe.
     const fetched = await getQuote(reference)
     if (fetched.errorMessage) {
       return h
@@ -26,7 +36,9 @@ export const deleteQuoteController = {
     }
     if (fetched.quote === null || !fetched.quote.deleteEligible) {
       return h
-        .redirect('/?notification=quote-delete-not-eligible')
+        .redirect(
+          `/?notification=${blockedNotification(fetched.quote?.deleteBlockReason)}`
+        )
         .code(statusCodes.redirectAfterPost)
     }
 
@@ -35,6 +47,13 @@ export const deleteQuoteController = {
     if (result.statusCode === statusCodes.forbidden) {
       return h
         .redirect('/?notification=quote-delete-not-eligible')
+        .code(statusCodes.redirectAfterPost)
+    }
+
+    // The quote was given a commitment certificate since it was read
+    if (result.statusCode === statusCodes.conflict) {
+      return h
+        .redirect('/?notification=quote-delete-committed')
         .code(statusCodes.redirectAfterPost)
     }
 

@@ -2,6 +2,28 @@ import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { deleteQuotes } from './bulk-delete-quote.js'
 import { referencesPayloadSchema } from './schemas.js'
 
+/**
+ * The list page's banner for a bulk delete that deleted nothing: the rule that
+ * refused every quote when one did, a banner that names neither rule when
+ * commitment certificates and the approved-address rule each refused some,
+ * and a failure otherwise.
+ * @param {import('./bulk-delete-quote.js').BulkDeleteOutcome} outcome - what the bulk delete reports
+ * @returns {string} the banner's notification key
+ */
+const nothingDeletedNotification = ({ notEligible, failed, committed }) => {
+  if (notEligible !== failed) {
+    return 'quotes-delete-failed'
+  }
+
+  if (committed === 0) {
+    return 'quotes-delete-not-eligible'
+  }
+
+  return committed === failed
+    ? 'quotes-delete-committed'
+    : 'quotes-delete-blocked'
+}
+
 export const bulkDeleteController = {
   options: {
     validate: {
@@ -10,25 +32,18 @@ export const bulkDeleteController = {
   },
   async handler(request, h) {
     const references = request.payload.references
-    const { deleted, failed, notEligible } = await deleteQuotes(references)
+    const outcome = await deleteQuotes(references)
 
-    if (deleted === 0) {
-      // Every failure being a 403 means the backend's eligibility check — not
-      // a server fault — refused the quotes, so show the eligibility banner
-      const notification =
-        notEligible === failed
-          ? 'quotes-delete-not-eligible'
-          : 'quotes-delete-failed'
-
+    if (outcome.deleted === 0) {
       return h
-        .redirect(`/?notification=${notification}`)
+        .redirect(`/?notification=${nothingDeletedNotification(outcome)}`)
         .code(statusCodes.redirectAfterPost)
     }
 
-    if (failed > 0) {
+    if (outcome.failed > 0) {
       return h
         .redirect(
-          `/?notification=quotes-delete-partial&deletedCount=${deleted}&totalCount=${references.length}`
+          `/?notification=quotes-delete-partial&deletedCount=${outcome.deleted}&totalCount=${references.length}`
         )
         .code(statusCodes.redirectAfterPost)
     }

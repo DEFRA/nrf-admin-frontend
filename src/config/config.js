@@ -281,7 +281,7 @@ export const config = convict({
   },
   quoteDelete: {
     eligibleEmailPatterns: {
-      doc: 'Comma-separated email addresses or @domain suffixes whose quotes may be deleted when cdpEnvironment is prod (from cdp-app-config). An empty list in prod disables deletion entirely; other environments ignore it. Eligibility is enforced by this app, not the backend',
+      doc: 'Comma-separated email addresses or @domain suffixes whose quotes may be deleted when cdpEnvironment is prod (from cdp-app-config). An empty list in prod disables deletion entirely; other environments ignore it. This rule is enforced by this app; the backend has its own for quotes with a commitment certificate',
       format: Array,
       default: [],
       env: 'QUOTE_DELETE_ELIGIBLE_EMAIL_PATTERNS'

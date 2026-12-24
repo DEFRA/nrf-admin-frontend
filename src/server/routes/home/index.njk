@@ -15,6 +15,11 @@
       role: 'alert',
       text: 'This quote cannot be deleted because it was not created with an approved internal email address.'
     }) }}
+  {% elif notification == 'quote-delete-committed' %}
+    {{ govukNotificationBanner({
+      role: 'alert',
+      text: 'This quote cannot be deleted because it has a commitment certificate.'
+    }) }}
   {% elif notification == 'quote-delete-error' %}
     {{ govukNotificationBanner({
       role: 'alert',
@@ -43,6 +48,16 @@
     {{ govukNotificationBanner({
       role: 'alert',
       text: 'No quotes were deleted because they were not created with an approved internal email address.'
+    }) }}
+  {% elif notification == 'quotes-delete-committed' %}
+    {{ govukNotificationBanner({
+      role: 'alert',
+      text: 'No quotes were deleted because they have commitment certificates.'
+    }) }}
+  {% elif notification == 'quotes-delete-blocked' %}
+    {{ govukNotificationBanner({
+      role: 'alert',
+      text: 'No quotes were deleted because none of the selected quotes can be deleted.'
     }) }}
   {% elif notification == 'quotes-bulk-none-selected' %}
     {{ govukNotificationBanner({

@@ -134,8 +134,8 @@ export const multipleQuotesFixture = [
 ]
 
 // A quote created with an address outside the approved delete list. The
-// backend always reports deleteEligible true (NRF2-1343) — the admin app's
-// own email check decides it is not deletable.
+// backend reports deleteEligible true — the admin app's own approved-address
+// rule decides it is not deletable.
 export const ineligibleQuoteFixture = [
   {
     ...singleQuoteFixture[0],
@@ -146,6 +146,17 @@ export const ineligibleQuoteFixture = [
     }
   }
 ]
+
+// What the admin pages say about a quote that cannot be deleted
+export const deleteBlockedByApprovedEmailText =
+  'This quote cannot be deleted because it was not created with an approved internal email address.'
+export const deleteBlockedByCommitmentCertificateText =
+  'This quote cannot be deleted because it has a commitment certificate.'
+
+// What the quotes list says when a bulk delete could delete nothing because
+// every selected quote has a commitment certificate
+export const bulkDeleteBlockedByCommitmentCertificateText =
+  'No quotes were deleted because they have commitment certificates.'
 
 // Shape the quote API will return once the levy breakdown fields (units,
 // base charge price per unit, rounded price, inflation rate) are plumbed
@@ -250,6 +261,17 @@ export const quoteWithRequestToUseFixture = {
   commitmentCertificateCreatedAt: '2026-10-02T09:00:00.000Z',
   ...requestToUseAnswers
 }
+
+// A quote with a commitment certificate that the backend keeps where
+// committed quotes are protected, which it says by reporting deleteEligible
+// false. Its address is approved, so only the certificate stops its deletion.
+export const committedQuoteFixture = [
+  {
+    ...quoteWithRequestToUseFixture,
+    reference: 'NRL-000004',
+    deleteEligible: false
+  }
+]
 
 // singleQuoteFixture with a nitrogen total big enough for a thousands separator
 const [largeImpactEdp] = singleQuoteFixture[0].edps

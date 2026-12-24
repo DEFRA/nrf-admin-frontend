@@ -210,6 +210,10 @@
             href: "/quote/" + quote.reference + "/delete",
             classes: "govuk-button--warning"
           }) }}
+        {% elif quote.deleteBlockReason == deleteBlockReasons.commitmentCertificate %}
+          {{ govukInsetText({
+            text: "This quote cannot be deleted because it has a commitment certificate."
+          }) }}
         {% else %}
           {{ govukInsetText({
             text: "This quote cannot be deleted because it was not created with an approved internal email address."

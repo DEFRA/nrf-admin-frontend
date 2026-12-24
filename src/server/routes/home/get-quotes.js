@@ -1,14 +1,20 @@
 import { getRequestFromBackend } from '#/server/common/services/nrf-backend.js'
 import { createLogger } from '#/server/common/helpers/logging/logger.js'
 import { emailStatusTag } from '#/server/common/helpers/email-status-tag.js'
-import { canDeleteQuote } from '#/server/common/helpers/can-delete-quote.js'
-import { config } from '#/config/config.js'
+import { getDeleteEligibility } from '#/server/common/helpers/can-delete-quote.js'
 
 const logger = createLogger()
 
+/**
+ * Adds to each quote what the admin pages show beside it, and whether it can
+ * be deleted.
+ * @param {import('#/server/common/types/quote.js').Quote[]} quotes - as the backend returns them
+ * @returns {import('#/server/common/types/quote.js').QuoteWithDeleteEligibility[]}
+ */
 const transformQuotes = (quotes) =>
   quotes.map((quote) => ({
     ...quote,
+    ...getDeleteEligibility(quote),
     boundary: {
       userInputType: quote.boundary.userInputType,
       filename: quote.boundary.filename
@@ -19,16 +25,11 @@ const transformQuotes = (quotes) =>
         quote.email?.notifySendStatus,
         quote.email?.emailType
       )
-    },
-    deleteEligible: canDeleteQuote({
-      email: quote.email?.address,
-      patterns: config.get('quoteDelete.eligibleEmailPatterns'),
-      isProd: config.get('cdpEnvironment') === 'prod'
-    })
+    }
   }))
 
 /**
- * @returns {Promise<{ quotes: Array<import('#/server/common/types/quote.js').Quote & { deleteEligible: boolean }> } | { errorMessage: string }>}
+ * @returns {Promise<{ quotes: ReturnType<typeof transformQuotes> } | { errorMessage: string }>}
  */
 export async function getQuotes() {
   try {

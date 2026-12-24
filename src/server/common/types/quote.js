@@ -105,6 +105,7 @@
  * @property {string} reference
  * @property {string} createdAt
  * @property {string | null} commitmentCertificateCreatedAt
+ * @property {boolean} [deleteEligible] - false when the backend keeps the quote because it has a commitment certificate; true, or absent, when it does not
  * @property {string | null} planningType
  * @property {number | null} housingUnits
  * @property {string[]} [lpaNames] - the local planning authorities the boundary overlaps, distinct and sorted; empty when not recorded
@@ -117,6 +118,11 @@
  * @property {Address | null} [address]
  * @property {Amendment | null} [amendment]
  * @property {Edp[]} edps
+ */
+
+/**
+ * A quote from the list with what the admin pages worked out about deleting it.
+ * @typedef {Quote & import('#/server/common/helpers/can-delete-quote.js').DeleteEligibility} QuoteWithDeleteEligibility
  */
 
 export {}
