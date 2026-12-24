@@ -5,10 +5,15 @@ import { setupTestServer } from '#/test-utils/setup-test-server.js'
 import { setupMswServer } from '#/test-utils/setup-msw-server.js'
 import { loadPage, authenticatedRequest } from '#/test-utils/load-page.js'
 import {
+  columnHeadingTexts,
+  firstRowCellTexts
+} from '#/test-utils/table-cell-texts.js'
+import {
   singleQuoteFixture,
   multipleQuotesFixture,
   ineligibleQuoteFixture,
   quoteWithRequestToUseFixture,
+  ineligibleQuoteCompletedByApprovedUserFixture,
   certificateCreatedAt,
   requestToUseCertificateCreatedText,
   agentApplicantTypeText,
@@ -37,21 +42,9 @@ const stubQuotesResponse = (quotes) =>
   mswServer.use(http.get(quotesEndpoint, () => HttpResponse.json(quotes)))
 
 const problemBannerTitle = 'There is a problem'
-
-/**
- * The first row's cell text keyed by column heading.
- * @param {HTMLElement} table
- * @returns {Record<string, string>}
- */
-const rowCellText = (table) => {
-  const headings = getAllByRole(table, 'columnheader').map((heading) =>
-    heading.textContent.trim()
-  )
-  const cells = getAllByRole(getAllByRole(table, 'row')[1], 'cell')
-  return Object.fromEntries(
-    headings.map((heading, index) => [heading, cells[index].textContent.trim()])
-  )
-}
+const unsorted = 'none'
+const certificateCreatedHeading = 'Certificate created'
+const applicantTypeHeading = 'Applicant type'
 
 describe('Home page', () => {
   const getServer = setupTestServer()
@@ -105,20 +98,20 @@ describe('Home page', () => {
     const table = await loadHomeTable(ineligibleQuoteFixture)
 
     expect(table).toHaveAttribute('data-module', 'moj-sortable-table')
+    const sortStates = getAllByRole(table, 'columnheader').map((heading) =>
+      heading.getAttribute('aria-sort')
+    )
     expect(
-      getAllByRole(table, 'columnheader').map((heading) => [
-        heading.textContent.trim(),
-        heading.getAttribute('aria-sort')
-      ])
+      columnHeadingTexts(table).map((text, index) => [text, sortStates[index]])
     ).toEqual([
       ['Quote created', 'descending'],
-      ['Certificate created', 'none'],
-      ['Reference', 'none'],
-      ['Housing units', 'none'],
-      ['Email', 'none'],
-      ['Amendment', 'none'],
-      ['Organisation', 'none'],
-      ['Applicant type', 'none']
+      [certificateCreatedHeading, unsorted],
+      ['Reference', unsorted],
+      ['Housing units', unsorted],
+      ['Email', unsorted],
+      ['Amendment', unsorted],
+      ['Organisation', unsorted],
+      [applicantTypeHeading, unsorted]
     ])
   })
 
@@ -127,12 +120,12 @@ describe('Home page', () => {
       quoteWithRequestToUseFixture
     const table = await loadHomeTable([quoteWithRequestToUseFixture])
 
-    expect(rowCellText(table)).toMatchObject({
-      'Certificate created': requestToUseCertificateCreatedText,
+    expect(firstRowCellTexts(table)).toMatchObject({
+      [certificateCreatedHeading]: requestToUseCertificateCreatedText,
       Email: user.email,
       Amendment: 'Yes',
       Organisation: organisation.name,
-      'Applicant type': agentApplicantTypeText
+      [applicantTypeHeading]: agentApplicantTypeText
     })
     expect(
       getByRole(table, 'cell', { name: requestToUseCertificateCreatedText })
@@ -143,12 +136,12 @@ describe('Home page', () => {
     const [quote] = singleQuoteFixture
     const table = await loadHomeTable(singleQuoteFixture)
 
-    expect(rowCellText(table)).toMatchObject({
-      'Certificate created': '',
+    expect(firstRowCellTexts(table)).toMatchObject({
+      [certificateCreatedHeading]: '',
       Email: quote.email.address,
       Amendment: '',
       Organisation: '',
-      'Applicant type': ''
+      [applicantTypeHeading]: ''
     })
   })
 
@@ -158,7 +151,7 @@ describe('Home page', () => {
       { ...quote, commitmentCertificateCreatedAt: certificateCreatedAt }
     ])
 
-    expect(rowCellText(table).Email).toBe(quote.email.address)
+    expect(firstRowCellTexts(table).Email).toBe(quote.email.address)
   })
 
   it('shows an individual with no organisation', async () => {
@@ -166,9 +159,9 @@ describe('Home page', () => {
       { ...quoteWithRequestToUseFixture, organisation: null }
     ])
 
-    expect(rowCellText(table)).toMatchObject({
+    expect(firstRowCellTexts(table)).toMatchObject({
       Organisation: '',
-      'Applicant type': individualApplicantTypeText
+      [applicantTypeHeading]: individualApplicantTypeText
     })
   })
 
@@ -193,7 +186,7 @@ describe('Home page', () => {
     const [quote] = singleQuoteFixture
     const table = await loadHomeTable([{ ...quote, housingUnits: null }])
 
-    expect(rowCellText(table)['Housing units']).toBe('')
+    expect(firstRowCellTexts(table)['Housing units']).toBe('')
   })
 
   it('renders error message when backend call fails', async () => {
@@ -319,6 +312,28 @@ describe('Home page', () => {
     expect(
       getByRole(table, 'checkbox', { name: 'Select quote NRL-000001' })
     ).toBeInTheDocument()
+  })
+
+  it('offers to delete a quote created with an approved email, even when a Defra ID user with another email completed it', async () => {
+    const { reference, user } = quoteWithRequestToUseFixture
+    const table = await loadHomeTable([quoteWithRequestToUseFixture])
+
+    expect(firstRowCellTexts(table).Email).toBe(user.email)
+    expect(
+      getByRole(table, 'checkbox', { name: `Select quote ${reference}` })
+    ).toBeInTheDocument()
+  })
+
+  it('does not offer to delete a quote created with an unapproved email, even when a Defra ID user with an approved email completed it', async () => {
+    const { reference, user } = ineligibleQuoteCompletedByApprovedUserFixture
+    const table = await loadHomeTable([
+      ineligibleQuoteCompletedByApprovedUserFixture
+    ])
+
+    expect(firstRowCellTexts(table).Email).toBe(user.email)
+    expect(
+      queryByRole(table, 'checkbox', { name: `Select quote ${reference}` })
+    ).not.toBeInTheDocument()
   })
 
   it('wraps the table in a bulk delete form when any quote is eligible', async () => {

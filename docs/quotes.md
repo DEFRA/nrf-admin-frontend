@@ -17,15 +17,20 @@ Both quote pages are read-only views of nrf-backend. Each one calls `GET /quotes
 
 The page heading is "Quotes". It shows one table of every quote. There is no search, filter or paging.
 
-| Column                    | What it shows                                                                                                      |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Date submitted            | When the quote was created                                                                                         |
-| Reference                 | The quote reference, linked to the quote detail page                                                               |
-| Planning application type | The type as the backend stores it, for example `outline-planning-permission`                                       |
-| Red line boundary         | How the boundary was entered: `upload`, with the filename shown on hover, or the input type itself, such as `draw` |
-| Housing units             | The number of housing units in the quote                                                                           |
-| Email                     | The email address the quote was created with                                                                       |
-| Analytics disabled        | "Yes" or "No"                                                                                                      |
+| Column              | What it shows                                                                                                                                                    |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Quote created       | When the quote was created                                                                                                                                       |
+| Certificate created | When the commitment certificate was created, or blank                                                                                                            |
+| Reference           | The quote reference, linked to the quote detail page                                                                                                             |
+| Housing units       | The number of housing units in the quote, with a comma between the thousands, or blank                                                                           |
+| Email               | Once a commitment certificate is created, the Defra ID email of the user who completed request to use. Before that, the email address the quote was created with |
+| Amendment           | "Yes" or "No", once request to use is completed                                                                                                                  |
+| Organisation        | The organisation the user completed request to use for, or blank for an individual                                                                               |
+| Applicant type      | "Agent", "Employee" or "Individual", once request to use is completed                                                                                            |
+
+Each column heading is a button that sorts the table by that column, and pressing it again reverses the order. Dates sort by date and housing units by number. The table starts sorted by Quote created, newest first. Sorting happens in the browser, using the MOJ sortable table component.
+
+The Email column can show a different address from the one the quote was created with. Whether a quote can be deleted always depends on the address it was created with (see [Who can delete a quote](#who-can-delete-a-quote)), which is also the address the bulk delete confirmation page shows.
 
 When there are no quotes the page says "No quotes have been added yet". If the backend call fails, an error summary replaces the table with "An error occurred getting quotes".
 

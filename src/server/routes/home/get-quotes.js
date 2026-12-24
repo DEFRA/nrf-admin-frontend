@@ -21,6 +21,10 @@ const logger = createLogger()
  */
 
 /**
+ * @typedef {Quote & QuoteTableColumns & { deleteEligible: boolean }} QuoteTableRow
+ */
+
+/**
  * The quotes table columns that change once request to use is completed.
  * @param {Quote} quote - the quote as the backend returns it
  * @returns {QuoteTableColumns}
@@ -40,7 +44,7 @@ const requestToUseColumns = ({
 
 /**
  * @param {Quote[]} quotes - the quotes as the backend returns them
- * @returns {Array<Quote & QuoteTableColumns & { deleteEligible: boolean }>}
+ * @returns {QuoteTableRow[]}
  */
 const transformQuotes = (quotes) =>
   quotes.map((quote) => ({
@@ -61,7 +65,7 @@ const transformQuotes = (quotes) =>
   }))
 
 /**
- * @returns {Promise<{ quotes: Array<Quote & QuoteTableColumns & { deleteEligible: boolean }> } | { errorMessage: string }>}
+ * @returns {Promise<{ quotes: QuoteTableRow[] } | { errorMessage: string }>}
  */
 export async function getQuotes() {
   try {

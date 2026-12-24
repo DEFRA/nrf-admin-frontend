@@ -7,7 +7,8 @@ import { loadPage, authenticatedRequest } from '#/test-utils/load-page.js'
 import {
   singleQuoteFixture,
   multipleQuotesFixture,
-  ineligibleQuoteFixture
+  ineligibleQuoteFixture,
+  ineligibleQuoteCompletedByApprovedUserFixture
 } from '#/test-utils/fixtures/quotes.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { config } from '#/config/config.js'
@@ -137,6 +138,24 @@ describe('Bulk delete quotes confirmation page', () => {
       method: 'POST',
       url: bulkDeleteUrl,
       payload: { references: ['NRL-000003'] },
+      auth: authenticatedRequest
+    })
+
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe(
+      '/?notification=quotes-delete-not-eligible'
+    )
+  })
+
+  it('deletes nothing for a quote created with an unapproved email, even when a Defra ID user with an approved email completed it', async () => {
+    stubQuotes([ineligibleQuoteCompletedByApprovedUserFixture])
+
+    const response = await getServer().inject({
+      method: 'POST',
+      url: bulkDeleteUrl,
+      payload: {
+        references: [ineligibleQuoteCompletedByApprovedUserFixture.reference]
+      },
       auth: authenticatedRequest
     })
 

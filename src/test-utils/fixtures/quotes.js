@@ -370,3 +370,31 @@ export const individualApplicantTypeText = 'Individual'
 
 // How the quotes table shows quoteWithRequestToUseFixture's certificate date
 export const requestToUseCertificateCreatedText = '2 Oct 2026 at 09:00'
+
+// A quote created with an address outside the approved delete list, whose
+// request to use was completed by a Defra ID user with an approved address
+export const ineligibleQuoteCompletedByApprovedUserFixture = {
+  ...quoteWithRequestToUseFixture,
+  reference: ineligibleQuoteFixture[0].reference,
+  email: ineligibleQuoteFixture[0].email,
+  user: {
+    ...requestToUseAnswers.user,
+    email: singleQuoteFixture[0].email.address
+  }
+}
+
+// Two quotes whose dates and housing units sort in a different order as the
+// table shows them than as values. NRL-000001 is the older quote, with fewer
+// housing units and the later certificate
+export const quotesToSortFixture = [
+  {
+    ...singleQuoteFixture[0],
+    housingUnits: 5,
+    commitmentCertificateCreatedAt: '2026-11-15T09:00:00.000Z'
+  },
+  {
+    ...multipleQuotesFixture[0],
+    housingUnits: housingUnitsInThousands,
+    commitmentCertificateCreatedAt: '2026-05-02T09:00:00.000Z'
+  }
+]
