@@ -417,6 +417,7 @@ export const quoteNotDeletableText =
   'This quote cannot be deleted because neither its original email nor its certificate email is an approved internal address.'
 
 // Column headings and the select all checkbox's label in the quotes table
-export const housingUnitsHeading = 'Housing units'
+export const unitsHeading = 'Units'
 export const certificateCreatedHeading = 'Certificate created'
 export const selectAllQuotesLabel = 'Select all eligible quotes'
+export const quoteCreatedLabel = 'Quote created'

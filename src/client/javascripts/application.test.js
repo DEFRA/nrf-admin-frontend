@@ -1,19 +1,16 @@
 // @vitest-environment jsdom
 import { getAllByRole, getByRole } from '@testing-library/dom'
-import { http, HttpResponse } from 'msw'
+import userEvent from '@testing-library/user-event'
 import { vi } from 'vitest'
 import { setupTestServer } from '#/test-utils/setup-test-server.js'
 import { setupMswServer } from '#/test-utils/setup-msw-server.js'
-import { loadPage, authenticatedRequest } from '#/test-utils/load-page.js'
+import { showHomePage } from '#/test-utils/show-home-page.js'
 import {
   quotesToSortFixture,
-  housingUnitsHeading,
+  unitsHeading,
   certificateCreatedHeading,
   selectAllQuotesLabel
 } from '#/test-utils/fixtures/quotes.js'
-import { config } from '#/config/config.js'
-
-const quotesEndpoint = `${config.get('backend.apiUrl')}/quotes`
 
 const mswServer = setupMswServer()
 
@@ -25,30 +22,21 @@ const quoteReferences = () =>
     .map((row) => getByRole(row, 'link').textContent)
 
 const sortBy = (heading) =>
-  getByRole(document.body, 'button', { name: heading }).click()
+  userEvent.click(getByRole(document.body, 'button', { name: heading }))
 
 describe('Quotes table sorting', () => {
   const getServer = setupTestServer()
 
-  // Puts the quotes table, as the home page renders it, on the page and runs
-  // the client script over it
+  // Runs the client script over the home page as the server renders it
   beforeEach(async () => {
-    mswServer.use(
-      http.get(quotesEndpoint, () => HttpResponse.json(quotesToSortFixture))
-    )
-    const homePage = await loadPage({
-      requestUrl: '/',
+    await showHomePage({
       server: getServer(),
-      auth: authenticatedRequest
+      mswServer,
+      quotes: quotesToSortFixture
     })
-    document.body.innerHTML = getByRole(homePage, 'table').outerHTML
     document.body.classList.add('govuk-frontend-supported')
     vi.resetModules()
     await import('./application.js')
-  })
-
-  afterEach(() => {
-    document.body.innerHTML = ''
   })
 
   it('sorts the quotes newest first, with the checkbox column present', () => {
@@ -63,8 +51,8 @@ describe('Quotes table sorting', () => {
     ])
   })
 
-  it('sorts by housing units, fewest first', () => {
-    sortBy(housingUnitsHeading)
+  it('sorts by housing units, fewest first', async () => {
+    await sortBy(unitsHeading)
 
     expect(quoteReferences()).toEqual([
       olderQuote.reference,
@@ -72,9 +60,9 @@ describe('Quotes table sorting', () => {
     ])
   })
 
-  it('sorts by certificate created, earliest first', () => {
-    sortBy(housingUnitsHeading)
-    sortBy(certificateCreatedHeading)
+  it('sorts by certificate created, earliest first', async () => {
+    await sortBy(unitsHeading)
+    await sortBy(certificateCreatedHeading)
 
     expect(quoteReferences()).toEqual([
       newerQuote.reference,

@@ -22,10 +22,10 @@ The page heading is "Quotes". It shows one table of every quote. There is no sea
 | Quote created       | When the quote was created                                                             |
 | Certificate created | When the commitment certificate was created, or blank                                  |
 | Reference           | The quote reference, linked to the quote detail page                                   |
-| Housing units       | The number of housing units in the quote, with a comma between the thousands, or blank |
+| Units               | The number of housing units in the quote, with a comma between the thousands, or blank |
 | Amendment           | "Yes" or "No", once request to use is completed                                        |
 | Organisation        | The organisation the user completed request to use for, or blank for an individual     |
-| Applicant type      | "Agent", "Employee" or "Individual", once request to use is completed                  |
+| User type           | "Agent", "Employee" or "Individual", once request to use is completed                  |
 | Original email      | The email address the quote was created with                                           |
 | Certificate email   | The Defra ID email of the user who created the commitment certificate, or blank        |
 

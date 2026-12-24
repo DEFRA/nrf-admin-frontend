@@ -12,10 +12,11 @@ import {
   singleQuoteFixture,
   multipleQuotesFixture,
   ineligibleQuoteFixture,
+  quoteCreatedLabel,
   quoteWithRequestToUseFixture,
   customerQuoteCompletedByApprovedUserFixture,
   quoteWithOnlyCustomerEmailsFixture,
-  housingUnitsHeading,
+  unitsHeading,
   certificateCreatedHeading,
   selectAllQuotesLabel,
   originalEmailLabel,
@@ -49,7 +50,7 @@ const stubQuotesResponse = (quotes) =>
 
 const problemBannerTitle = 'There is a problem'
 const unsorted = 'none'
-const applicantTypeHeading = 'Applicant type'
+const userTypeHeading = 'User type'
 
 describe('Home page', () => {
   const getServer = setupTestServer()
@@ -109,13 +110,13 @@ describe('Home page', () => {
     expect(
       columnHeadingTexts(table).map((text, index) => [text, sortStates[index]])
     ).toEqual([
-      ['Quote created', 'descending'],
+      [quoteCreatedLabel, 'descending'],
       [certificateCreatedHeading, unsorted],
       ['Reference', unsorted],
-      [housingUnitsHeading, unsorted],
+      [unitsHeading, unsorted],
       ['Amendment', unsorted],
       ['Organisation', unsorted],
-      [applicantTypeHeading, unsorted],
+      [userTypeHeading, unsorted],
       [originalEmailLabel, unsorted],
       [certificateEmailLabel, unsorted]
     ])
@@ -132,7 +133,7 @@ describe('Home page', () => {
       [certificateEmailLabel]: user.email,
       Amendment: 'Yes',
       Organisation: organisation.name,
-      [applicantTypeHeading]: agentApplicantTypeText
+      [userTypeHeading]: agentApplicantTypeText
     })
     expect(
       getByRole(table, 'cell', { name: requestToUseCertificateCreatedText })
@@ -149,7 +150,7 @@ describe('Home page', () => {
       [certificateEmailLabel]: '',
       Amendment: '',
       Organisation: '',
-      [applicantTypeHeading]: ''
+      [userTypeHeading]: ''
     })
   })
 
@@ -160,7 +161,7 @@ describe('Home page', () => {
 
     expect(firstRowCellTexts(table)).toMatchObject({
       Organisation: '',
-      [applicantTypeHeading]: individualApplicantTypeText
+      [userTypeHeading]: individualApplicantTypeText
     })
   })
 
@@ -185,7 +186,7 @@ describe('Home page', () => {
     const [quote] = singleQuoteFixture
     const table = await loadHomeTable([{ ...quote, housingUnits: null }])
 
-    expect(firstRowCellTexts(table)[housingUnitsHeading]).toBe('')
+    expect(firstRowCellTexts(table)[unitsHeading]).toBe('')
   })
 
   it('renders error message when backend call fails', async () => {

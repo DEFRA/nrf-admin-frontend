@@ -30,6 +30,7 @@ import {
   quoteWithCertificateEmailFixture,
   requestToUseAddressHtml,
   ineligibleQuoteFixture,
+  quoteCreatedLabel,
   quoteNotDeletableText,
   LPA_BROADLAND,
   LPA_NORTH_NORFOLK,
@@ -166,7 +167,7 @@ describe('Quote page', () => {
     const document = await loadQuotePageWithQuotes(singleQuoteFixture)
 
     const panel = within(document.getElementById('details-and-dates'))
-    expect(panel.getByText('Quote created')).toBeInTheDocument()
+    expect(panel.getByText(quoteCreatedLabel)).toBeInTheDocument()
     expect(document.body).toHaveTextContent('23 Mar 2026 at 00:00')
     expect(panel.getByText(fullPlanningPermissionText)).toBeInTheDocument()
     expect(document.body).toHaveTextContent('Commitment certificate')
