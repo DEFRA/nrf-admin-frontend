@@ -5,7 +5,12 @@ import { vi } from 'vitest'
 import { setupTestServer } from '#/test-utils/setup-test-server.js'
 import { setupMswServer } from '#/test-utils/setup-msw-server.js'
 import { loadPage, authenticatedRequest } from '#/test-utils/load-page.js'
-import { quotesToSortFixture } from '#/test-utils/fixtures/quotes.js'
+import {
+  quotesToSortFixture,
+  housingUnitsHeading,
+  certificateCreatedHeading,
+  selectAllQuotesLabel
+} from '#/test-utils/fixtures/quotes.js'
 import { config } from '#/config/config.js'
 
 const quotesEndpoint = `${config.get('backend.apiUrl')}/quotes`
@@ -49,7 +54,7 @@ describe('Quotes table sorting', () => {
   it('sorts the quotes newest first, with the checkbox column present', () => {
     expect(
       getByRole(document.body, 'checkbox', {
-        name: 'Select all eligible quotes'
+        name: selectAllQuotesLabel
       })
     ).toBeInTheDocument()
     expect(quoteReferences()).toEqual([
@@ -59,7 +64,7 @@ describe('Quotes table sorting', () => {
   })
 
   it('sorts by housing units, fewest first', () => {
-    sortBy('Housing units')
+    sortBy(housingUnitsHeading)
 
     expect(quoteReferences()).toEqual([
       olderQuote.reference,
@@ -68,8 +73,8 @@ describe('Quotes table sorting', () => {
   })
 
   it('sorts by certificate created, earliest first', () => {
-    sortBy('Housing units')
-    sortBy('Certificate created')
+    sortBy(housingUnitsHeading)
+    sortBy(certificateCreatedHeading)
 
     expect(quoteReferences()).toEqual([
       newerQuote.reference,

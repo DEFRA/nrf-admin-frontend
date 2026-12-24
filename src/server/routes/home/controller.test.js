@@ -13,8 +13,14 @@ import {
   multipleQuotesFixture,
   ineligibleQuoteFixture,
   quoteWithRequestToUseFixture,
-  ineligibleQuoteCompletedByApprovedUserFixture,
-  certificateCreatedAt,
+  customerQuoteCompletedByApprovedUserFixture,
+  quoteWithOnlyCustomerEmailsFixture,
+  housingUnitsHeading,
+  certificateCreatedHeading,
+  selectAllQuotesLabel,
+  originalEmailLabel,
+  certificateEmailLabel,
+  quoteNotDeletableText,
   requestToUseCertificateCreatedText,
   agentApplicantTypeText,
   individualApplicantTypeText,
@@ -43,7 +49,6 @@ const stubQuotesResponse = (quotes) =>
 
 const problemBannerTitle = 'There is a problem'
 const unsorted = 'none'
-const certificateCreatedHeading = 'Certificate created'
 const applicantTypeHeading = 'Applicant type'
 
 describe('Home page', () => {
@@ -107,22 +112,24 @@ describe('Home page', () => {
       ['Quote created', 'descending'],
       [certificateCreatedHeading, unsorted],
       ['Reference', unsorted],
-      ['Housing units', unsorted],
-      ['Email', unsorted],
+      [housingUnitsHeading, unsorted],
       ['Amendment', unsorted],
       ['Organisation', unsorted],
-      [applicantTypeHeading, unsorted]
+      [applicantTypeHeading, unsorted],
+      [originalEmailLabel, unsorted],
+      [certificateEmailLabel, unsorted]
     ])
   })
 
-  it('shows the certificate date, Defra ID email and request to use answers once a certificate is created', async () => {
-    const { user, organisation, commitmentCertificateCreatedAt } =
+  it('shows the certificate date, both emails and request to use answers once a certificate is created', async () => {
+    const { email, user, organisation, commitmentCertificateCreatedAt } =
       quoteWithRequestToUseFixture
     const table = await loadHomeTable([quoteWithRequestToUseFixture])
 
     expect(firstRowCellTexts(table)).toMatchObject({
       [certificateCreatedHeading]: requestToUseCertificateCreatedText,
-      Email: user.email,
+      [originalEmailLabel]: email.address,
+      [certificateEmailLabel]: user.email,
       Amendment: 'Yes',
       Organisation: organisation.name,
       [applicantTypeHeading]: agentApplicantTypeText
@@ -132,26 +139,18 @@ describe('Home page', () => {
     ).toHaveAttribute('data-sort-value', commitmentCertificateCreatedAt)
   })
 
-  it('shows the quote email and leaves the request to use columns blank before a certificate is created', async () => {
+  it('shows the original email and leaves the request to use columns blank before a certificate is created', async () => {
     const [quote] = singleQuoteFixture
     const table = await loadHomeTable(singleQuoteFixture)
 
     expect(firstRowCellTexts(table)).toMatchObject({
       [certificateCreatedHeading]: '',
-      Email: quote.email.address,
+      [originalEmailLabel]: quote.email.address,
+      [certificateEmailLabel]: '',
       Amendment: '',
       Organisation: '',
       [applicantTypeHeading]: ''
     })
-  })
-
-  it('shows the quote email for a certificate created before request to use details were saved', async () => {
-    const [quote] = singleQuoteFixture
-    const table = await loadHomeTable([
-      { ...quote, commitmentCertificateCreatedAt: certificateCreatedAt }
-    ])
-
-    expect(firstRowCellTexts(table).Email).toBe(quote.email.address)
   })
 
   it('shows an individual with no organisation', async () => {
@@ -186,7 +185,7 @@ describe('Home page', () => {
     const [quote] = singleQuoteFixture
     const table = await loadHomeTable([{ ...quote, housingUnits: null }])
 
-    expect(firstRowCellTexts(table)['Housing units']).toBe('')
+    expect(firstRowCellTexts(table)[housingUnitsHeading]).toBe('')
   })
 
   it('renders error message when backend call fails', async () => {
@@ -227,9 +226,7 @@ describe('Home page', () => {
       description:
         'a banner explaining when a quote is not eligible for deletion',
       url: '/?notification=quote-delete-not-eligible',
-      expectedText: [
-        'This quote cannot be deleted because it was not created with an approved internal email address.'
-      ]
+      expectedText: [quoteNotDeletableText]
     },
     {
       description: 'a success banner after quotes are bulk deleted',
@@ -251,7 +248,7 @@ describe('Home page', () => {
       description: 'a banner when no bulk-deleted quote was eligible',
       url: '/?notification=quotes-delete-not-eligible',
       expectedText: [
-        'No quotes were deleted because they were not created with an approved internal email address.'
+        'No quotes were deleted because neither their original emails nor their certificate emails are approved internal addresses.'
       ]
     },
     {
@@ -303,7 +300,7 @@ describe('Home page', () => {
     const selectAll = table.querySelector('#select-all-quotes')
     expect(selectAll).not.toBeNull()
     expect(
-      getByRole(table, 'checkbox', { name: 'Select all eligible quotes' })
+      getByRole(table, 'checkbox', { name: selectAllQuotesLabel })
     ).toBeInTheDocument()
 
     const checkboxes = table.querySelectorAll('input[name="references"]')
@@ -314,26 +311,37 @@ describe('Home page', () => {
     ).toBeInTheDocument()
   })
 
-  it('offers to delete a quote created with an approved email, even when a Defra ID user with another email completed it', async () => {
-    const { reference, user } = quoteWithRequestToUseFixture
-    const table = await loadHomeTable([quoteWithRequestToUseFixture])
+  it.each([
+    { approved: 'original', quote: quoteWithRequestToUseFixture },
+    {
+      approved: 'certificate',
+      quote: customerQuoteCompletedByApprovedUserFixture
+    }
+  ])(
+    'offers to delete a quote when only its $approved email is approved',
+    async ({ quote }) => {
+      const table = await loadHomeTable([quote])
 
-    expect(firstRowCellTexts(table).Email).toBe(user.email)
-    expect(
-      getByRole(table, 'checkbox', { name: `Select quote ${reference}` })
-    ).toBeInTheDocument()
+      expect(
+        getByRole(table, 'checkbox', {
+          name: `Select quote ${quote.reference}`
+        })
+      ).toBeInTheDocument()
+    }
+  )
+
+  it('does not offer to delete a quote when neither email is approved', async () => {
+    const table = await loadHomeTable([quoteWithOnlyCustomerEmailsFixture])
+
+    expect(queryByRole(table, 'checkbox')).not.toBeInTheDocument()
   })
 
-  it('does not offer to delete a quote created with an unapproved email, even when a Defra ID user with an approved email completed it', async () => {
-    const { reference, user } = ineligibleQuoteCompletedByApprovedUserFixture
-    const table = await loadHomeTable([
-      ineligibleQuoteCompletedByApprovedUserFixture
-    ])
+  it('puts the table in a named scrollable pane that takes keyboard focus', async () => {
+    const document = await loadHomePageWithQuotes(singleQuoteFixture)
 
-    expect(firstRowCellTexts(table).Email).toBe(user.email)
-    expect(
-      queryByRole(table, 'checkbox', { name: `Select quote ${reference}` })
-    ).not.toBeInTheDocument()
+    const pane = getByRole(document, 'region', { name: 'Quotes' })
+    expect(pane).toHaveAttribute('tabindex', '0')
+    expect(getByRole(pane, 'table')).toBeInTheDocument()
   })
 
   it('wraps the table in a bulk delete form when any quote is eligible', async () => {

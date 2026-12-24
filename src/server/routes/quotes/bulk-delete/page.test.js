@@ -1,14 +1,19 @@
 // @vitest-environment jsdom
+import { getByRole } from '@testing-library/dom'
 import { http, HttpResponse } from 'msw'
 import { vi } from 'vitest'
 import { setupTestServer } from '#/test-utils/setup-test-server.js'
 import { setupMswServer } from '#/test-utils/setup-msw-server.js'
 import { loadPage, authenticatedRequest } from '#/test-utils/load-page.js'
+import { firstRowCellTexts } from '#/test-utils/table-cell-texts.js'
 import {
   singleQuoteFixture,
   multipleQuotesFixture,
   ineligibleQuoteFixture,
-  ineligibleQuoteCompletedByApprovedUserFixture
+  customerQuoteCompletedByApprovedUserFixture,
+  quoteWithOnlyCustomerEmailsFixture,
+  originalEmailLabel,
+  certificateEmailLabel
 } from '#/test-utils/fixtures/quotes.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { config } from '#/config/config.js'
@@ -66,6 +71,23 @@ describe('Bulk delete quotes confirmation page', () => {
     expect(
       document.querySelector('form input[name="csrfToken"]')
     ).toBeInTheDocument()
+  })
+
+  it('shows the original and certificate emails of each selected quote', async () => {
+    const { reference, email, user } =
+      customerQuoteCompletedByApprovedUserFixture
+    stubQuotes([customerQuoteCompletedByApprovedUserFixture])
+
+    const document = await loadPage({
+      requestUrl: `${bulkDeleteUrl}?references=${reference}`,
+      server: getServer(),
+      auth: authenticatedRequest
+    })
+
+    expect(firstRowCellTexts(getByRole(document, 'table'))).toMatchObject({
+      [originalEmailLabel]: email.address,
+      [certificateEmailLabel]: user.email
+    })
   })
 
   it('omits selected quotes that are not eligible for deletion', async () => {
@@ -147,15 +169,31 @@ describe('Bulk delete quotes confirmation page', () => {
     )
   })
 
-  it('deletes nothing for a quote created with an unapproved email, even when a Defra ID user with an approved email completed it', async () => {
-    stubQuotes([ineligibleQuoteCompletedByApprovedUserFixture])
+  it('deletes a quote when only its certificate email is approved', async () => {
+    const { reference } = customerQuoteCompletedByApprovedUserFixture
+    stubQuotes([customerQuoteCompletedByApprovedUserFixture])
+    stubDelete(reference, statusCodes.noContent)
 
     const response = await getServer().inject({
       method: 'POST',
       url: bulkDeleteUrl,
-      payload: {
-        references: [ineligibleQuoteCompletedByApprovedUserFixture.reference]
-      },
+      payload: { references: [reference] },
+      auth: authenticatedRequest
+    })
+
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe(
+      '/?notification=quotes-deleted&deletedCount=1'
+    )
+  })
+
+  it('deletes nothing when neither email of a quote is approved', async () => {
+    stubQuotes([quoteWithOnlyCustomerEmailsFixture])
+
+    const response = await getServer().inject({
+      method: 'POST',
+      url: bulkDeleteUrl,
+      payload: { references: [quoteWithOnlyCustomerEmailsFixture.reference] },
       auth: authenticatedRequest
     })
 

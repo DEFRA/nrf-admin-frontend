@@ -15,7 +15,6 @@ const logger = createLogger()
 
 /**
  * @typedef {object} QuoteTableColumns
- * @property {string} [displayEmail] the Defra ID email of whoever created the commitment certificate, or else the email the quote was created with
  * @property {string} [applicantType] Agent, Employee or Individual, once request to use is completed
  * @property {string} [isAmendmentText] Yes or No, once request to use is completed
  */
@@ -29,15 +28,7 @@ const logger = createLogger()
  * @param {Quote} quote - the quote as the backend returns it
  * @returns {QuoteTableColumns}
  */
-const requestToUseColumns = ({
-  commitmentCertificateCreatedAt,
-  user,
-  organisation,
-  amendment,
-  email
-}) => ({
-  displayEmail:
-    commitmentCertificateCreatedAt && user ? user.email : email?.address,
+const requestToUseColumns = ({ user, organisation, amendment }) => ({
   applicantType: user ? applicantTypeText(organisation) : undefined,
   isAmendmentText: yesNo(amendment?.isAmendment)
 })
@@ -58,7 +49,7 @@ const transformQuotes = (quotes) =>
       )
     },
     deleteEligible: canDeleteQuote({
-      email: quote.email?.address,
+      quote,
       patterns: config.get('quoteDelete.eligibleEmailPatterns'),
       isProd: config.get('cdpEnvironment') === 'prod'
     })

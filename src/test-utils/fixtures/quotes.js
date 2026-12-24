@@ -368,12 +368,21 @@ export const quoteWithoutLpasFixture = {
 export const agentApplicantTypeText = 'Agent'
 export const individualApplicantTypeText = 'Individual'
 
+// A quote whose original and certificate emails are both outside the approved
+// delete list
+export const quoteWithOnlyCustomerEmailsFixture = {
+  ...quoteWithRequestToUseFixture,
+  reference: ineligibleQuoteFixture[0].reference,
+  email: ineligibleQuoteFixture[0].email
+}
+
 // How the quotes table shows quoteWithRequestToUseFixture's certificate date
 export const requestToUseCertificateCreatedText = '2 Oct 2026 at 09:00'
 
 // A quote created with an address outside the approved delete list, whose
-// request to use was completed by a Defra ID user with an approved address
-export const ineligibleQuoteCompletedByApprovedUserFixture = {
+// request to use was completed by a Defra ID user with an approved address, so
+// it can be deleted
+export const customerQuoteCompletedByApprovedUserFixture = {
   ...quoteWithRequestToUseFixture,
   reference: ineligibleQuoteFixture[0].reference,
   email: ineligibleQuoteFixture[0].email,
@@ -398,3 +407,16 @@ export const quotesToSortFixture = [
     commitmentCertificateCreatedAt: '2026-05-02T09:00:00.000Z'
   }
 ]
+
+// How the quote pages label a quote's two emails
+export const originalEmailLabel = 'Original email'
+export const certificateEmailLabel = 'Certificate email'
+
+// What the pages say when neither of a quote's emails is approved
+export const quoteNotDeletableText =
+  'This quote cannot be deleted because neither its original email nor its certificate email is an approved internal address.'
+
+// Column headings and the select all checkbox's label in the quotes table
+export const housingUnitsHeading = 'Housing units'
+export const certificateCreatedHeading = 'Certificate created'
+export const selectAllQuotesLabel = 'Select all eligible quotes'

@@ -30,6 +30,7 @@ import {
   quoteWithCertificateEmailFixture,
   requestToUseAddressHtml,
   ineligibleQuoteFixture,
+  quoteNotDeletableText,
   LPA_BROADLAND,
   LPA_NORTH_NORFOLK,
   LPA_WITH_MARKUP,
@@ -675,9 +676,7 @@ describe('Quote page', () => {
     expect(
       queryByRole(document, 'button', { name: 'Delete quote' })
     ).not.toBeInTheDocument()
-    expect(document.body).toHaveTextContent(
-      'This quote cannot be deleted because it was not created with an approved internal email address.'
-    )
+    expect(document.body).toHaveTextContent(quoteNotDeletableText)
   })
 
   it('renders the email delivery section with type, status, retry count, send date and Notify link', async () => {
