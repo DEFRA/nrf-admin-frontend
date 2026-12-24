@@ -112,11 +112,11 @@
       {% endif %}
       {% set tableRows = (tableRows.push(rowCells.concat([
         {
-          text: quote.createdAt | formatDateTime({ shortMonth: true }),
+          text: quote.createdAt | formatDateTime({ shortMonth: true }) | wrapBeforeTime,
           attributes: { "data-sort-value": quote.createdAt }
         },
         {
-          text: quote.commitmentCertificateCreatedAt | formatDateTime({ shortMonth: true, noValuePlaceholder: "" }),
+          text: quote.commitmentCertificateCreatedAt | formatDateTime({ shortMonth: true, noValuePlaceholder: "" }) | wrapBeforeTime,
           attributes: { "data-sort-value": quote.commitmentCertificateCreatedAt or "" }
         },
         { html: referenceHtml, attributes: { "data-sort-value": quote.reference } },

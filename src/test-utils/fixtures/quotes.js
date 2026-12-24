@@ -374,8 +374,10 @@ export const quoteWithOnlyCustomerEmailsFixture = {
   email: ineligibleQuoteFixture[0].email
 }
 
-// How the quotes table shows quoteWithRequestToUseFixture's certificate date
-export const requestToUseCertificateCreatedText = '2 Oct 2026 at 09:00'
+// How the quotes table shows quoteWithRequestToUseFixture's certificate date,
+// with non-breaking spaces so that it wraps only before the time
+export const requestToUseCertificateCreatedText =
+  '2\u00a0Oct\u00a02026 at\u00a009:00'
 
 // A quote created with an address outside the approved delete list, whose
 // request to use was completed by a Defra ID user with an approved address, so
