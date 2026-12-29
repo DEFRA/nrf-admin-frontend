@@ -1,5 +1,6 @@
 import {
-  committedQuoteResponseFixture,
+  committedEdp,
+  oldBackendCommittedQuoteFixture,
   quoteWithRequestToUseFixture,
   singleQuoteFixture
 } from '#/test-utils/fixtures/quotes.js'
@@ -9,33 +10,37 @@ const [quoteWithNoCertificate] = singleQuoteFixture
 
 describe('#withCertificateValues', () => {
   it("should give a quote with a certificate the certificate's issue date and EDPs, with each EDP's impact", () => {
-    const quote = withCertificateValues(committedQuoteResponseFixture)
+    const quote = withCertificateValues(quoteWithRequestToUseFixture)
 
     expect(quote.commitmentCertificateCreatedAt).toBe(
-      quoteWithRequestToUseFixture.commitmentCertificateCreatedAt
+      quoteWithRequestToUseFixture.commitmentCertificate.createdAt
     )
-    expect(quote.edps).toEqual(quoteWithRequestToUseFixture.edps)
+    expect(quote.edps).toEqual([committedEdp])
   })
 
   it('should keep a certificate EDP that has no impact entry', () => {
     const quote = withCertificateValues({
-      ...committedQuoteResponseFixture,
+      ...quoteWithRequestToUseFixture,
       edpImpacts: []
     })
 
     expect(quote.edps).toEqual(
-      committedQuoteResponseFixture.commitmentCertificate.edps
+      quoteWithRequestToUseFixture.commitmentCertificate.edps.map((edp) => ({
+        ...edp,
+        impact: null,
+        catchments: null
+      }))
     )
   })
 
   it.each([
     {
       case: 'a quote with no certificate',
-      quote: { ...quoteWithNoCertificate, commitmentCertificate: null }
+      quote: quoteWithNoCertificate
     },
     {
       case: 'a committed quote from a backend that sends no certificate object',
-      quote: quoteWithRequestToUseFixture
+      quote: oldBackendCommittedQuoteFixture
     }
   ])('should leave $case as it is', ({ quote }) => {
     expect(withCertificateValues(quote)).toEqual(quote)

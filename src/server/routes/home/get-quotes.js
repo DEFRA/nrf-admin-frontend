@@ -26,7 +26,7 @@ const logger = createLogger()
 
 /**
  * The quotes table columns that change once request to use is completed.
- * @param {Quote} quote - the quote as the backend returns it
+ * @param {Quote} quote - the quote with its certificate's values
  * @returns {QuoteTableColumns}
  */
 const requestToUseColumns = ({ user, organisation, amendment }) => ({
@@ -35,7 +35,7 @@ const requestToUseColumns = ({ user, organisation, amendment }) => ({
 })
 
 /**
- * @param {Quote[]} quotes - the quotes as the backend returns them
+ * @param {Quote[]} quotes - the quotes with their certificates' values
  * @returns {QuoteTableRow[]}
  */
 const transformQuotes = (quotes) =>

@@ -45,6 +45,7 @@ export const singleQuoteFixture = [
     ],
     disableAnalyticsAudit: false,
     deleteEligible: true,
+    commitmentCertificate: null,
     edps: [
       {
         edpId: 42,
@@ -125,6 +126,7 @@ export const multipleQuotesFixture = [
     ],
     disableAnalyticsAudit: false,
     deleteEligible: true,
+    commitmentCertificate: null,
     edps: [],
     levyGbp: null
   },
@@ -243,31 +245,47 @@ export const requestToUseAnswers = {
   }
 }
 
-export const quoteWithRequestToUseFixture = {
-  ...singleQuoteFixture[0],
-  commitmentCertificateCreatedAt: '2026-10-02T09:00:00.000Z',
-  ...requestToUseAnswers
-}
-
-// quoteWithRequestToUseFixture as the backend returns a quote with a
-// certificate: the EDPs are the certificate's committed rows, their impact is
-// listed apart and the issue date is the certificate's
-const {
-  edps: certifiedEdps,
-  commitmentCertificateCreatedAt: issuedAt,
-  ...certifiedQuote
-} = quoteWithRequestToUseFixture
-export const committedQuoteResponseFixture = {
-  ...certifiedQuote,
+// A quote as backend GET /quotes returns it once it has a certificate: the
+// committed EDP rows are under the certificate, their impact is listed apart
+// and the top level has no edps
+const certified = ({ quote: { edps, ...quote }, createdAt }) => ({
+  ...quote,
   commitmentCertificate: {
-    createdAt: issuedAt,
-    edps: certifiedEdps.map(({ impact, catchments, ...edp }) => edp)
+    createdAt,
+    edps: edps.map(({ impact, catchments, ...edp }) => edp)
   },
-  edpImpacts: certifiedEdps.map(({ edpId, impact, catchments }) => ({
+  edpImpacts: edps.map(({ edpId, impact, catchments }) => ({
     edpId,
     impact,
     catchments
   }))
+})
+
+const requestToUseCertificateCreatedAt = '2026-10-02T09:00:00.000Z'
+
+// The committed EDP of a quote with a certificate, with the calculation made
+// before request to use
+export const committedEdp = {
+  ...singleQuoteFixture[0].edps[0],
+  previousLevyCalculations:
+    quoteWithLevyHistoryFixture.edps[0].previousLevyCalculations
+}
+
+export const quoteWithRequestToUseFixture = certified({
+  quote: {
+    ...singleQuoteFixture[0],
+    edps: [committedEdp],
+    ...requestToUseAnswers
+  },
+  createdAt: requestToUseCertificateCreatedAt
+})
+
+// A committed quote from a backend that predates the certificate object
+export const oldBackendCommittedQuoteFixture = {
+  ...singleQuoteFixture[0],
+  commitmentCertificate: undefined,
+  commitmentCertificateCreatedAt: requestToUseCertificateCreatedAt,
+  ...requestToUseAnswers
 }
 
 // singleQuoteFixture with a nitrogen total big enough for a thousands separator
@@ -311,6 +329,10 @@ export const quoteWithTwoEdpsFixture = {
 // When the commitment certificate was created, for a quote that has one but
 // was certified before request to use details were saved
 export const certificateCreatedAt = '2026-01-02T14:30:00.000Z'
+export const certifiedBeforeDetailsSavedQuoteFixture = certified({
+  quote: singleQuoteFixture[0],
+  createdAt: certificateCreatedAt
+})
 
 // How the quote pages show singleQuoteFixture's planning type
 export const fullPlanningPermissionText = 'Full planning permission'
@@ -417,16 +439,17 @@ export const customerQuoteCompletedByApprovedUserFixture = {
 // table shows them than as values. NRL-000001 is the older quote, with fewer
 // housing units and the later certificate
 export const quotesToSortFixture = [
-  {
-    ...singleQuoteFixture[0],
-    housingUnits: 5,
-    commitmentCertificateCreatedAt: '2026-11-15T09:00:00.000Z'
-  },
-  {
-    ...multipleQuotesFixture[0],
-    housingUnits: housingUnitsInThousands,
-    commitmentCertificateCreatedAt: '2026-05-02T09:00:00.000Z'
-  }
+  certified({
+    quote: { ...singleQuoteFixture[0], housingUnits: 5 },
+    createdAt: '2026-11-15T09:00:00.000Z'
+  }),
+  certified({
+    quote: {
+      ...multipleQuotesFixture[0],
+      housingUnits: housingUnitsInThousands
+    },
+    createdAt: '2026-05-02T09:00:00.000Z'
+  })
 ]
 
 // How the quote pages label a quote's two emails

@@ -14,7 +14,6 @@ import {
   ineligibleQuoteFixture,
   quoteCreatedLabel,
   quoteWithRequestToUseFixture,
-  committedQuoteResponseFixture,
   customerQuoteCompletedByApprovedUserFixture,
   quoteWithOnlyCustomerEmailsFixture,
   unitsHeading,
@@ -125,7 +124,7 @@ describe('Home page', () => {
   })
 
   it('shows the certificate date, both emails and request to use answers once a certificate is created', async () => {
-    const { email, user, organisation, commitmentCertificateCreatedAt } =
+    const { email, user, organisation, commitmentCertificate } =
       quoteWithRequestToUseFixture
     const table = await loadHomeTable([quoteWithRequestToUseFixture])
 
@@ -139,18 +138,7 @@ describe('Home page', () => {
     })
     expect(
       getByRole(table, 'cell', { name: requestToUseCertificateCreatedText })
-    ).toHaveAttribute(sortValueAttribute, commitmentCertificateCreatedAt)
-  })
-
-  it('shows the date of a certificate the backend sends as an object', async () => {
-    const table = await loadHomeTable([committedQuoteResponseFixture])
-
-    expect(
-      getByRole(table, 'cell', { name: requestToUseCertificateCreatedText })
-    ).toHaveAttribute(
-      sortValueAttribute,
-      committedQuoteResponseFixture.commitmentCertificate.createdAt
-    )
+    ).toHaveAttribute(sortValueAttribute, commitmentCertificate.createdAt)
   })
 
   it('shows the original email and leaves the request to use columns blank before a certificate is created', async () => {

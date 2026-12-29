@@ -13,7 +13,6 @@ import { loadPage, authenticatedRequest } from '#/test-utils/load-page.js'
 import { summaryListValue } from '#/test-utils/summary-list-value.js'
 import {
   agentApplicantTypeText,
-  certificateCreatedAt,
   commitmentCertificateEmailNotification,
   commitmentCertificateEmailTypeText,
   fullPlanningPermissionText,
@@ -42,7 +41,7 @@ import {
   PENDING_EDP_NAME,
   pendingImpactEdp,
   quoteWithTwoEdpsFixture,
-  committedQuoteResponseFixture
+  certifiedBeforeDetailsSavedQuoteFixture
 } from '#/test-utils/fixtures/quotes.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { config } from '#/config/config.js'
@@ -60,6 +59,7 @@ const backendUrl = config.get('backend.apiUrl')
 const quotesEndpoint = `${backendUrl}/quotes`
 const emailsSentTabName = 'Emails sent'
 const levyHistoryCaption = 'Levy calculation history'
+const certificateLinkName = /commitment certificate/
 const nitrogenTotalLabel = 'Nitrogen total (kg per year)'
 const impactNotReceivedText = 'The impact assessment has not been received yet.'
 
@@ -111,10 +111,7 @@ describe('Quote page', () => {
 
   it('shows when the commitment certificate was created', async () => {
     const document = await loadQuotePageWithQuotes([
-      {
-        ...singleQuoteFixture[0],
-        commitmentCertificateCreatedAt: certificateCreatedAt
-      }
+      certifiedBeforeDetailsSavedQuoteFixture
     ])
 
     expect(document.body).toHaveTextContent('Commitment certificate')
@@ -122,9 +119,7 @@ describe('Quote page', () => {
   })
 
   it('shows Not created when no commitment certificate has been created', async () => {
-    const document = await loadQuotePageWithQuotes([
-      { ...singleQuoteFixture[0], commitmentCertificateCreatedAt: null }
-    ])
+    const document = await loadQuotePageWithQuotes(singleQuoteFixture)
 
     expect(document.body).toHaveTextContent(
       'Commitment certificate Not created'
@@ -133,14 +128,11 @@ describe('Quote page', () => {
 
   it('links to the public commitment certificate once one has been created', async () => {
     const document = await loadQuotePageWithQuotes([
-      {
-        ...singleQuoteFixture[0],
-        commitmentCertificateCreatedAt: certificateCreatedAt
-      }
+      certifiedBeforeDetailsSavedQuoteFixture
     ])
 
     expect(
-      getByRole(document, 'link', { name: /commitment certificate/ })
+      getByRole(document, 'link', { name: certificateLinkName })
     ).toHaveAttribute(
       'href',
       'http://localhost:3000/request-to-use/commitment-certificate/NRL-000001'
@@ -148,12 +140,10 @@ describe('Quote page', () => {
   })
 
   it('has no commitment certificate link before one has been created', async () => {
-    const document = await loadQuotePageWithQuotes([
-      { ...singleQuoteFixture[0], commitmentCertificateCreatedAt: null }
-    ])
+    const document = await loadQuotePageWithQuotes(singleQuoteFixture)
 
     expect(
-      queryByRole(document, 'link', { name: /commitment certificate/ })
+      queryByRole(document, 'link', { name: certificateLinkName })
     ).toBeNull()
   })
 
@@ -494,19 +484,22 @@ describe('Quote page', () => {
 
   it('shows the EDP, impact, levy history and certificate link of a quote whose EDPs are under its certificate', async () => {
     const document = await loadQuotePageWithQuotes([
-      committedQuoteResponseFixture
+      quoteWithRequestToUseFixture
     ])
 
     const edpText = edpSectionText(
       document,
-      committedQuoteResponseFixture.commitmentCertificate.edps[0].edpName
+      quoteWithRequestToUseFixture.commitmentCertificate.edps[0].edpName
     )
-    expect(edpText).toContain(`${nitrogenTotalLabel} 80`)
+    const [{ impact }] = quoteWithRequestToUseFixture.edpImpacts
+    expect(edpText).toContain(
+      `${nitrogenTotalLabel} ${impact.nitrogenTotal.amount}`
+    )
+    const history = getByRole(document, 'table', { name: levyHistoryCaption })
+    expect(history).toHaveTextContent('£999')
+    expect(history).toHaveTextContent('£26,750')
     expect(
-      getByRole(document, 'table', { name: levyHistoryCaption })
-    ).toHaveTextContent('£999')
-    expect(
-      getByRole(document, 'link', { name: /commitment certificate/ })
+      getByRole(document, 'link', { name: certificateLinkName })
     ).toBeInTheDocument()
   })
 
@@ -578,8 +571,7 @@ describe('Quote page', () => {
 
     it('says the details were not recorded when the certificate predates them', async () => {
       const panel = await loadDeveloperDetailsPanel({
-        ...singleQuoteFixture[0],
-        commitmentCertificateCreatedAt: certificateCreatedAt,
+        ...certifiedBeforeDetailsSavedQuoteFixture,
         user: null
       })
 
@@ -594,7 +586,6 @@ describe('Quote page', () => {
     it('says when request to use has not been completed', async () => {
       const panel = await loadDeveloperDetailsPanel({
         ...singleQuoteFixture[0],
-        commitmentCertificateCreatedAt: null,
         user: null
       })
 
