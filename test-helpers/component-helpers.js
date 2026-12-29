@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url'
 import path from 'path'
 import nunjucks from 'nunjucks'
-import { load } from 'cheerio'
+import { JSDOM } from 'jsdom'
 import { camelCase } from 'lodash'
 
 import * as filters from '#/config/nunjucks/filters/filters.js'
@@ -42,5 +42,6 @@ export function renderComponent(componentName, params, callBlock) {
     macroString += `{{- ${macroName}(${macroParams}) -}}`
   }
 
-  return load(nunjucksTestEnv.renderString(macroString, {}))
+  const html = nunjucksTestEnv.renderString(macroString, {})
+  return new JSDOM(html).window.document
 }
