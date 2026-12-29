@@ -41,7 +41,8 @@ import {
   quoteWithLargeImpactFixture,
   PENDING_EDP_NAME,
   pendingImpactEdp,
-  quoteWithTwoEdpsFixture
+  quoteWithTwoEdpsFixture,
+  committedQuoteResponseFixture
 } from '#/test-utils/fixtures/quotes.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { config } from '#/config/config.js'
@@ -58,6 +59,7 @@ vi.mock('#/config/config.js', async (importOriginal) => {
 const backendUrl = config.get('backend.apiUrl')
 const quotesEndpoint = `${backendUrl}/quotes`
 const emailsSentTabName = 'Emails sent'
+const levyHistoryCaption = 'Levy calculation history'
 const nitrogenTotalLabel = 'Nitrogen total (kg per year)'
 const impactNotReceivedText = 'The impact assessment has not been received yet.'
 
@@ -265,7 +267,7 @@ describe('Quote page', () => {
     const document = await loadQuotePageWithQuotes(singleQuoteFixture)
 
     const table = getByRole(document, 'table', {
-      name: 'Levy calculation history'
+      name: levyHistoryCaption
     })
 
     expect(table).toHaveTextContent('£999')
@@ -277,7 +279,7 @@ describe('Quote page', () => {
 
     expect(
       within(document.getElementById('quote')).getByRole('table', {
-        name: 'Levy calculation history'
+        name: levyHistoryCaption
       })
     ).toBeInTheDocument()
   })
@@ -490,6 +492,24 @@ describe('Quote page', () => {
     })
   })
 
+  it('shows the EDP, impact, levy history and certificate link of a quote whose EDPs are under its certificate', async () => {
+    const document = await loadQuotePageWithQuotes([
+      committedQuoteResponseFixture
+    ])
+
+    const edpText = edpSectionText(
+      document,
+      committedQuoteResponseFixture.commitmentCertificate.edps[0].edpName
+    )
+    expect(edpText).toContain(`${nitrogenTotalLabel} 80`)
+    expect(
+      getByRole(document, 'table', { name: levyHistoryCaption })
+    ).toHaveTextContent('£999')
+    expect(
+      getByRole(document, 'link', { name: /commitment certificate/ })
+    ).toBeInTheDocument()
+  })
+
   it('shows the amendment answers in the details and dates tab', async () => {
     const document = await loadQuotePageWithQuotes([
       quoteWithRequestToUseFixture
@@ -588,7 +608,7 @@ describe('Quote page', () => {
     const loadHistoryRows = async (quote) => {
       const document = await loadQuotePageWithQuotes([quote])
       const table = getByRole(document, 'table', {
-        name: 'Levy calculation history'
+        name: levyHistoryCaption
       })
       return { table, rows: getAllByRole(table, 'row').slice(1) }
     }

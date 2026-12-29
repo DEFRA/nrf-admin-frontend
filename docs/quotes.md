@@ -77,7 +77,7 @@ The first three rows appear only when the quote has the value. The commitment ce
 
 ### Levy
 
-One "Levy calculation history" table for each EDP (Environmental Delivery Plan) that has a levy calculation. Each row is one calculation: the current one and every earlier one, most recently calculated first.
+One "Levy calculation history" table for each EDP (Environmental Delivery Plan) that has a levy calculation. Each row is one calculation: the current one and every earlier one, most recently calculated first. For a quote with a commitment certificate, the current one is the calculation the certificate committed to, and the earlier ones are those made before it.
 
 | Column        | What it shows                                                                   |
 | ------------- | ------------------------------------------------------------------------------- |
@@ -121,7 +121,7 @@ When the quote has no email notification records, the tab says "No email has bee
 
 ### EDPs
 
-For each EDP, the tab shows the EDP's name, its nitrogen and phosphorus totals in kg per year from the impact assessment (or that the assessment has not been received yet) and, where it has catchments, a list of each catchment with its overlap percentage.
+For each EDP, the tab shows the EDP's name, its nitrogen and phosphorus totals in kg per year from the impact assessment (or that the assessment has not been received yet) and, where it has catchments, a list of each catchment with its overlap percentage. A quote with a commitment certificate shows the EDP name saved with the certificate.
 
 When the quote has no EDPs, the tab says "No EDPs have been recorded for this quote."
 

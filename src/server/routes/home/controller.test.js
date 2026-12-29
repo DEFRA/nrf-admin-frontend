@@ -14,6 +14,7 @@ import {
   ineligibleQuoteFixture,
   quoteCreatedLabel,
   quoteWithRequestToUseFixture,
+  committedQuoteResponseFixture,
   customerQuoteCompletedByApprovedUserFixture,
   quoteWithOnlyCustomerEmailsFixture,
   unitsHeading,
@@ -42,6 +43,7 @@ vi.mock('#/config/config.js', async (importOriginal) => {
 
 const backendUrl = config.get('backend.apiUrl')
 const quotesEndpoint = `${backendUrl}/quotes`
+const sortValueAttribute = 'data-sort-value'
 
 const mswServer = setupMswServer()
 
@@ -137,7 +139,18 @@ describe('Home page', () => {
     })
     expect(
       getByRole(table, 'cell', { name: requestToUseCertificateCreatedText })
-    ).toHaveAttribute('data-sort-value', commitmentCertificateCreatedAt)
+    ).toHaveAttribute(sortValueAttribute, commitmentCertificateCreatedAt)
+  })
+
+  it('shows the date of a certificate the backend sends as an object', async () => {
+    const table = await loadHomeTable([committedQuoteResponseFixture])
+
+    expect(
+      getByRole(table, 'cell', { name: requestToUseCertificateCreatedText })
+    ).toHaveAttribute(
+      sortValueAttribute,
+      committedQuoteResponseFixture.commitmentCertificate.createdAt
+    )
   })
 
   it('shows the original email and leaves the request to use columns blank before a certificate is created', async () => {
@@ -181,7 +194,7 @@ describe('Home page', () => {
 
     expect(
       getByRole(table, 'cell', { name: housingUnitsInThousandsText })
-    ).toHaveAttribute('data-sort-value', String(housingUnitsInThousands))
+    ).toHaveAttribute(sortValueAttribute, String(housingUnitsInThousands))
   })
 
   it('leaves the housing units cell blank for a quote with no housing', async () => {

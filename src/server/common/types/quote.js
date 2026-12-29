@@ -100,10 +100,25 @@
  */
 
 /**
+ * What a quote's commitment certificate committed to.
+ * @typedef {object} CommitmentCertificate
+ * @property {string} createdAt ISO date-time the certificate was created
+ * @property {Array<Pick<Edp, 'edpId' | 'edpName' | 'levyGbp' | 'previousLevyCalculations'>>} edps
+ */
+
+/**
+ * An EDP's impact, listed apart for a quote with a certificate because the
+ * assessment can arrive after it.
+ * @typedef {Pick<Edp, 'edpId' | 'impact' | 'catchments'>} EdpImpact
+ */
+
+/**
  * @typedef {object} Quote
  * @property {string} reference
  * @property {string} createdAt
- * @property {string | null} commitmentCertificateCreatedAt
+ * @property {string | null} [commitmentCertificateCreatedAt] - set from commitmentCertificate by withCertificateValues
+ * @property {CommitmentCertificate | null} [commitmentCertificate]
+ * @property {EdpImpact[]} [edpImpacts] - only with a certificate
  * @property {string | null} planningType
  * @property {number | null} housingUnits
  * @property {string[]} [lpaNames] - the local planning authorities the boundary overlaps, distinct and sorted; empty when not recorded
@@ -115,7 +130,7 @@
  * @property {string | null} [developerFullName]
  * @property {Address | null} [address]
  * @property {Amendment | null} [amendment]
- * @property {Edp[]} edps
+ * @property {Edp[]} edps - set from commitmentCertificate by withCertificateValues for a quote with one
  */
 
 export {}

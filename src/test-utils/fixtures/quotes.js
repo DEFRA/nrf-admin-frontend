@@ -249,6 +249,27 @@ export const quoteWithRequestToUseFixture = {
   ...requestToUseAnswers
 }
 
+// quoteWithRequestToUseFixture as the backend returns a quote with a
+// certificate: the EDPs are the certificate's committed rows, their impact is
+// listed apart and the issue date is the certificate's
+const {
+  edps: certifiedEdps,
+  commitmentCertificateCreatedAt: issuedAt,
+  ...certifiedQuote
+} = quoteWithRequestToUseFixture
+export const committedQuoteResponseFixture = {
+  ...certifiedQuote,
+  commitmentCertificate: {
+    createdAt: issuedAt,
+    edps: certifiedEdps.map(({ impact, catchments, ...edp }) => edp)
+  },
+  edpImpacts: certifiedEdps.map(({ edpId, impact, catchments }) => ({
+    edpId,
+    impact,
+    catchments
+  }))
+}
+
 // singleQuoteFixture with a nitrogen total big enough for a thousands separator
 const [largeImpactEdp] = singleQuoteFixture[0].edps
 export const quoteWithLargeImpactFixture = {

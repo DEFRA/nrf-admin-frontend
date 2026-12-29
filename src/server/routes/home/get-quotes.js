@@ -5,6 +5,7 @@ import { createLogger } from '#/server/common/helpers/logging/logger.js'
 import { emailStatusTag } from '#/server/common/helpers/email-status-tag.js'
 import { canDeleteQuote } from '#/server/common/helpers/can-delete-quote.js'
 import { applicantTypeText } from '#/server/common/helpers/applicant-type.js'
+import { withCertificateValues } from '#/server/common/helpers/with-certificate-values.js'
 import { config } from '#/config/config.js'
 
 const logger = createLogger()
@@ -61,7 +62,7 @@ const transformQuotes = (quotes) =>
 export async function getQuotes() {
   try {
     const { payload } = await getRequestFromBackend({ endpointPath: '/quotes' })
-    return { quotes: transformQuotes(payload) }
+    return { quotes: transformQuotes(payload.map(withCertificateValues)) }
   } catch (error) {
     logger.error(error, 'Failed to fetch quotes from backend')
     return { errorMessage: 'An error occurred getting quotes' }
