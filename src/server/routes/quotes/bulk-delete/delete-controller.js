@@ -1,4 +1,5 @@
 import { statusCodes } from '#/server/common/constants/status-codes.js'
+import { homeNotifications } from '../../home/notifications.js'
 import { deleteQuotes } from './bulk-delete-quote.js'
 import { referencesPayloadSchema } from './schemas.js'
 
@@ -12,16 +13,16 @@ import { referencesPayloadSchema } from './schemas.js'
  */
 const nothingDeletedNotification = ({ notEligible, failed, committed }) => {
   if (notEligible !== failed) {
-    return 'quotes-delete-failed'
+    return homeNotifications.quotesDeleteFailed
   }
 
   if (committed === 0) {
-    return 'quotes-delete-not-eligible'
+    return homeNotifications.quotesDeleteNotEligible
   }
 
   return committed === failed
-    ? 'quotes-delete-committed'
-    : 'quotes-delete-blocked'
+    ? homeNotifications.quotesDeleteCommitted
+    : homeNotifications.quotesDeleteBlocked
 }
 
 export const bulkDeleteController = {
@@ -43,14 +44,14 @@ export const bulkDeleteController = {
     if (outcome.failed > 0) {
       return h
         .redirect(
-          `/?notification=quotes-delete-partial&deletedCount=${outcome.deleted}&totalCount=${references.length}`
+          `/?notification=${homeNotifications.quotesDeletePartial}&deletedCount=${outcome.deleted}&totalCount=${references.length}`
         )
         .code(statusCodes.redirectAfterPost)
     }
 
     return h
       .redirect(
-        `/?notification=quotes-deleted&deletedCount=${references.length}`
+        `/?notification=${homeNotifications.quotesDeleted}&deletedCount=${references.length}`
       )
       .code(statusCodes.redirectAfterPost)
   }

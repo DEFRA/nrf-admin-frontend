@@ -6,20 +6,20 @@ import { buildNavigation } from './build-navigation.js'
 import { createLogger } from '#/server/common/helpers/logging/logger.js'
 
 const logger = createLogger()
-const assetPath = config.get('assetPath')
-const manifestPath = path.join(
-  config.get('root'),
-  '.public/.vite/manifest.json'
-)
 
 let viteManifest
 
 export function context(request) {
+  const assetPath = config.get('assetPath')
   if (config.get('isProduction') && !viteManifest) {
+    const manifestPath = path.join(
+      config.get('root'),
+      '.public/.vite/manifest.json'
+    )
     try {
       viteManifest = JSON.parse(readFileSync(manifestPath, 'utf-8'))
     } catch (error) {
-      logger.error(`Vite ${path.basename(manifestPath)} not found`)
+      logger.error(error, `Vite ${path.basename(manifestPath)} not found`)
     }
   }
 

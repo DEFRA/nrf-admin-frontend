@@ -21,7 +21,7 @@ describe('#buildRedisClient', () => {
       buildRedisClient(config.get('redis'))
     })
 
-    test('Should instantiate a single Redis client', () => {
+    it('Should instantiate a single Redis client', () => {
       expect(Redis).toHaveBeenCalledWith({
         db: 0,
         host: '127.0.0.1',
@@ -42,7 +42,7 @@ describe('#buildRedisClient', () => {
       })
     })
 
-    test('Should instantiate a Redis Cluster client', () => {
+    it('Should instantiate a Redis Cluster client', () => {
       expect(Cluster).toHaveBeenCalledWith(
         [{ host: '127.0.0.1', port: 6379 }],
         {

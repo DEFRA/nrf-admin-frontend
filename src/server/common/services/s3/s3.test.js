@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 
 const { send } = vi.hoisted(() => ({ send: vi.fn() }))
 
@@ -25,8 +25,6 @@ import { ListObjectsV2Command } from '@aws-sdk/client-s3'
 import { listFiles } from './s3.js'
 
 describe('s3 service - listFiles', () => {
-  beforeEach(() => vi.clearAllMocks())
-
   it('maps objects and passes through pagination', async () => {
     const when = new Date('2026-01-02T03:04:05Z')
     send.mockResolvedValue({

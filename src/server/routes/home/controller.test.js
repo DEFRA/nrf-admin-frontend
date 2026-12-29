@@ -5,13 +5,29 @@ import { setupTestServer } from '#/test-utils/setup-test-server.js'
 import { setupMswServer } from '#/test-utils/setup-msw-server.js'
 import { loadPage, authenticatedRequest } from '#/test-utils/load-page.js'
 import {
+  columnHeadingTexts,
+  firstRowCellTexts
+} from '#/test-utils/table-cell-texts.js'
+import {
   singleQuoteFixture,
   multipleQuotesFixture,
   ineligibleQuoteFixture,
+  quoteCreatedLabel,
+  quoteWithRequestToUseFixture,
+  customerQuoteCompletedByApprovedUserFixture,
+  quoteWithOnlyCustomerEmailsFixture,
+  unitsHeading,
+  certificateCreatedHeading,
+  selectAllQuotesLabel,
+  originalEmailLabel,
+  certificateEmailLabel,
+  quoteNotDeletableText,
   committedQuoteFixture,
-  deleteBlockedByApprovedEmailText,
   deleteBlockedByCommitmentCertificateText,
   bulkDeleteBlockedByCommitmentCertificateText,
+  requestToUseCertificateCreatedText,
+  agentApplicantTypeText,
+  individualApplicantTypeText,
   housingUnitsInThousands,
   housingUnitsInThousandsText
 } from '#/test-utils/fixtures/quotes.js'
@@ -36,6 +52,8 @@ const stubQuotesResponse = (quotes) =>
   mswServer.use(http.get(quotesEndpoint, () => HttpResponse.json(quotes)))
 
 const problemBannerTitle = 'There is a problem'
+const unsorted = 'none'
+const userTypeHeading = 'User type'
 
 describe('Home page', () => {
   const getServer = setupTestServer()
@@ -85,37 +103,77 @@ describe('Home page', () => {
     expect(table).toHaveTextContent('developer@housebuilder.com')
   })
 
-  it('renders the boundary entry type, with the filename as an abbreviation title for uploads', async () => {
-    const table = await loadHomeTable(multipleQuotesFixture)
+  it('lists the columns in order, each sortable, with Quote created marked as sorted newest first', async () => {
+    const table = await loadHomeTable(ineligibleQuoteFixture)
 
-    expect(table).toHaveTextContent('draw')
-    const uploadAbbr = table.querySelector('abbr')
-    expect(uploadAbbr).toHaveTextContent('upload')
-    expect(uploadAbbr).toHaveAttribute('title', 'boundary.shp')
-  })
-
-  it('renders drawn boundaries as "draw", even with a leftover filename from an abandoned upload', async () => {
-    const [uploadQuote, drawQuote] = multipleQuotesFixture
-    const table = await loadHomeTable([
-      uploadQuote,
-      {
-        ...drawQuote,
-        boundary: {
-          ...drawQuote.boundary,
-          userInputType: 'draw',
-          filename: 'stale-upload.geojson'
-        }
-      }
+    expect(table).toHaveAttribute('data-module', 'moj-sortable-table')
+    const sortStates = getAllByRole(table, 'columnheader').map((heading) =>
+      heading.getAttribute('aria-sort')
+    )
+    expect(
+      columnHeadingTexts(table).map((text, index) => [text, sortStates[index]])
+    ).toEqual([
+      [quoteCreatedLabel, 'descending'],
+      [certificateCreatedHeading, unsorted],
+      ['Reference', unsorted],
+      [unitsHeading, unsorted],
+      ['Amendment', unsorted],
+      ['Organisation', unsorted],
+      [userTypeHeading, unsorted],
+      [originalEmailLabel, unsorted],
+      [certificateEmailLabel, unsorted]
     ])
-
-    expect(table).toHaveTextContent('draw')
-    expect(table.querySelectorAll('abbr')).toHaveLength(1)
   })
 
-  it('formats dates with date and time', async () => {
+  it('shows the certificate date, both emails and request to use answers once a certificate is created', async () => {
+    const { email, user, organisation, commitmentCertificateCreatedAt } =
+      quoteWithRequestToUseFixture
+    const table = await loadHomeTable([quoteWithRequestToUseFixture])
+
+    expect(firstRowCellTexts(table)).toMatchObject({
+      [certificateCreatedHeading]: requestToUseCertificateCreatedText,
+      [originalEmailLabel]: email.address,
+      [certificateEmailLabel]: user.email,
+      Amendment: 'Yes',
+      Organisation: organisation.name,
+      [userTypeHeading]: agentApplicantTypeText
+    })
+    expect(
+      getByRole(table, 'cell', { name: requestToUseCertificateCreatedText })
+    ).toHaveAttribute('data-sort-value', commitmentCertificateCreatedAt)
+  })
+
+  it('shows the original email and leaves the request to use columns blank before a certificate is created', async () => {
+    const [quote] = singleQuoteFixture
     const table = await loadHomeTable(singleQuoteFixture)
 
-    expect(table).toHaveTextContent('23 Mar 2026 at 00:00')
+    expect(firstRowCellTexts(table)).toMatchObject({
+      [certificateCreatedHeading]: '',
+      [originalEmailLabel]: quote.email.address,
+      [certificateEmailLabel]: '',
+      Amendment: '',
+      Organisation: '',
+      [userTypeHeading]: ''
+    })
+  })
+
+  it('shows an individual with no organisation', async () => {
+    const table = await loadHomeTable([
+      { ...quoteWithRequestToUseFixture, organisation: null }
+    ])
+
+    expect(firstRowCellTexts(table)).toMatchObject({
+      Organisation: '',
+      [userTypeHeading]: individualApplicantTypeText
+    })
+  })
+
+  it('formats dates with date and time, able to wrap only before the time', async () => {
+    const table = await loadHomeTable(singleQuoteFixture)
+
+    expect(firstRowCellTexts(table)[quoteCreatedLabel]).toBe(
+      '23\u00a0Mar\u00a02026 at\u00a000:00'
+    )
   })
 
   it('shows housing units of a thousand or more with a comma between the thousands', async () => {
@@ -126,18 +184,14 @@ describe('Home page', () => {
 
     expect(
       getByRole(table, 'cell', { name: housingUnitsInThousandsText })
-    ).toBeInTheDocument()
+    ).toHaveAttribute('data-sort-value', String(housingUnitsInThousands))
   })
 
   it('leaves the housing units cell blank for a quote with no housing', async () => {
     const [quote] = singleQuoteFixture
     const table = await loadHomeTable([{ ...quote, housingUnits: null }])
-    const headings = getAllByRole(table, 'columnheader').map((heading) =>
-      heading.textContent.trim()
-    )
 
-    const cells = getAllByRole(table, 'cell')
-    expect(cells[headings.indexOf('Housing units')]).toHaveTextContent(/^$/)
+    expect(firstRowCellTexts(table)[unitsHeading]).toBe('')
   })
 
   it('renders error message when backend call fails', async () => {
@@ -176,9 +230,9 @@ describe('Home page', () => {
     },
     {
       description:
-        'a banner explaining when a quote cannot be deleted for its email address',
+        'a banner explaining when a quote is not eligible for deletion',
       url: '/?notification=quote-delete-not-eligible',
-      expectedText: [deleteBlockedByApprovedEmailText]
+      expectedText: [quoteNotDeletableText]
     },
     {
       description:
@@ -203,11 +257,10 @@ describe('Home page', () => {
       expectedText: [problemBannerTitle, 'No quotes were deleted']
     },
     {
-      description:
-        'a banner when no bulk-deleted quote passed the approved-address rule',
+      description: 'a banner when no bulk-deleted quote was eligible',
       url: '/?notification=quotes-delete-not-eligible',
       expectedText: [
-        'No quotes were deleted because they were not created with an approved internal email address.'
+        'No quotes were deleted because neither their original emails nor their certificate emails are approved internal addresses.'
       ]
     },
     {
@@ -251,7 +304,17 @@ describe('Home page', () => {
       auth: authenticatedRequest
     })
 
-    expect(response.statusCode).toBe(statusCodes.badRequest)
+    expect(response.statusCode).toBe(400)
+  })
+
+  it('rejects a notification the app never issues', async () => {
+    const response = await getServer().inject({
+      method: 'GET',
+      url: '/?notification=something-else',
+      auth: authenticatedRequest
+    })
+
+    expect(response.statusCode).toBe(400)
   })
 
   it('renders a checkbox for each eligible quote and a select-all checkbox', async () => {
@@ -263,7 +326,7 @@ describe('Home page', () => {
     const selectAll = table.querySelector('#select-all-quotes')
     expect(selectAll).not.toBeNull()
     expect(
-      getByRole(table, 'checkbox', { name: 'Select all eligible quotes' })
+      getByRole(table, 'checkbox', { name: selectAllQuotesLabel })
     ).toBeInTheDocument()
 
     const checkboxes = table.querySelectorAll('input[name="references"]')
@@ -295,6 +358,39 @@ describe('Home page', () => {
         name: `Select quote ${singleQuoteFixture[0].reference}`
       })
     ).toBeInTheDocument()
+  })
+
+  it.each([
+    { approved: 'original', quote: quoteWithRequestToUseFixture },
+    {
+      approved: 'certificate',
+      quote: customerQuoteCompletedByApprovedUserFixture
+    }
+  ])(
+    'offers to delete a quote when only its $approved email is approved',
+    async ({ quote }) => {
+      const table = await loadHomeTable([quote])
+
+      expect(
+        getByRole(table, 'checkbox', {
+          name: `Select quote ${quote.reference}`
+        })
+      ).toBeInTheDocument()
+    }
+  )
+
+  it('does not offer to delete a quote when neither email is approved', async () => {
+    const table = await loadHomeTable([quoteWithOnlyCustomerEmailsFixture])
+
+    expect(queryByRole(table, 'checkbox')).not.toBeInTheDocument()
+  })
+
+  it('puts the table in a named scrollable pane that takes keyboard focus', async () => {
+    const document = await loadHomePageWithQuotes(singleQuoteFixture)
+
+    const pane = getByRole(document, 'region', { name: 'Quotes' })
+    expect(pane).toHaveAttribute('tabindex', '0')
+    expect(getByRole(pane, 'table')).toBeInTheDocument()
   })
 
   it('wraps the table in a bulk delete form when any quote is eligible', async () => {

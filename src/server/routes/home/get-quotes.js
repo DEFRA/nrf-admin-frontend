@@ -1,24 +1,46 @@
+import { yesNo } from '@defra/nrf-library'
+
 import { getRequestFromBackend } from '#/server/common/services/nrf-backend.js'
 import { createLogger } from '#/server/common/helpers/logging/logger.js'
 import { emailStatusTag } from '#/server/common/helpers/email-status-tag.js'
 import { getDeleteEligibility } from '#/server/common/helpers/can-delete-quote.js'
+import { applicantTypeText } from '#/server/common/helpers/applicant-type.js'
 
 const logger = createLogger()
 
 /**
- * Adds to each quote what the admin pages show beside it, and whether it can
- * be deleted.
- * @param {import('#/server/common/types/quote.js').Quote[]} quotes - as the backend returns them
- * @returns {import('#/server/common/types/quote.js').QuoteWithDeleteEligibility[]}
+ * @typedef {import('#/server/common/types/quote.js').Quote} Quote
+ */
+
+/**
+ * @typedef {object} QuoteTableColumns
+ * @property {string} [applicantType] Agent, Employee or Individual, once request to use is completed
+ * @property {string} [isAmendmentText] Yes or No, once request to use is completed
+ */
+
+/**
+ * @typedef {import('#/server/common/types/quote.js').QuoteWithDeleteEligibility & QuoteTableColumns} QuoteTableRow
+ */
+
+/**
+ * The quotes table columns that change once request to use is completed.
+ * @param {Quote} quote - the quote as the backend returns it
+ * @returns {QuoteTableColumns}
+ */
+const requestToUseColumns = ({ user, organisation, amendment }) => ({
+  applicantType: user ? applicantTypeText(organisation) : undefined,
+  isAmendmentText: yesNo(amendment?.isAmendment)
+})
+
+/**
+ * @param {Quote[]} quotes - the quotes as the backend returns them
+ * @returns {QuoteTableRow[]}
  */
 const transformQuotes = (quotes) =>
   quotes.map((quote) => ({
     ...quote,
     ...getDeleteEligibility(quote),
-    boundary: {
-      userInputType: quote.boundary.userInputType,
-      filename: quote.boundary.filename
-    },
+    ...requestToUseColumns(quote),
     email: {
       ...quote.email,
       statusTag: emailStatusTag(
@@ -29,7 +51,7 @@ const transformQuotes = (quotes) =>
   }))
 
 /**
- * @returns {Promise<{ quotes: ReturnType<typeof transformQuotes> } | { errorMessage: string }>}
+ * @returns {Promise<{ quotes: QuoteTableRow[] } | { errorMessage: string }>}
  */
 export async function getQuotes() {
   try {

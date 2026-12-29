@@ -1,4 +1,8 @@
-import { ssclTestExchangeSchema, ssclTestPullSchema } from './schemas.js'
+import {
+  ssclPulledFilesSchema,
+  ssclTestExchangeSchema,
+  ssclTestPullSchema
+} from './schemas.js'
 import {
   ssclTestExchangeResult,
   ssclTestPullResult,
@@ -38,9 +42,48 @@ describe('ssclTestExchangeSchema', () => {
         pulled: { ok: true, files: [{ filename: ssclTestReplyFilename }] }
       }
     ],
+    [
+      'a pulled file status over 50 characters',
+      {
+        ...ssclTestExchangeResult(),
+        pulled: {
+          ok: true,
+          files: [{ filename: ssclTestReplyFilename, status: 's'.repeat(51) }]
+        }
+      }
+    ],
+    [
+      'a pushed filename over 255 characters',
+      {
+        ...ssclTestExchangeResult(),
+        pushed: { ok: true, filename: 'f'.repeat(256) }
+      }
+    ],
     ['no body', null]
   ])('rejects %s', (_case, exchange) => {
     expect(ssclTestExchangeSchema.validate(exchange).error).toBeDefined()
+  })
+})
+
+describe('ssclPulledFilesSchema', () => {
+  const pulledFile = (fields) => ({
+    filename: ssclTestReplyFilename,
+    content: '',
+    contentTruncated: false,
+    ...fields
+  })
+
+  it('accepts a pulled file with empty content', () => {
+    expect(ssclPulledFilesSchema.validate([pulledFile()]).error).toBeUndefined()
+  })
+
+  it.each([
+    ['a filename over 255 characters', { filename: 'f'.repeat(256) }],
+    ['content over 64 KiB', { content: 'c'.repeat(64 * 1024 + 1) }]
+  ])('rejects %s', (_case, fields) => {
+    expect(
+      ssclPulledFilesSchema.validate([pulledFile(fields)]).error
+    ).toBeDefined()
   })
 })
 

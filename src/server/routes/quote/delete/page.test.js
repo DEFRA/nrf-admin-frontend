@@ -4,10 +4,14 @@ import { vi } from 'vitest'
 import { setupTestServer } from '#/test-utils/setup-test-server.js'
 import { setupMswServer } from '#/test-utils/setup-msw-server.js'
 import { loadPage, authenticatedRequest } from '#/test-utils/load-page.js'
+import { summaryListValue } from '#/test-utils/summary-list-value.js'
 import {
   singleQuoteFixture,
   ineligibleQuoteFixture,
-  committedQuoteFixture
+  customerQuoteCompletedByApprovedUserFixture,
+  committedQuoteFixture,
+  originalEmailLabel,
+  certificateEmailLabel
 } from '#/test-utils/fixtures/quotes.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { config } from '#/config/config.js'
@@ -79,7 +83,26 @@ describe('Delete quote confirmation page', () => {
       auth: authenticatedRequest
     })
 
-    expect(response.statusCode).toBe(statusCodes.notFound)
+    expect(response.statusCode).toBe(404)
+  })
+
+  it('shows both emails of a quote that only its certificate email makes deletable', async () => {
+    const { reference, email, user } =
+      customerQuoteCompletedByApprovedUserFixture
+    stubQuotes([customerQuoteCompletedByApprovedUserFixture])
+
+    const document = await loadPage({
+      requestUrl: `/quote/${reference}/delete`,
+      server: getServer(),
+      auth: authenticatedRequest
+    })
+
+    expect(summaryListValue(document, originalEmailLabel)).toHaveTextContent(
+      email.address
+    )
+    expect(summaryListValue(document, certificateEmailLabel)).toHaveTextContent(
+      user.email
+    )
   })
 
   it('returns a 403 page when the quote is not eligible for deletion', async () => {
@@ -93,21 +116,22 @@ describe('Delete quote confirmation page', () => {
       auth: authenticatedRequest
     })
 
-    expect(response.statusCode).toBe(statusCodes.forbidden)
+    expect(response.statusCode).toBe(403)
   })
 
   it('returns a 403 page naming the commitment certificate when the backend keeps the quote', async () => {
+    const [{ reference }] = committedQuoteFixture
     stubQuotes(committedQuoteFixture)
 
     const response = await getServer().inject({
       method: 'GET',
-      url: `/quote/${committedQuoteFixture[0].reference}/delete`,
+      url: `/quote/${reference}/delete`,
       auth: authenticatedRequest
     })
 
     expect(response.statusCode).toBe(403)
     expect(response.payload).toContain(
-      `Quote ${committedQuoteFixture[0].reference} has a commitment certificate`
+      `Quote ${reference} has a commitment certificate`
     )
   })
 
@@ -124,8 +148,8 @@ describe('Delete quote confirmation page', () => {
       auth: authenticatedRequest
     })
 
-    expect(getResponse.statusCode).toBe(statusCodes.badRequest)
-    expect(postResponse.statusCode).toBe(statusCodes.badRequest)
+    expect(getResponse.statusCode).toBe(400)
+    expect(postResponse.statusCode).toBe(400)
   })
 
   it('deletes the quote and redirects to the quotes list', async () => {
@@ -139,7 +163,7 @@ describe('Delete quote confirmation page', () => {
       auth: authenticatedRequest
     })
 
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+    expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe(
       '/?notification=quote-deleted&reference=NRL-000001'
     )
@@ -155,7 +179,7 @@ describe('Delete quote confirmation page', () => {
       auth: authenticatedRequest
     })
 
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+    expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe(
       '/?notification=quote-delete-not-eligible'
     )
@@ -167,6 +191,23 @@ describe('Delete quote confirmation page', () => {
     const response = await getServer().inject({
       method: 'POST',
       url: `/quote/${committedQuoteFixture[0].reference}/delete`,
+      payload: {},
+      auth: authenticatedRequest
+    })
+
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe(
+      '/?notification=quote-delete-committed'
+    )
+  })
+
+  it('redirects with the certificate as the reason when the backend refuses the delete', async () => {
+    stubQuotes()
+    stubDeleteResponse(statusCodes.conflict)
+
+    const response = await getServer().inject({
+      method: 'POST',
+      url: '/quote/NRL-000001/delete',
       payload: {},
       auth: authenticatedRequest
     })
@@ -189,7 +230,7 @@ describe('Delete quote confirmation page', () => {
       auth: authenticatedRequest
     })
 
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+    expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe('/?notification=quote-delete-error')
   })
 
@@ -204,26 +245,9 @@ describe('Delete quote confirmation page', () => {
       auth: authenticatedRequest
     })
 
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
-    expect(response.headers.location).toBe(
-      '/?notification=quote-delete-not-eligible'
-    )
-  })
-
-  it('redirects with the certificate as the reason when the backend keeps the quote', async () => {
-    stubQuotes()
-    stubDeleteResponse(statusCodes.conflict)
-
-    const response = await getServer().inject({
-      method: 'POST',
-      url: '/quote/NRL-000001/delete',
-      payload: {},
-      auth: authenticatedRequest
-    })
-
     expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe(
-      '/?notification=quote-delete-committed'
+      '/?notification=quote-delete-not-eligible'
     )
   })
 
@@ -238,7 +262,7 @@ describe('Delete quote confirmation page', () => {
       auth: authenticatedRequest
     })
 
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+    expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe('/?notification=quote-delete-error')
   })
 })

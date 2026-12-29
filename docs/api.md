@@ -122,12 +122,12 @@ An upload takes three requests:
 
 `POST /api/uploads/initiate`
 
-| Field         | Required | Rule                                                                                                              |
-| ------------- | -------- | ----------------------------------------------------------------------------------------------------------------- |
-| `redirect`    | Yes      | A relative path on this service's own origin, such as `/done`. CDP Uploader sends a browser there after an upload |
-| `s3SubPath`   | No       | A path under the configured path prefix: letters, digits, `/`, `_` and `-`, up to 200 characters                  |
-| `metadata`    | No       | An object whose values are strings, numbers or booleans. It is stored with the file                               |
-| `maxFileSize` | No       | A whole number of bytes no greater than the configured maximum                                                    |
+| Field         | Required | Rule                                                                                                                                                  |
+| ------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `redirect`    | Yes      | A relative path on this service's own origin, such as `/done`. CDP Uploader sends a browser there after an upload                                     |
+| `s3SubPath`   | No       | A path under the configured path prefix: letters, digits, `/`, `_` and `-`, up to 200 characters                                                      |
+| `metadata`    | No       | An object whose keys are up to 100 characters and whose values are numbers, booleans or strings of up to 1,000 characters. It is stored with the file |
+| `maxFileSize` | No       | A whole number of bytes no greater than the configured maximum                                                                                        |
 
 The bucket is always `CDP_UPLOADER_S3_BUCKET`, and the path is `CDP_UPLOADER_S3_PATH_PREFIX` followed by `s3SubPath`. A client cannot choose another bucket.
 

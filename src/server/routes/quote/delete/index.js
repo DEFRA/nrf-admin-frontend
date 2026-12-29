@@ -3,7 +3,7 @@ import { deleteQuoteController } from './delete-controller.js'
 
 /**
  * Sets up the routes used in the delete quote confirmation page.
- * These routes are registered in src/server/plugins/router.js.
+ * These routes are registered by the router plugin.
  */
 export const quoteDelete = {
   plugin: {

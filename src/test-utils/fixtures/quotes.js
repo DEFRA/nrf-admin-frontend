@@ -52,13 +52,11 @@ export const singleQuoteFixture = [
         impact: {
           nitrogenTotal: {
             amount: 80,
-            band: { min: 1, max: 3 },
-            unit: 'mg/l N'
+            unit: 'kg/yr'
           },
           phosphorusTotal: {
             amount: 60,
-            band: { min: 1, max: 4 },
-            unit: 'mg/l TP'
+            unit: 'kg/yr'
           }
         },
         catchments: [
@@ -134,8 +132,8 @@ export const multipleQuotesFixture = [
 ]
 
 // A quote created with an address outside the approved delete list. The
-// backend reports deleteEligible true — the admin app's own approved-address
-// rule decides it is not deletable.
+// backend always reports deleteEligible true — the admin app's
+// own email check decides it is not deletable.
 export const ineligibleQuoteFixture = [
   {
     ...singleQuoteFixture[0],
@@ -147,20 +145,9 @@ export const ineligibleQuoteFixture = [
   }
 ]
 
-// What the admin pages say about a quote that cannot be deleted
-export const deleteBlockedByApprovedEmailText =
-  'This quote cannot be deleted because it was not created with an approved internal email address.'
-export const deleteBlockedByCommitmentCertificateText =
-  'This quote cannot be deleted because it has a commitment certificate.'
-
-// What the quotes list says when a bulk delete could delete nothing because
-// every selected quote has a commitment certificate
-export const bulkDeleteBlockedByCommitmentCertificateText =
-  'No quotes were deleted because they have commitment certificates.'
-
 // Shape the quote API will return once the levy breakdown fields (units,
 // base charge price per unit, rounded price, inflation rate) are plumbed
-// through impact-assessor and nrf-backend. Values mirror the NRF2-316 example.
+// through impact-assessor and nrf-backend. Values mirror the levy breakdown example in the spec.
 export const quoteWithLevyBreakdownFixture = {
   ...singleQuoteFixture[0],
   edps: [
@@ -261,17 +248,6 @@ export const quoteWithRequestToUseFixture = {
   commitmentCertificateCreatedAt: '2026-10-02T09:00:00.000Z',
   ...requestToUseAnswers
 }
-
-// A quote with a commitment certificate that the backend keeps where
-// committed quotes are protected, which it says by reporting deleteEligible
-// false. Its address is approved, so only the certificate stops its deletion.
-export const committedQuoteFixture = [
-  {
-    ...quoteWithRequestToUseFixture,
-    reference: 'NRL-000004',
-    deleteEligible: false
-  }
-]
 
 // singleQuoteFixture with a nitrogen total big enough for a thousands separator
 const [largeImpactEdp] = singleQuoteFixture[0].edps
@@ -384,3 +360,85 @@ export const quoteWithoutLpasFixture = {
   ...singleQuoteFixture[0],
   lpaNames: []
 }
+
+// How the admin labels the applicant type of requestToUseAnswers' agent, and
+// of a user who completed request to use with no organisation
+export const agentApplicantTypeText = 'Agent'
+export const individualApplicantTypeText = 'Individual'
+
+// A quote whose original and certificate emails are both outside the approved
+// delete list
+export const quoteWithOnlyCustomerEmailsFixture = {
+  ...quoteWithRequestToUseFixture,
+  reference: ineligibleQuoteFixture[0].reference,
+  email: ineligibleQuoteFixture[0].email
+}
+
+// How the quotes table shows quoteWithRequestToUseFixture's certificate date,
+// with non-breaking spaces so that it wraps only before the time
+export const requestToUseCertificateCreatedText =
+  '2\u00a0Oct\u00a02026 at\u00a009:00'
+
+// A quote created with an address outside the approved delete list, whose
+// request to use was completed by a Defra ID user with an approved address, so
+// it can be deleted
+export const customerQuoteCompletedByApprovedUserFixture = {
+  ...quoteWithRequestToUseFixture,
+  reference: ineligibleQuoteFixture[0].reference,
+  email: ineligibleQuoteFixture[0].email,
+  user: {
+    ...requestToUseAnswers.user,
+    email: singleQuoteFixture[0].email.address
+  }
+}
+
+// Two quotes whose dates and housing units sort in a different order as the
+// table shows them than as values. NRL-000001 is the older quote, with fewer
+// housing units and the later certificate
+export const quotesToSortFixture = [
+  {
+    ...singleQuoteFixture[0],
+    housingUnits: 5,
+    commitmentCertificateCreatedAt: '2026-11-15T09:00:00.000Z'
+  },
+  {
+    ...multipleQuotesFixture[0],
+    housingUnits: housingUnitsInThousands,
+    commitmentCertificateCreatedAt: '2026-05-02T09:00:00.000Z'
+  }
+]
+
+// How the quote pages label a quote's two emails
+export const originalEmailLabel = 'Original email'
+export const certificateEmailLabel = 'Certificate email'
+
+// What the pages say when neither of a quote's emails is approved
+export const quoteNotDeletableText =
+  'This quote cannot be deleted because neither its original email nor its certificate email is an approved internal address.'
+
+// Column headings and the select all checkbox's label in the quotes table
+export const unitsHeading = 'Units'
+export const certificateCreatedHeading = 'Certificate created'
+export const selectAllQuotesLabel = 'Select all eligible quotes'
+export const quoteCreatedLabel = 'Quote created'
+
+// What the admin pages say about a quote that has a commitment certificate and
+// cannot be deleted
+export const deleteBlockedByCommitmentCertificateText =
+  'This quote cannot be deleted because it has a commitment certificate.'
+
+// What the quotes list says when a bulk delete could delete nothing because
+// every selected quote has a commitment certificate
+export const bulkDeleteBlockedByCommitmentCertificateText =
+  'No quotes were deleted because they have commitment certificates.'
+
+// A customer's quote with a commitment certificate, neither of whose emails is
+// approved. The backend keeps it where committed quotes are protected, and
+// says so with deleteEligible false.
+export const committedQuoteFixture = [
+  {
+    ...quoteWithOnlyCustomerEmailsFixture,
+    reference: 'NRL-000004',
+    deleteEligible: false
+  }
+]

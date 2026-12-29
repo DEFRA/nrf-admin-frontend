@@ -9,6 +9,7 @@ import {
   SkipLink,
   Tabs
 } from 'govuk-frontend'
+import { SortableTable } from '@ministryofjustice/frontend'
 
 import { initSelectAll } from './select-all.js'
 
@@ -20,5 +21,6 @@ createAll(NotificationBanner)
 createAll(Radios)
 createAll(SkipLink)
 createAll(Tabs)
+createAll(SortableTable)
 
 initSelectAll()

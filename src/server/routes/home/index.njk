@@ -3,63 +3,64 @@
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+{% from "moj/components/scrollable-pane/macro.njk" import mojScrollablePane %}
 
 {% block content %}
-  {% if notification == 'quote-deleted' %}
+  {% if notification == notifications.quoteDeleted %}
     {{ govukNotificationBanner({
       type: 'success',
       text: 'Quote ' + deletedReference + ' was deleted.'
     }) }}
-  {% elif notification == 'quote-delete-not-eligible' %}
+  {% elif notification == notifications.quoteDeleteNotEligible %}
     {{ govukNotificationBanner({
       role: 'alert',
-      text: 'This quote cannot be deleted because it was not created with an approved internal email address.'
+      text: 'This quote cannot be deleted because neither its original email nor its certificate email is an approved internal address.'
     }) }}
-  {% elif notification == 'quote-delete-committed' %}
+  {% elif notification == notifications.quoteDeleteCommitted %}
     {{ govukNotificationBanner({
       role: 'alert',
       text: 'This quote cannot be deleted because it has a commitment certificate.'
     }) }}
-  {% elif notification == 'quote-delete-error' %}
+  {% elif notification == notifications.quoteDeleteError %}
     {{ govukNotificationBanner({
       role: 'alert',
       titleText: 'There is a problem',
       text: 'Failed to delete the quote. Check the logs for details.'
     }) }}
-  {% elif notification == 'quotes-deleted' %}
+  {% elif notification == notifications.quotesDeleted %}
     {% set deletedQuotesCount = deletedCount | int %}
     {{ govukNotificationBanner({
       type: 'success',
       text: deletedQuotesCount + ' quote' + ('s' if deletedQuotesCount != 1 else '') + ' ' + ('were' if deletedQuotesCount != 1 else 'was') + ' deleted.'
     }) }}
-  {% elif notification == 'quotes-delete-partial' %}
+  {% elif notification == notifications.quotesDeletePartial %}
     {{ govukNotificationBanner({
       role: 'alert',
       titleText: 'There is a problem',
       text: (deletedCount | int) + ' of ' + (totalCount | int) + ' selected quotes were deleted. The rest could not be deleted — check the logs for details.'
     }) }}
-  {% elif notification == 'quotes-delete-failed' %}
+  {% elif notification == notifications.quotesDeleteFailed %}
     {{ govukNotificationBanner({
       role: 'alert',
       titleText: 'There is a problem',
       text: 'No quotes were deleted. Check the logs for details.'
     }) }}
-  {% elif notification == 'quotes-delete-not-eligible' %}
+  {% elif notification == notifications.quotesDeleteNotEligible %}
     {{ govukNotificationBanner({
       role: 'alert',
-      text: 'No quotes were deleted because they were not created with an approved internal email address.'
+      text: 'No quotes were deleted because neither their original emails nor their certificate emails are approved internal addresses.'
     }) }}
-  {% elif notification == 'quotes-delete-committed' %}
+  {% elif notification == notifications.quotesDeleteCommitted %}
     {{ govukNotificationBanner({
       role: 'alert',
       text: 'No quotes were deleted because they have commitment certificates.'
     }) }}
-  {% elif notification == 'quotes-delete-blocked' %}
+  {% elif notification == notifications.quotesDeleteBlocked %}
     {{ govukNotificationBanner({
       role: 'alert',
       text: 'No quotes were deleted because none of the selected quotes can be deleted.'
     }) }}
-  {% elif notification == 'quotes-bulk-none-selected' %}
+  {% elif notification == notifications.quotesBulkNoneSelected %}
     {{ govukNotificationBanner({
       role: 'alert',
       titleText: 'There is a problem',
@@ -94,22 +95,17 @@
       {% set tableHead = (tableHead.push({ html: selectAllHtml }), tableHead) %}
     {% endif %}
     {% set tableHead = (tableHead.push(
-      { text: "Date submitted" },
-      { text: "Reference" },
-      { text: "Planning application type" },
-      { text: "Red line boundary" },
-      { text: "Housing units" },
-      { text: "Email" },
-      { text: "Analytics disabled" }
+      { text: "Quote created", attributes: { "aria-sort": "descending" } },
+      { text: "Certificate created", attributes: { "aria-sort": "none" } },
+      { text: "Reference", attributes: { "aria-sort": "none" } },
+      { text: "Units", format: "numeric", attributes: { "aria-sort": "none" } },
+      { text: "Amendment", attributes: { "aria-sort": "none" } },
+      { text: "Organisation", attributes: { "aria-sort": "none" } },
+      { text: "User type", attributes: { "aria-sort": "none" } },
+      { text: "Original email", attributes: { "aria-sort": "none" } },
+      { text: "Certificate email", attributes: { "aria-sort": "none" } }
     ), tableHead) %}
     {% for quote in quotes %}
-      {% set boundaryHtml %}
-        {% if quote.boundary.userInputType === 'upload' and quote.boundary.filename %}
-          <abbr title="{{ quote.boundary.filename }}">upload</abbr>
-        {% else %}
-        {{ quote.boundary.userInputType }}
-        {% endif %}
-      {% endset %}
       {% set referenceHtml %}
         <a class="govuk-link" href="/quote/{{ quote.reference }}">{{ quote.reference }}</a>
       {% endset %}
@@ -130,13 +126,25 @@
         {% set rowCells = (rowCells.push({ html: selectHtml }), rowCells) %}
       {% endif %}
       {% set tableRows = (tableRows.push(rowCells.concat([
-        { text: quote.createdAt | formatDateTime({ shortMonth: true }) },
-        { html: referenceHtml },
-        { text: quote.planningType | planningTypeText },
-        { html: boundaryHtml },
-        { text: quote.housingUnits | formatNumber },
+        {
+          text: quote.createdAt | formatDateTime({ shortMonth: true }) | wrapBeforeTime,
+          attributes: { "data-sort-value": quote.createdAt }
+        },
+        {
+          text: quote.commitmentCertificateCreatedAt | formatDateTime({ shortMonth: true, noValuePlaceholder: "" }) | wrapBeforeTime,
+          attributes: { "data-sort-value": quote.commitmentCertificateCreatedAt or "" }
+        },
+        { html: referenceHtml, attributes: { "data-sort-value": quote.reference } },
+        {
+          text: quote.housingUnits | formatNumber,
+          format: "numeric",
+          attributes: { "data-sort-value": quote.housingUnits if quote.housingUnits != null else "" }
+        },
+        { text: quote.isAmendmentText },
+        { text: quote.organisation.name },
+        { text: quote.applicantType },
         { text: quote.email.address },
-        { text: "Yes" if quote.disableAnalyticsAudit else "No" }
+        { text: quote.user.email }
       ])), tableRows) %}
     {% endfor %}
 
@@ -152,13 +160,16 @@
         </div>
     {% endif %}
 
-    {{ govukTable({
-      caption: quotes.length + " quotes",
-      captionClasses: "govuk-table__caption--s",
-      classes: "govuk-table--small-text-until-tablet",
-      head: tableHead,
-      rows: tableRows
-    }) }}
+    {% call mojScrollablePane({ label: "Quotes", classes: "govuk-!-padding-left-1" }) %}
+      {{ govukTable({
+        caption: quotes.length + " quotes",
+        captionClasses: "govuk-table__caption--s",
+        classes: "govuk-!-font-size-16",
+        attributes: { "data-module": "moj-sortable-table" },
+        head: tableHead,
+        rows: tableRows
+      }) }}
+    {% endcall %}
 
     {% if hasEligible %}
       </form>

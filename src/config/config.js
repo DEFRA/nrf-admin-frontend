@@ -281,7 +281,7 @@ export const config = convict({
   },
   quoteDelete: {
     eligibleEmailPatterns: {
-      doc: 'Comma-separated email addresses or @domain suffixes whose quotes may be deleted when cdpEnvironment is prod (from cdp-app-config). An empty list in prod disables deletion entirely; other environments ignore it. This rule is enforced by this app; the backend has its own for quotes with a commitment certificate',
+      doc: 'Comma-separated email addresses or @domain suffixes. A quote may be deleted if either its original or its certificate email matches one when cdpEnvironment is prod (from cdp-app-config). An empty list in prod disables deletion entirely; other environments ignore it. This rule is enforced by this app. The backend reads the same list to decide which quotes with a commitment certificate can still be deleted',
       format: Array,
       default: [],
       env: 'QUOTE_DELETE_ELIGIBLE_EMAIL_PATTERNS'
@@ -345,7 +345,7 @@ export const config = convict({
   api: {
     bearerToken: {
       doc: 'Bearer token required to call /api/uploads/* endpoints (temporary auth scheme)',
-      format: String,
+      format: requireInProduction('UPLOAD_API_BEARER_TOKEN'),
       default: '',
       env: 'UPLOAD_API_BEARER_TOKEN',
       sensitive: true
@@ -354,13 +354,13 @@ export const config = convict({
   cdpUploader: {
     url: {
       doc: 'Explicit CDP Uploader base URL (overrides environment-derived URL)',
-      format: String,
+      format: requireInProduction('CDP_UPLOADER_URL'),
       default: '',
       env: 'CDP_UPLOADER_URL'
     },
     s3Bucket: {
       doc: 'Destination S3 bucket for uploads (server-enforced)',
-      format: String,
+      format: requireInProduction('CDP_UPLOADER_S3_BUCKET'),
       default: '',
       env: 'CDP_UPLOADER_S3_BUCKET'
     },
@@ -484,15 +484,3 @@ export const config = convict({
 })
 
 config.validate({ allowed: 'strict' })
-
-if (config.get('isProduction')) {
-  if (!config.get('api.bearerToken')) {
-    throw new Error('UPLOAD_API_BEARER_TOKEN must be set in production')
-  }
-  if (!config.get('cdpUploader.url')) {
-    throw new Error('CDP_UPLOADER_URL must be set in production')
-  }
-  if (!config.get('cdpUploader.s3Bucket')) {
-    throw new Error('CDP_UPLOADER_S3_BUCKET must be set in production')
-  }
-}

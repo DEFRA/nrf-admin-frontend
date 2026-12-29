@@ -24,7 +24,7 @@ import {
 
 /**
  * Sets up the routes used to list, add, change and delete the inflation
- * index. These routes are registered in src/server/plugins/router.js.
+ * index. These routes are registered by the router plugin.
  */
 export const inflationIndex = {
   plugin: {

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import Hapi from '@hapi/hapi'
 import { StatusCodes } from 'http-status-codes'
 
@@ -52,8 +52,6 @@ async function buildServer() {
 }
 
 describe('POST /api/uploads/initiate', () => {
-  beforeEach(() => vi.clearAllMocks())
-
   it(NO_AUTH_TITLE, async () => {
     const server = await buildServer()
     const res = await server.inject({
@@ -87,8 +85,6 @@ describe('POST /api/uploads/initiate', () => {
 })
 
 describe('POST /api/uploads/initiate - validation', () => {
-  beforeEach(() => vi.clearAllMocks())
-
   it('ignores client-supplied s3Bucket', async () => {
     initiateUpload.mockResolvedValue({ uploadId: 'u1', uploadUrl: '/u/1' })
     const server = await buildServer()
@@ -110,6 +106,21 @@ describe('POST /api/uploads/initiate - validation', () => {
       payload: { redirect: '/done', maxFileSize: 9999999999 }
     })
     expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST)
+  })
+
+  it.each([
+    ['a metadata key over 100 characters', { ['k'.repeat(101)]: 'v' }],
+    ['a metadata value over 1000 characters', { key: 'v'.repeat(1001) }]
+  ])('rejects %s', async (_, metadata) => {
+    const server = await buildServer()
+    const res = await server.inject({
+      method: 'POST',
+      url: INITIATE_URL,
+      headers: auth,
+      payload: { redirect: '/done', metadata }
+    })
+    expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST)
+    expect(initiateUpload).not.toHaveBeenCalled()
   })
 
   it('rejects an absolute redirect URL', async () => {
@@ -138,8 +149,6 @@ describe('POST /api/uploads/initiate - validation', () => {
 })
 
 describe('POST /upload-and-scan/{uploadId}', () => {
-  beforeEach(() => vi.clearAllMocks())
-
   it(NO_AUTH_TITLE, async () => {
     const server = await buildServer()
     const res = await server.inject({
@@ -217,8 +226,6 @@ describe('POST /upload-and-scan/{uploadId}', () => {
 })
 
 describe('GET /api/uploads/files', () => {
-  beforeEach(() => vi.clearAllMocks())
-
   it(NO_AUTH_TITLE, async () => {
     const server = await buildServer()
     const res = await server.inject({
@@ -292,8 +299,6 @@ describe('GET /api/uploads/files', () => {
 })
 
 describe('GET /api/uploads/{uploadId}/status', () => {
-  beforeEach(() => vi.clearAllMocks())
-
   it('returns 200 with status', async () => {
     getUploadStatus.mockResolvedValue({ uploadStatus: 'ready' })
     const server = await buildServer()
@@ -318,8 +323,6 @@ describe('GET /api/uploads/{uploadId}/status', () => {
 })
 
 describe('GET /api/uploads/{uploadId}', () => {
-  beforeEach(() => vi.clearAllMocks())
-
   it('returns 200 with full details', async () => {
     getUploadDetails.mockResolvedValue({
       uploadStatus: 'ready',

@@ -2,6 +2,7 @@ import Boom from '@hapi/boom'
 
 import { deleteBlockReasons } from '#/server/common/helpers/can-delete-quote.js'
 import { getQuotes } from '../../home/get-quotes.js'
+import { homeNotifications } from '../../home/notifications.js'
 import { referencesQuerySchema } from './schemas.js'
 
 /**
@@ -43,12 +44,12 @@ const nothingDeletableNotification = (blockedQuotes) => {
   ).length
 
   if (committed === 0) {
-    return 'quotes-bulk-none-selected'
+    return homeNotifications.quotesBulkNoneSelected
   }
 
   return committed === blockedQuotes.length
-    ? 'quotes-delete-committed'
-    : 'quotes-delete-blocked'
+    ? homeNotifications.quotesDeleteCommitted
+    : homeNotifications.quotesDeleteBlocked
 }
 
 export const bulkDeleteConfirmController = {

@@ -2,19 +2,20 @@ import Joi from 'joi'
 
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { deleteBlockReasons } from '#/server/common/helpers/can-delete-quote.js'
+import { homeNotifications } from '../../home/notifications.js'
 import { deleteQuote } from './delete-quote.js'
 import { getQuote } from '../get-quote.js'
 import { referenceParamSchema } from './schemas.js'
 
 /**
  * The list page's banner for a quote this app refuses to delete.
- * @param {import('#/server/common/helpers/can-delete-quote.js').DeleteBlockReason | undefined} reason - why the quote cannot be deleted; undefined when it is unknown
+ * @param {import('#/server/common/helpers/can-delete-quote.js').DeleteBlockReason | null | undefined} reason - why the quote cannot be deleted; undefined when the quote is unknown
  * @returns {string} the banner's notification key
  */
 const blockedNotification = (reason) =>
   reason === deleteBlockReasons.commitmentCertificate
-    ? 'quote-delete-committed'
-    : 'quote-delete-not-eligible'
+    ? homeNotifications.quoteDeleteCommitted
+    : homeNotifications.quoteDeleteNotEligible
 
 export const deleteQuoteController = {
   options: {
@@ -31,7 +32,7 @@ export const deleteQuoteController = {
     const fetched = await getQuote(reference)
     if (fetched.errorMessage) {
       return h
-        .redirect('/?notification=quote-delete-error')
+        .redirect(`/?notification=${homeNotifications.quoteDeleteError}`)
         .code(statusCodes.redirectAfterPost)
     }
     if (fetched.quote === null || !fetched.quote.deleteEligible) {
@@ -46,25 +47,27 @@ export const deleteQuoteController = {
 
     if (result.statusCode === statusCodes.forbidden) {
       return h
-        .redirect('/?notification=quote-delete-not-eligible')
+        .redirect(`/?notification=${homeNotifications.quoteDeleteNotEligible}`)
         .code(statusCodes.redirectAfterPost)
     }
 
     // The quote was given a commitment certificate since it was read
     if (result.statusCode === statusCodes.conflict) {
       return h
-        .redirect('/?notification=quote-delete-committed')
+        .redirect(`/?notification=${homeNotifications.quoteDeleteCommitted}`)
         .code(statusCodes.redirectAfterPost)
     }
 
     if (result.errorMessage) {
       return h
-        .redirect('/?notification=quote-delete-error')
+        .redirect(`/?notification=${homeNotifications.quoteDeleteError}`)
         .code(statusCodes.redirectAfterPost)
     }
 
     return h
-      .redirect(`/?notification=quote-deleted&reference=${reference}`)
+      .redirect(
+        `/?notification=${homeNotifications.quoteDeleted}&reference=${reference}`
+      )
       .code(statusCodes.redirectAfterPost)
   }
 }

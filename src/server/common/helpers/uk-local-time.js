@@ -1,6 +1,6 @@
 const MS_PER_MINUTE = 60_000
 const MINUTES_PER_HOUR = 60
-// Intl's en-GB short month gives "Sept"; the service style is "Sep"
+// The service style abbreviates September to "Sep"
 const MONTH_ABBREVIATIONS = [
   'Jan',
   'Feb',
@@ -16,15 +16,42 @@ const MONTH_ABBREVIATIONS = [
   'Dec'
 ]
 
-const ukFormatter = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Europe/London',
-  year: 'numeric',
-  month: 'numeric',
-  day: 'numeric',
-  hour: 'numeric',
-  minute: 'numeric',
-  hourCycle: 'h23'
-})
+const MARCH = 2
+const OCTOBER = 9
+const SUNDAY = 0
+const DAYS_PER_WEEK = 7
+const CLOCK_CHANGE_HOUR_UTC = 1
+
+/**
+ * @param {number} year
+ * @param {number} month 0 to 11
+ * @returns {number} the instant the clocks change that month, at 01:00 UTC on its last Sunday
+ */
+const clockChange = (year, month) => {
+  const lastDay = new Date(Date.UTC(year, month + 1, 0))
+  const daysSinceSunday =
+    (lastDay.getUTCDay() - SUNDAY + DAYS_PER_WEEK) % DAYS_PER_WEEK
+  return Date.UTC(
+    year,
+    month,
+    lastDay.getUTCDate() - daysSinceSunday,
+    CLOCK_CHANGE_HOUR_UTC
+  )
+}
+
+/**
+ * British Summer Time, an hour ahead of UTC, runs from 01:00 UTC on the last
+ * Sunday in March to 01:00 UTC on the last Sunday in October.
+ * @param {Date} date
+ * @returns {number} the UK's offset from UTC at that instant, in minutes
+ */
+const ukOffsetMinutes = (date) => {
+  const year = date.getUTCFullYear()
+  const ms = date.getTime()
+  const isSummerTime =
+    ms >= clockChange(year, MARCH) && ms < clockChange(year, OCTOBER)
+  return isSummerTime ? MINUTES_PER_HOUR : 0
+}
 
 /**
  * @typedef {object} LocalDateTime
@@ -39,13 +66,18 @@ const ukFormatter = new Intl.DateTimeFormat('en-GB', {
  * @param {Date} date
  * @returns {LocalDateTime} the date and time on a UK wall clock
  */
-const toUkLocal = (date) =>
-  Object.fromEntries(
-    ukFormatter
-      .formatToParts(date)
-      .filter(({ type }) => type !== 'literal')
-      .map(({ type, value }) => [type, Number(value)])
+const toUkLocal = (date) => {
+  const wallClock = new Date(
+    date.getTime() + ukOffsetMinutes(date) * MS_PER_MINUTE
   )
+  return {
+    year: wallClock.getUTCFullYear(),
+    month: wallClock.getUTCMonth() + 1,
+    day: wallClock.getUTCDate(),
+    hour: wallClock.getUTCHours(),
+    minute: wallClock.getUTCMinutes()
+  }
+}
 
 /**
  * @param {string | Date} value A UTC instant

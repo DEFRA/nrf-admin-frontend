@@ -1,14 +1,20 @@
 // @vitest-environment jsdom
+import { getByRole } from '@testing-library/dom'
 import { http, HttpResponse } from 'msw'
 import { vi } from 'vitest'
 import { setupTestServer } from '#/test-utils/setup-test-server.js'
 import { setupMswServer } from '#/test-utils/setup-msw-server.js'
 import { loadPage, authenticatedRequest } from '#/test-utils/load-page.js'
+import { firstRowCellTexts } from '#/test-utils/table-cell-texts.js'
 import {
   singleQuoteFixture,
   multipleQuotesFixture,
   ineligibleQuoteFixture,
-  committedQuoteFixture
+  customerQuoteCompletedByApprovedUserFixture,
+  quoteWithOnlyCustomerEmailsFixture,
+  committedQuoteFixture,
+  originalEmailLabel,
+  certificateEmailLabel
 } from '#/test-utils/fixtures/quotes.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { config } from '#/config/config.js'
@@ -28,6 +34,15 @@ const deleteEndpoint = (reference) => `${backendUrl}/quotes/${reference}`
 const bulkDeleteUrl = '/quotes/delete'
 const partialResultUrl =
   '/?notification=quotes-delete-partial&deletedCount=1&totalCount=2'
+const committedResultUrl = '/?notification=quotes-delete-committed'
+const blockedResultUrl = '/?notification=quotes-delete-blocked'
+
+const [committedQuote] = committedQuoteFixture
+const [deletableQuote] = singleQuoteFixture
+const [unapprovedQuote] = ineligibleQuoteFixture
+const committedSelectionUrl = `/quotes/delete?references=${committedQuote.reference}`
+const mixedSelectionUrl = `/quotes/delete?references=${deletableQuote.reference}&references=${committedQuote.reference}`
+const blockedSelectionUrl = `/quotes/delete?references=${committedQuote.reference}&references=${unapprovedQuote.reference}`
 
 const mswServer = setupMswServer()
 
@@ -41,15 +56,6 @@ const stubDelete = (reference, status) =>
       () => new HttpResponse(null, { status })
     )
   )
-
-const [committedQuote] = committedQuoteFixture
-const [deletableQuote] = singleQuoteFixture
-const committedSelectionUrl = `/quotes/delete?references=${committedQuote.reference}`
-const mixedSelectionUrl = `/quotes/delete?references=${deletableQuote.reference}&references=${committedQuote.reference}`
-const [unapprovedQuote] = ineligibleQuoteFixture
-const blockedSelectionUrl = `/quotes/delete?references=${committedQuote.reference}&references=${unapprovedQuote.reference}`
-const committedResultUrl = '/?notification=quotes-delete-committed'
-const blockedResultUrl = '/?notification=quotes-delete-blocked'
 
 describe('Bulk delete quotes confirmation page', () => {
   const getServer = setupTestServer()
@@ -79,6 +85,23 @@ describe('Bulk delete quotes confirmation page', () => {
     ).toBeInTheDocument()
   })
 
+  it('shows the original and certificate emails of each selected quote', async () => {
+    const { reference, email, user } =
+      customerQuoteCompletedByApprovedUserFixture
+    stubQuotes([customerQuoteCompletedByApprovedUserFixture])
+
+    const document = await loadPage({
+      requestUrl: `${bulkDeleteUrl}?references=${reference}`,
+      server: getServer(),
+      auth: authenticatedRequest
+    })
+
+    expect(firstRowCellTexts(getByRole(document, 'table'))).toMatchObject({
+      [originalEmailLabel]: email.address,
+      [certificateEmailLabel]: user.email
+    })
+  })
+
   it('omits selected quotes that are not eligible for deletion', async () => {
     mswServer.use(
       http.get(quotesEndpoint, () => HttpResponse.json(ineligibleQuoteFixture))
@@ -90,7 +113,7 @@ describe('Bulk delete quotes confirmation page', () => {
       auth: authenticatedRequest
     })
 
-    expect(response.statusCode).toBe(statusCodes.found)
+    expect(response.statusCode).toBe(302)
     expect(response.headers.location).toBe(
       '/?notification=quotes-bulk-none-selected'
     )
@@ -147,7 +170,7 @@ describe('Bulk delete quotes confirmation page', () => {
       auth: authenticatedRequest
     })
 
-    expect(response.statusCode).toBe(statusCodes.badRequest)
+    expect(response.statusCode).toBe(400)
   })
 
   it('deletes the selected quotes and redirects to the quotes list', async () => {
@@ -162,7 +185,7 @@ describe('Bulk delete quotes confirmation page', () => {
       auth: authenticatedRequest
     })
 
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+    expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe(
       '/?notification=quotes-deleted&deletedCount=2'
     )
@@ -180,7 +203,7 @@ describe('Bulk delete quotes confirmation page', () => {
       auth: authenticatedRequest
     })
 
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+    expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe(partialResultUrl)
   })
 
@@ -194,9 +217,75 @@ describe('Bulk delete quotes confirmation page', () => {
       auth: authenticatedRequest
     })
 
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+    expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe(
       '/?notification=quotes-delete-not-eligible'
+    )
+  })
+
+  it('deletes a quote when only its certificate email is approved', async () => {
+    const { reference } = customerQuoteCompletedByApprovedUserFixture
+    stubQuotes([customerQuoteCompletedByApprovedUserFixture])
+    stubDelete(reference, statusCodes.noContent)
+
+    const response = await getServer().inject({
+      method: 'POST',
+      url: bulkDeleteUrl,
+      payload: { references: [reference] },
+      auth: authenticatedRequest
+    })
+
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe(
+      '/?notification=quotes-deleted&deletedCount=1'
+    )
+  })
+
+  it('deletes nothing when neither email of a quote is approved', async () => {
+    stubQuotes([quoteWithOnlyCustomerEmailsFixture])
+
+    const response = await getServer().inject({
+      method: 'POST',
+      url: bulkDeleteUrl,
+      payload: { references: [quoteWithOnlyCustomerEmailsFixture.reference] },
+      auth: authenticatedRequest
+    })
+
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe(
+      '/?notification=quotes-delete-not-eligible'
+    )
+  })
+
+  it('deletes only the eligible quotes and reports a partial result', async () => {
+    stubQuotes([...multipleQuotesFixture, ...ineligibleQuoteFixture])
+    stubDelete('NRL-000001', statusCodes.noContent)
+
+    const response = await getServer().inject({
+      method: 'POST',
+      url: bulkDeleteUrl,
+      payload: { references: ['NRL-000001', 'NRL-000003'] },
+      auth: authenticatedRequest
+    })
+
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe(partialResultUrl)
+  })
+
+  it('reports a failure when no quotes could be deleted', async () => {
+    stubQuotes()
+    stubDelete('NRL-000001', statusCodes.internalServerError)
+
+    const response = await getServer().inject({
+      method: 'POST',
+      url: bulkDeleteUrl,
+      payload: { references: ['NRL-000001'] },
+      auth: authenticatedRequest
+    })
+
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe(
+      '/?notification=quotes-delete-failed'
     )
   })
 
@@ -262,38 +351,6 @@ describe('Bulk delete quotes confirmation page', () => {
     expect(response.headers.location).toBe(partialResultUrl)
   })
 
-  it('deletes only the eligible quotes and reports a partial result', async () => {
-    stubQuotes([...multipleQuotesFixture, ...ineligibleQuoteFixture])
-    stubDelete('NRL-000001', statusCodes.noContent)
-
-    const response = await getServer().inject({
-      method: 'POST',
-      url: bulkDeleteUrl,
-      payload: { references: ['NRL-000001', 'NRL-000003'] },
-      auth: authenticatedRequest
-    })
-
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
-    expect(response.headers.location).toBe(partialResultUrl)
-  })
-
-  it('reports a failure when no quotes could be deleted', async () => {
-    stubQuotes()
-    stubDelete('NRL-000001', statusCodes.internalServerError)
-
-    const response = await getServer().inject({
-      method: 'POST',
-      url: bulkDeleteUrl,
-      payload: { references: ['NRL-000001'] },
-      auth: authenticatedRequest
-    })
-
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
-    expect(response.headers.location).toBe(
-      '/?notification=quotes-delete-failed'
-    )
-  })
-
   it('rejects a payload with no references', async () => {
     const response = await getServer().inject({
       method: 'POST',
@@ -302,6 +359,6 @@ describe('Bulk delete quotes confirmation page', () => {
       auth: authenticatedRequest
     })
 
-    expect(response.statusCode).toBe(statusCodes.badRequest)
+    expect(response.statusCode).toBe(400)
   })
 })

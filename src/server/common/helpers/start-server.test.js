@@ -1,7 +1,6 @@
 import { vi } from 'vitest'
 
 import hapi from '@hapi/hapi'
-import { statusCodes } from '../constants/status-codes.js'
 
 describe('#startServer', () => {
   let createServerSpy
@@ -30,7 +29,7 @@ describe('#startServer', () => {
       await server.stop({ timeout: 0 })
     })
 
-    test('Should start up server as expected', async () => {
+    it('Should start up server as expected', async () => {
       server = await startServerImport.startServer()
 
       expect(createServerSpy).toHaveBeenCalled()
@@ -42,12 +41,12 @@ describe('#startServer', () => {
       })
 
       expect(result).toEqual({ message: 'success' })
-      expect(statusCode).toBe(statusCodes.ok)
+      expect(statusCode).toBe(200)
     })
   })
 
   describe('When server start fails', () => {
-    test('Should log failed startup message', async () => {
+    it('Should log failed startup message', async () => {
       createServerSpy.mockRejectedValue(new Error('Server failed to start'))
 
       await expect(startServerImport.startServer()).rejects.toThrow(

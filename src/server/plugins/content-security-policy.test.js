@@ -12,7 +12,7 @@ describe('#contentSecurityPolicy', () => {
     await server.stop({ timeout: 0 })
   })
 
-  test('Should set the CSP policy header', async () => {
+  it('Should set the CSP policy header', async () => {
     const resp = await server.inject({
       method: 'GET',
       url: '/'
@@ -21,33 +21,33 @@ describe('#contentSecurityPolicy', () => {
     expect(resp.headers['content-security-policy']).toBeDefined()
   })
 
-  test('Should include base-uri self', async () => {
+  it('Should include base-uri self', async () => {
     const resp = await server.inject({ method: 'GET', url: '/' })
     expect(resp.headers['content-security-policy']).toContain("base-uri 'self'")
   })
 
-  test('Should restrict worker-src to none', async () => {
+  it('Should restrict worker-src to none', async () => {
     const resp = await server.inject({ method: 'GET', url: '/' })
     expect(resp.headers['content-security-policy']).toContain(
       "worker-src 'none'"
     )
   })
 
-  test('Should restrict media-src to none', async () => {
+  it('Should restrict media-src to none', async () => {
     const resp = await server.inject({ method: 'GET', url: '/' })
     expect(resp.headers['content-security-policy']).toContain(
       "media-src 'none'"
     )
   })
 
-  test('Should not allow data: in connect-src', async () => {
+  it('Should not allow data: in connect-src', async () => {
     const resp = await server.inject({ method: 'GET', url: '/' })
     const csp = resp.headers['content-security-policy']
     const connectSrc = csp.match(/connect-src ([^;]+)/)?.[1] ?? ''
     expect(connectSrc).not.toContain('data:')
   })
 
-  test('Should not allow data: in font-src', async () => {
+  it('Should not allow data: in font-src', async () => {
     const resp = await server.inject({ method: 'GET', url: '/' })
     const csp = resp.headers['content-security-policy']
     const fontSrc = csp.match(/font-src ([^;]+)/)?.[1] ?? ''

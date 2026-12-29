@@ -12,6 +12,7 @@ import { setupMswServer } from '#/test-utils/setup-msw-server.js'
 import { loadPage, authenticatedRequest } from '#/test-utils/load-page.js'
 import { summaryListValue } from '#/test-utils/summary-list-value.js'
 import {
+  agentApplicantTypeText,
   certificateCreatedAt,
   commitmentCertificateEmailNotification,
   commitmentCertificateEmailTypeText,
@@ -29,8 +30,9 @@ import {
   quoteWithCertificateEmailFixture,
   requestToUseAddressHtml,
   ineligibleQuoteFixture,
+  quoteCreatedLabel,
+  quoteNotDeletableText,
   committedQuoteFixture,
-  deleteBlockedByApprovedEmailText,
   deleteBlockedByCommitmentCertificateText,
   LPA_BROADLAND,
   LPA_NORTH_NORFOLK,
@@ -58,6 +60,7 @@ vi.mock('#/config/config.js', async (importOriginal) => {
 const backendUrl = config.get('backend.apiUrl')
 const quotesEndpoint = `${backendUrl}/quotes`
 const emailsSentTabName = 'Emails sent'
+const deleteQuoteButtonName = 'Delete quote'
 const nitrogenTotalLabel = 'Nitrogen total (kg per year)'
 const impactNotReceivedText = 'The impact assessment has not been received yet.'
 
@@ -97,8 +100,6 @@ describe('Quote page', () => {
     stubQuotesResponse(quotes)
     return loadQuotePage(reference)
   }
-
-  const deleteQuoteButtonName = 'Delete quote'
 
   it('renders the page title and heading', async () => {
     const document = await loadQuotePageWithQuotes(singleQuoteFixture)
@@ -169,7 +170,7 @@ describe('Quote page', () => {
     const document = await loadQuotePageWithQuotes(singleQuoteFixture)
 
     const panel = within(document.getElementById('details-and-dates'))
-    expect(panel.getByText('Quote created')).toBeInTheDocument()
+    expect(panel.getByText(quoteCreatedLabel)).toBeInTheDocument()
     expect(document.body).toHaveTextContent('23 Mar 2026 at 00:00')
     expect(panel.getByText(fullPlanningPermissionText)).toBeInTheDocument()
     expect(document.body).toHaveTextContent('Commitment certificate')
@@ -543,7 +544,9 @@ describe('Quote page', () => {
       )
       expect(panel).toHaveTextContent(`Email address ${user.email}`)
       expect(panel).toHaveTextContent(`Defra ID ${user.defraId}`)
-      expect(panel).toHaveTextContent('Requesting to use the levy as Agent')
+      expect(panel).toHaveTextContent(
+        `Requesting to use the levy as ${agentApplicantTypeText}`
+      )
       expect(panel).toHaveTextContent(`Organisation ${organisation.name}`)
       expect(panel).toHaveTextContent(
         `Organisation Defra ID ${organisation.defraId}`
@@ -668,7 +671,7 @@ describe('Quote page', () => {
     ).toHaveAttribute('href', '/quote/NRL-000001/delete')
   })
 
-  it('explains why a quote created with an unapproved address cannot be deleted', async () => {
+  it('explains why an ineligible quote cannot be deleted', async () => {
     const document = await loadQuotePageWithQuotes(
       ineligibleQuoteFixture,
       'NRL-000003'
@@ -677,7 +680,7 @@ describe('Quote page', () => {
     expect(
       queryByRole(document, 'button', { name: deleteQuoteButtonName })
     ).not.toBeInTheDocument()
-    expect(document.body).toHaveTextContent(deleteBlockedByApprovedEmailText)
+    expect(document.body).toHaveTextContent(quoteNotDeletableText)
   })
 
   it('gives the commitment certificate as the reason when the backend keeps a quote that has one', async () => {
@@ -778,7 +781,7 @@ describe('Quote page', () => {
       auth: authenticatedRequest
     })
 
-    expect(response.statusCode).toBe(statusCodes.notFound)
+    expect(response.statusCode).toBe(404)
     expect(response.result).toContain(
       'No quote found with reference NRL-999999'
     )

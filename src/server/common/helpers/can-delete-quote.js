@@ -23,42 +23,42 @@ export const deleteBlockReasons = {
  */
 
 /**
- * Determines whether a quote may be deleted based on its creator's email.
+ * Determines whether a quote may be deleted, based on the email it was created
+ * with and the Defra ID email its commitment certificate was created with.
  *
  * Outside production any quote can be deleted — non-genuine quotes from
- * testing and operational activity are fair game. In production only quotes
- * created with an approved internal address can be deleted, so genuine
- * customer activity cannot be removed from the admin UI. An empty pattern
+ * testing and operational activity are fair game. In production a quote can be
+ * deleted when either email is an approved internal address, so a quote with
+ * only customer emails cannot be removed from the admin UI. An empty pattern
  * list in production disables deletion entirely (fail-safe).
  *
- * The approved-address rule is this app's concern, applied wherever a delete
- * is offered or attempted.
+ * Ported from nrf-backend when the backend endpoint was opened to the
+ * request-to-use journey — eligibility is now this app's
+ * concern, applied wherever a delete is offered or attempted.
  *
  * @param {object} params
- * @param {string | null | undefined} params.email - quote creator's email address
+ * @param {Pick<import('#/server/common/types/quote.js').Quote, 'email' | 'user'>} params.quote
  * @param {string[]} params.patterns - approved email addresses or @domain suffixes
  * @param {boolean} params.isProd - whether the running environment is production
- * @returns {boolean} whether the quote passes the approved-address rule
+ * @returns {boolean} whether the quote is eligible for deletion
  */
-export const canDeleteQuote = ({ email, patterns, isProd }) => {
+export const canDeleteQuote = ({ quote, patterns, isProd }) => {
   if (!isProd) {
     return true
   }
 
-  if (!email) {
-    return false
-  }
-
-  return matchesEmailPattern({ email, patterns })
+  return [quote.email?.address, quote.user?.email]
+    .filter(Boolean)
+    .some((email) => matchesEmailPattern({ email, patterns }))
 }
 
 /**
- * Why this app will not delete a quote, or null when it will. The backend
- * keeps a quote that has a commitment certificate where committed quotes are
- * protected, and says so in the list it returns.
+ * Why this app will not delete a quote, or null when it will. Where committed
+ * quotes are protected, the backend keeps a quote that has a commitment
+ * certificate and no approved email, and says so in the list it returns.
  *
  * @param {object} params
- * @param {Pick<import('#/server/common/types/quote.js').Quote, 'deleteEligible' | 'email'>} params.quote - the quote as the backend returns it
+ * @param {Pick<import('#/server/common/types/quote.js').Quote, 'deleteEligible' | 'email' | 'user'>} params.quote - the quote as the backend returns it
  * @param {string[]} params.patterns - approved email addresses or @domain suffixes
  * @param {boolean} params.isProd - whether the running environment is production
  * @returns {DeleteBlockReason | null}
@@ -68,7 +68,7 @@ export const getDeleteBlockReason = ({ quote, patterns, isProd }) => {
     return deleteBlockReasons.commitmentCertificate
   }
 
-  return canDeleteQuote({ email: quote.email?.address, patterns, isProd })
+  return canDeleteQuote({ quote, patterns, isProd })
     ? null
     : deleteBlockReasons.approvedEmail
 }

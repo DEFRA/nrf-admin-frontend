@@ -3,47 +3,53 @@ import { getTraceId } from '@defra/hapi-tracing'
 
 import { config } from '#/config/config.js'
 
-const logConfig = config.get('log')
-const serviceName = config.get('serviceName')
-const serviceVersion = config.get('serviceVersion')
-const tracingHeader = config.get('tracing.header')
+/**
+ * Builds the pino options from config, read when called.
+ * @returns {import('hapi-pino').Options} The pino options plus hapi-pino's request settings
+ */
+export const getLoggerOptions = () => {
+  const logConfig = config.get('log')
+  const serviceName = config.get('serviceName')
+  const serviceVersion = config.get('serviceVersion')
+  const tracingHeader = config.get('tracing.header')
 
-const formatters = {
-  ecs: {
-    ...ecsFormat({
-      serviceVersion,
-      serviceName
-    })
-  },
-  'pino-pretty': { transport: { target: 'pino-pretty' } }
-}
+  const formatters = {
+    ecs: {
+      ...ecsFormat({
+        serviceVersion,
+        serviceName
+      })
+    },
+    'pino-pretty': { transport: { target: 'pino-pretty' } }
+  }
 
-export const loggerOptions = {
-  enabled: logConfig.enabled,
-  ignorePaths: ['/health'],
-  redact: {
-    paths: logConfig.redact,
-    remove: true
-  },
-  level: logConfig.level,
-  ...formatters[logConfig.format],
-  nesting: true,
-  mixin() {
-    const mixinValues = {}
-    const traceId = getTraceId()
-    if (traceId) {
-      mixinValues.trace = { id: traceId }
-    }
-    return mixinValues
-  },
-  getChildBindings(request) {
-    const traceId = request.headers?.[tracingHeader]
+  return {
+    enabled: logConfig.enabled,
+    ignorePaths: ['/health'],
+    redact: {
+      paths: logConfig.redact,
+      remove: true
+    },
+    level: logConfig.level,
+    ...formatters[logConfig.format],
+    nesting: true,
+    mixin() {
+      const mixinValues = {}
+      const traceId = getTraceId()
+      if (traceId) {
+        mixinValues.trace = { id: traceId }
+      }
+      return mixinValues
+    },
+    getChildBindings(request) {
+      const traceId = request.headers?.[tracingHeader]
 
-    return {
-      url: {
-        path: request.url.pathname
-      },
-      ...(traceId ? { trace: { id: traceId } } : {})
+      return {
+        url: {
+          path: request.url.pathname
+        },
+        ...(traceId ? { trace: { id: traceId } } : {})
+      }
     }
   }
 }

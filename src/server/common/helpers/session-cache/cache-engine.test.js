@@ -7,7 +7,7 @@ import { getCacheEngine } from './cache-engine.js'
 import { config } from '../../../../config/config.js'
 
 const mockLoggerInfo = vi.fn()
-const mockLoggerError = vi.fn()
+const mockLoggerWarn = vi.fn()
 
 vi.mock('ioredis', () => ({
   ...vi.importActual('ioredis'),
@@ -23,7 +23,7 @@ vi.mock('@hapi/catbox-memory')
 vi.mock('../logging/logger.js', () => ({
   createLogger: () => ({
     info: (...args) => mockLoggerInfo(...args),
-    error: (...args) => mockLoggerError(...args)
+    warn: (...args) => mockLoggerWarn(...args)
   })
 }))
 
@@ -33,12 +33,15 @@ describe('#getCacheEngine', () => {
       getCacheEngine('redis')
     })
 
-    test('Should setup Redis cache', () => {
+    it('Should setup Redis cache', () => {
       expect(CatboxRedis).toHaveBeenCalledWith(expect.any(Object))
     })
 
-    test('Should log expected Redis message', () => {
-      expect(mockLoggerInfo).toHaveBeenCalledWith('Using Redis session cache')
+    it('Should log expected Redis message', () => {
+      expect(mockLoggerInfo).toHaveBeenCalledWith(
+        { event: { action: 'session-cache-engine' } },
+        'Using Redis session cache'
+      )
     })
   })
 
@@ -47,12 +50,13 @@ describe('#getCacheEngine', () => {
       getCacheEngine()
     })
 
-    test('Should setup In memory cache', () => {
+    it('Should setup In memory cache', () => {
       expect(CatboxMemory).toHaveBeenCalledTimes(1)
     })
 
-    test('Should log expected CatBox memory message', () => {
+    it('Should log expected CatBox memory message', () => {
       expect(mockLoggerInfo).toHaveBeenCalledWith(
+        { event: { action: 'session-cache-engine' } },
         'Using Catbox Memory session cache'
       )
     })
@@ -64,18 +68,26 @@ describe('#getCacheEngine', () => {
       getCacheEngine()
     })
 
-    test('Should log Production warning message', () => {
-      expect(mockLoggerError).toHaveBeenCalledWith(
+    it('Should log Production warning message', () => {
+      expect(mockLoggerWarn).toHaveBeenCalledWith(
+        {
+          event: {
+            action: 'session-cache-engine',
+            outcome: 'failure',
+            reason: 'memory-cache-in-production'
+          }
+        },
         'Catbox Memory is for local development only, it should not be used in production!'
       )
     })
 
-    test('Should setup In memory cache', () => {
+    it('Should setup In memory cache', () => {
       expect(CatboxMemory).toHaveBeenCalledTimes(1)
     })
 
-    test('Should log expected message', () => {
+    it('Should log expected message', () => {
       expect(mockLoggerInfo).toHaveBeenCalledWith(
+        { event: { action: 'session-cache-engine' } },
         'Using Catbox Memory session cache'
       )
     })

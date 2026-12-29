@@ -34,7 +34,7 @@ export const confirmDeleteController = {
           result.quote.deleteBlockReason ===
           deleteBlockReasons.commitmentCertificate
             ? `Quote ${reference} has a commitment certificate`
-            : `Quote ${reference} was not created with an approved internal email address`
+            : `Neither email of quote ${reference} is an approved internal address`
       })
     }
 
