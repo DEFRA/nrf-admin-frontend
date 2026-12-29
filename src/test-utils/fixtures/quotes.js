@@ -245,14 +245,28 @@ export const requestToUseAnswers = {
   }
 }
 
-// A quote as backend GET /quotes returns it once it has a certificate: the
-// committed EDP rows are under the certificate, their impact is listed apart
-// and the top level has no edps
+/**
+ * A quote as backend GET /quotes returns it once it has a certificate: the
+ * committed EDP rows, calculated in request to use, are under the certificate,
+ * their impact is listed apart and the top level has no edps.
+ * @param {object} params
+ * @param {import('#/server/common/types/quote.js').Quote} params.quote
+ * @param {string} params.createdAt - ISO date-time the certificate was created
+ * @returns {import('#/server/common/helpers/with-certificate-values.js').BackendQuote}
+ */
 const certified = ({ quote: { edps, ...quote }, createdAt }) => ({
   ...quote,
   commitmentCertificate: {
     createdAt,
-    edps: edps.map(({ impact, catchments, ...edp }) => edp)
+    edps: edps.map(({ impact, catchments, levyGbp, ...edp }) => ({
+      ...edp,
+      levyGbp: {
+        ...levyGbp,
+        journey: 'request_to_use',
+        createdAt,
+        calculatedAt: createdAt
+      }
+    }))
   },
   edpImpacts: edps.map(({ edpId, impact, catchments }) => ({
     edpId,
@@ -265,10 +279,14 @@ const requestToUseCertificateCreatedAt = '2026-10-02T09:00:00.000Z'
 
 // The committed EDP of a quote with a certificate, with the calculation made
 // before request to use
+const [edpWithLevyHistory] = quoteWithLevyHistoryFixture.edps
 export const committedEdp = {
-  ...singleQuoteFixture[0].edps[0],
-  previousLevyCalculations:
-    quoteWithLevyHistoryFixture.edps[0].previousLevyCalculations
+  ...edpWithLevyHistory,
+  levyGbp: {
+    ...edpWithLevyHistory.levyGbp,
+    createdAt: requestToUseCertificateCreatedAt,
+    calculatedAt: requestToUseCertificateCreatedAt
+  }
 }
 
 export const quoteWithRequestToUseFixture = certified({
@@ -281,9 +299,10 @@ export const quoteWithRequestToUseFixture = certified({
 })
 
 // A committed quote from a backend that predates the certificate object
+const { commitmentCertificate: _noCertificate, ...oldBackendQuote } =
+  singleQuoteFixture[0]
 export const oldBackendCommittedQuoteFixture = {
-  ...singleQuoteFixture[0],
-  commitmentCertificate: undefined,
+  ...oldBackendQuote,
   commitmentCertificateCreatedAt: requestToUseCertificateCreatedAt,
   ...requestToUseAnswers
 }

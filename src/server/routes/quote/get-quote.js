@@ -55,7 +55,7 @@ const emailRecipient = ({ emailType, quote }) => {
 export async function getQuote(reference) {
   try {
     const { payload } = await getRequestFromBackend({ endpointPath: '/quotes' })
-    const item = payload.find((quote) => quote.reference === reference)
+    const item = payload.find((entry) => entry.reference === reference)
     const found = item ? withCertificateValues(item) : null
     const edps = (found?.edps ?? []).map((edp) => ({
       ...edp,

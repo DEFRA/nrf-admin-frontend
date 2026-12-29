@@ -496,8 +496,11 @@ describe('Quote page', () => {
       `${nitrogenTotalLabel} ${impact.nitrogenTotal.amount}`
     )
     const history = getByRole(document, 'table', { name: levyHistoryCaption })
-    expect(history).toHaveTextContent('£999')
-    expect(history).toHaveTextContent('£26,750')
+    const [, committedRow, earlierRow] = getAllByRole(history, 'row')
+    expect(committedRow).toHaveTextContent('Request to use journey')
+    expect(committedRow).toHaveTextContent('£30,000')
+    expect(earlierRow).toHaveTextContent('Quote journey')
+    expect(earlierRow).toHaveTextContent('£26,750')
     expect(
       getByRole(document, 'link', { name: certificateLinkName })
     ).toBeInTheDocument()
