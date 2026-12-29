@@ -10,11 +10,16 @@ import { referencesPayloadSchema } from './schemas.js'
  * @param {import('./bulk-delete-quote.js').BulkDeleteOutcome} outcome - what the bulk delete reports
  * @returns {string} the banner's notification key
  */
-const nothingDeletedNotification = ({ notEligible, failed, committed }) =>
+const nothingDeletedNotification = ({
+  notEligible,
+  failed,
+  committed,
+  unknown
+}) =>
   notEligible === failed
     ? refusedByRuleNotification({
         committed,
-        refused: failed,
+        refused: failed - unknown,
         whenNoneCommitted: homeNotifications.quotesDeleteNotEligible
       })
     : homeNotifications.quotesDeleteFailed

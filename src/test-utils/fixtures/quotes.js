@@ -444,7 +444,18 @@ export const committedQuoteFixture = [
 ]
 
 // Where the app sends the user when a commitment certificate stops a delete,
-// of one quote or of several, and when it and the address rule each do
+// of one quote or of several
 export const quoteDeleteCommittedUrl = '/?notification=quote-delete-committed'
 export const quotesDeleteCommittedUrl = '/?notification=quotes-delete-committed'
-export const quotesDeleteBlockedUrl = '/?notification=quotes-delete-blocked'
+// Where it sends them when the address rule stops a delete of several quotes
+export const quotesDeleteNotEligibleUrl =
+  '/?notification=quotes-delete-not-eligible'
+
+// Other places a delete sends the user, typed by more than one test file
+export const quoteDeleteNotEligibleUrl =
+  '/?notification=quote-delete-not-eligible'
+export const quoteDeleteErrorUrl = '/?notification=quote-delete-error'
+export const quotesDeletePartialUrl =
+  '/?notification=quotes-delete-partial&deletedCount=1&totalCount=2'
+export const quotesBulkNoneSelectedUrl =
+  '/?notification=quotes-bulk-none-selected'

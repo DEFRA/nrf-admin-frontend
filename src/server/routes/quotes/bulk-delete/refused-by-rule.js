@@ -13,9 +13,9 @@ export const countCommitted = (quotes) =>
 
 /**
  * The list page's banner when a rule refused every quote left out: the
- * commitment certificate as the reason when it refused them all, and a banner
- * that names neither rule when it and the approved-address rule each refused
- * some.
+ * commitment certificate as the reason when it refused them all, and the
+ * approved-address reason when it and the approved-address rule each refused
+ * some, as neither rule refuses a quote that has an approved email.
  * @param {object} params
  * @param {number} params.committed - quotes refused for their commitment certificate
  * @param {number} params.refused - every quote a rule refused
@@ -33,5 +33,5 @@ export const refusedByRuleNotification = ({
 
   return committed === refused
     ? homeNotifications.quotesDeleteCommitted
-    : homeNotifications.quotesDeleteBlocked
+    : homeNotifications.quotesDeleteNotEligible
 }

@@ -27,7 +27,11 @@ import {
   bulkDeleteBlockedByCommitmentCertificateText,
   quoteDeleteCommittedUrl,
   quotesDeleteCommittedUrl,
-  quotesDeleteBlockedUrl,
+  quotesDeleteNotEligibleUrl,
+  quoteDeleteNotEligibleUrl,
+  quoteDeleteErrorUrl,
+  quotesDeletePartialUrl,
+  quotesBulkNoneSelectedUrl,
   requestToUseCertificateCreatedText,
   agentApplicantTypeText,
   individualApplicantTypeText,
@@ -228,13 +232,13 @@ describe('Home page', () => {
     },
     {
       description: 'an error banner when a quote delete fails',
-      url: '/?notification=quote-delete-error',
+      url: quoteDeleteErrorUrl,
       expectedText: [problemBannerTitle, 'Failed to delete the quote']
     },
     {
       description:
         'a banner explaining when a quote is not eligible for deletion',
-      url: '/?notification=quote-delete-not-eligible',
+      url: quoteDeleteNotEligibleUrl,
       expectedText: [quoteNotDeletableText]
     },
     {
@@ -251,7 +255,7 @@ describe('Home page', () => {
     {
       description:
         'a partial failure banner when only some quotes were deleted',
-      url: '/?notification=quotes-delete-partial&deletedCount=1&totalCount=2',
+      url: quotesDeletePartialUrl,
       expectedText: [problemBannerTitle, '1 of 2 selected quotes were deleted']
     },
     {
@@ -261,7 +265,7 @@ describe('Home page', () => {
     },
     {
       description: 'a banner when no bulk-deleted quote was eligible',
-      url: '/?notification=quotes-delete-not-eligible',
+      url: quotesDeleteNotEligibleUrl,
       expectedText: [
         'No quotes were deleted because neither their original emails nor their certificate emails are approved internal addresses.'
       ]
@@ -273,16 +277,8 @@ describe('Home page', () => {
       expectedText: [bulkDeleteBlockedByCommitmentCertificateText]
     },
     {
-      description:
-        'a banner naming neither rule when commitment certificates and email addresses each stopped a bulk delete',
-      url: quotesDeleteBlockedUrl,
-      expectedText: [
-        'No quotes were deleted because none of the selected quotes can be deleted.'
-      ]
-    },
-    {
       description: 'a banner prompting a selection when no quote was ticked',
-      url: '/?notification=quotes-bulk-none-selected',
+      url: quotesBulkNoneSelectedUrl,
       expectedText: ['Select at least one quote to delete.']
     }
   ])('announces $description', async ({ url, expectedText }) => {

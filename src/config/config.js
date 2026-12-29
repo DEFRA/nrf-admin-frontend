@@ -281,7 +281,7 @@ export const config = convict({
   },
   quoteDelete: {
     eligibleEmailPatterns: {
-      doc: 'Comma-separated email addresses or @domain suffixes. A quote may be deleted if either its original or its certificate email matches one when cdpEnvironment is prod (from cdp-app-config). An empty list in prod disables deletion entirely; other environments ignore it. This rule is enforced by this app. The backend reads the same list to decide which quotes with a commitment certificate can still be deleted',
+      doc: 'Comma-separated email addresses or @domain suffixes. A quote may be deleted if either its original or its certificate email matches one when cdpEnvironment is prod (from cdp-app-config). An empty list in prod disables deletion entirely; other environments ignore it. This rule is enforced by this app. nrf-backend has its own QUOTE_DELETE_ELIGIBLE_EMAIL_PATTERNS, which needs the same value: it decides which quotes with a commitment certificate can still be deleted',
       format: Array,
       default: [],
       env: 'QUOTE_DELETE_ELIGIBLE_EMAIL_PATTERNS'

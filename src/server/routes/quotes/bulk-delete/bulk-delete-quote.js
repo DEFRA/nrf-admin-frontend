@@ -10,6 +10,7 @@ import { countCommitted } from './refused-by-rule.js'
  * @property {number} failed - every selected quote that was not deleted
  * @property {number} notEligible - the quotes refused because they have a commitment certificate or by the approved-address rule, and those the backend does not know, as distinct from server faults
  * @property {number} committed - of those, the quotes refused because they have a commitment certificate
+ * @property {number} unknown - of those, the references the backend does not know, which no rule refused
  */
 
 /**
@@ -32,7 +33,10 @@ const countOutcome = ({ references, selected, deletable, results }) => {
     deleted,
     failed: references.length - deleted,
     notEligible: references.length - deletable.length + refusedByBackend,
-    committed: countCommitted(selected) + refusedByBackend
+    committed: countCommitted(selected) + refusedByBackend,
+    unknown: references.filter(
+      (reference) => !selected.some((quote) => quote.reference === reference)
+    ).length
   }
 }
 
@@ -53,7 +57,8 @@ export async function deleteQuotes(references) {
       deleted: 0,
       failed: references.length,
       notEligible: 0,
-      committed: 0
+      committed: 0,
+      unknown: 0
     }
   }
 

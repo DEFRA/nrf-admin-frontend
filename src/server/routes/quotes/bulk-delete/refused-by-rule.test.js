@@ -24,7 +24,7 @@ describe('refusedByRuleNotification', () => {
   it.each([
     { committed: 0, refused: 2, expected: whenNoneCommitted },
     { committed: 2, refused: 2, expected: 'quotes-delete-committed' },
-    { committed: 1, refused: 2, expected: 'quotes-delete-blocked' }
+    { committed: 1, refused: 2, expected: 'quotes-delete-not-eligible' }
   ])(
     'returns $expected when $committed of $refused refused quotes have a certificate',
     ({ committed, refused, expected }) => {

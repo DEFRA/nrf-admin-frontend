@@ -16,7 +16,9 @@ import {
   originalEmailLabel,
   certificateEmailLabel,
   quotesDeleteCommittedUrl,
-  quotesDeleteBlockedUrl
+  quotesDeleteNotEligibleUrl,
+  quotesDeletePartialUrl,
+  quotesBulkNoneSelectedUrl
 } from '#/test-utils/fixtures/quotes.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { config } from '#/config/config.js'
@@ -34,15 +36,13 @@ const backendUrl = config.get('backend.apiUrl')
 const quotesEndpoint = `${backendUrl}/quotes`
 const deleteEndpoint = (reference) => `${backendUrl}/quotes/${reference}`
 const bulkDeleteUrl = '/quotes/delete'
-const partialResultUrl =
-  '/?notification=quotes-delete-partial&deletedCount=1&totalCount=2'
 
 const [committedQuote] = committedQuoteFixture
 const [deletableQuote] = singleQuoteFixture
 const [unapprovedQuote] = ineligibleQuoteFixture
-const committedSelectionUrl = `/quotes/delete?references=${committedQuote.reference}`
-const mixedSelectionUrl = `/quotes/delete?references=${deletableQuote.reference}&references=${committedQuote.reference}`
-const blockedSelectionUrl = `/quotes/delete?references=${committedQuote.reference}&references=${unapprovedQuote.reference}`
+const committedSelectionUrl = `${bulkDeleteUrl}?references=${committedQuote.reference}`
+const mixedSelectionUrl = `${bulkDeleteUrl}?references=${deletableQuote.reference}&references=${committedQuote.reference}`
+const blockedSelectionUrl = `${bulkDeleteUrl}?references=${committedQuote.reference}&references=${unapprovedQuote.reference}`
 
 const mswServer = setupMswServer()
 
@@ -107,7 +107,7 @@ describe('Bulk delete quotes confirmation page', () => {
       refusal: 'the address rule refuses every selected quote',
       quotes: ineligibleQuoteFixture,
       url: `${bulkDeleteUrl}?references=${unapprovedQuote.reference}`,
-      location: '/?notification=quotes-bulk-none-selected'
+      location: quotesBulkNoneSelectedUrl
     },
     {
       refusal: 'every selected quote has a commitment certificate',
@@ -119,7 +119,7 @@ describe('Bulk delete quotes confirmation page', () => {
       refusal: 'a commitment certificate and an address each refuse a quote',
       quotes: [...committedQuoteFixture, ...ineligibleQuoteFixture],
       url: blockedSelectionUrl,
-      location: quotesDeleteBlockedUrl
+      location: quotesDeleteNotEligibleUrl
     }
   ])(
     'sends the user back to $location when $refusal',
@@ -199,7 +199,7 @@ describe('Bulk delete quotes confirmation page', () => {
     })
 
     expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(partialResultUrl)
+    expect(response.headers.location).toBe(quotesDeletePartialUrl)
   })
 
   it('reports a not-eligible banner and deletes nothing when every quote fails the eligibility check', async () => {
@@ -213,9 +213,7 @@ describe('Bulk delete quotes confirmation page', () => {
     })
 
     expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(
-      '/?notification=quotes-delete-not-eligible'
-    )
+    expect(response.headers.location).toBe(quotesDeleteNotEligibleUrl)
   })
 
   it('deletes a quote when only its certificate email is approved', async () => {
@@ -247,9 +245,7 @@ describe('Bulk delete quotes confirmation page', () => {
     })
 
     expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(
-      '/?notification=quotes-delete-not-eligible'
-    )
+    expect(response.headers.location).toBe(quotesDeleteNotEligibleUrl)
   })
 
   it('deletes only the eligible quotes and reports a partial result', async () => {
@@ -264,7 +260,7 @@ describe('Bulk delete quotes confirmation page', () => {
     })
 
     expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(partialResultUrl)
+    expect(response.headers.location).toBe(quotesDeletePartialUrl)
   })
 
   it('reports a failure when no quotes could be deleted', async () => {
@@ -304,14 +300,21 @@ describe('Bulk delete quotes confirmation page', () => {
       quotes: [...committedQuoteFixture, ...ineligibleQuoteFixture],
       references: [committedQuote.reference, unapprovedQuote.reference],
       deletes: {},
-      location: quotesDeleteBlockedUrl
+      location: quotesDeleteNotEligibleUrl
+    },
+    {
+      outcome: 'a committed quote is selected with a reference that has gone',
+      quotes: committedQuoteFixture,
+      references: [committedQuote.reference, unapprovedQuote.reference],
+      deletes: {},
+      location: quotesDeleteCommittedUrl
     },
     {
       outcome: 'one of two quotes is kept for its commitment certificate',
       quotes: [...singleQuoteFixture, ...committedQuoteFixture],
       references: [deletableQuote.reference, committedQuote.reference],
       deletes: { [deletableQuote.reference]: statusCodes.noContent },
-      location: partialResultUrl
+      location: quotesDeletePartialUrl
     }
   ])(
     'redirects to $location when $outcome',

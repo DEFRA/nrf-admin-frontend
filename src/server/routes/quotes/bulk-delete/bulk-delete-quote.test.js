@@ -47,17 +47,35 @@ describe('deleteQuotes', () => {
     {
       answer: 'deletes it',
       status: statusCodes.noContent,
-      expected: { deleted: 1, failed: 2, notEligible: 2, committed: 1 }
+      expected: {
+        deleted: 1,
+        failed: 2,
+        notEligible: 2,
+        committed: 1,
+        unknown: 0
+      }
     },
     {
       answer: 'keeps it for its commitment certificate',
       status: statusCodes.conflict,
-      expected: { deleted: 0, failed: 3, notEligible: 3, committed: 2 }
+      expected: {
+        deleted: 0,
+        failed: 3,
+        notEligible: 3,
+        committed: 2,
+        unknown: 0
+      }
     },
     {
       answer: 'errors',
       status: statusCodes.internalServerError,
-      expected: { deleted: 0, failed: 3, notEligible: 2, committed: 1 }
+      expected: {
+        deleted: 0,
+        failed: 3,
+        notEligible: 2,
+        committed: 1,
+        unknown: 0
+      }
     }
   ])(
     'counts what was refused and why when the backend $answer',
@@ -86,7 +104,25 @@ describe('deleteQuotes', () => {
       deleted: 0,
       failed: 3,
       notEligible: 0,
-      committed: 0
+      committed: 0,
+      unknown: 0
+    })
+  })
+
+  it('counts a reference the backend does not know apart from the rules', async () => {
+    // The other quote has gone by the time the list is read again
+    mswServer.use(
+      http.get(quotesEndpoint, () => HttpResponse.json(committedQuoteFixture))
+    )
+
+    expect(
+      await deleteQuotes([committedQuote.reference, unapprovedQuote.reference])
+    ).toEqual({
+      deleted: 0,
+      failed: 2,
+      notEligible: 2,
+      committed: 1,
+      unknown: 1
     })
   })
 })

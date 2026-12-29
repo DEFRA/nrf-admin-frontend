@@ -12,7 +12,9 @@ import {
   committedQuoteFixture,
   originalEmailLabel,
   certificateEmailLabel,
-  quoteDeleteCommittedUrl
+  quoteDeleteCommittedUrl,
+  quoteDeleteNotEligibleUrl,
+  quoteDeleteErrorUrl
 } from '#/test-utils/fixtures/quotes.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { config } from '#/config/config.js'
@@ -181,9 +183,7 @@ describe('Delete quote confirmation page', () => {
     })
 
     expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(
-      '/?notification=quote-delete-not-eligible'
-    )
+    expect(response.headers.location).toBe(quoteDeleteNotEligibleUrl)
   })
 
   it('refuses to delete a quote the backend keeps for its commitment certificate', async () => {
@@ -213,7 +213,7 @@ describe('Delete quote confirmation page', () => {
     })
 
     expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe('/?notification=quote-delete-error')
+    expect(response.headers.location).toBe(quoteDeleteErrorUrl)
   })
 
   it.each([
@@ -225,12 +225,12 @@ describe('Delete quote confirmation page', () => {
     {
       answer: 'forbids it',
       status: statusCodes.forbidden,
-      location: '/?notification=quote-delete-not-eligible'
+      location: quoteDeleteNotEligibleUrl
     },
     {
       answer: 'fails to delete it',
       status: statusCodes.internalServerError,
-      location: '/?notification=quote-delete-error'
+      location: quoteDeleteErrorUrl
     }
   ])(
     'redirects to $location when the backend $answer',
