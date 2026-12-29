@@ -1,6 +1,5 @@
 import {
   canDeleteQuote,
-  deleteBlockReasons,
   getDeleteBlockReason,
   getDeleteEligibility
 } from './can-delete-quote.js'
@@ -108,26 +107,26 @@ describe('getDeleteBlockReason', () => {
       reason: 'the backend keeps the quote',
       quote: committedQuoteFixture[0],
       isProd: true,
-      expected: 'commitmentCertificate'
+      expected: 'commitment-certificate'
     },
     {
       reason: 'the backend keeps a quote this app would let go',
       quote: { ...approvedQuote, deleteEligible: false },
       isProd: true,
-      expected: 'commitmentCertificate'
+      expected: 'commitment-certificate'
     },
     {
       reason: 'only the approved-address rule refuses it in production',
       quote: unapprovedQuote,
       isProd: true,
-      expected: 'approvedEmail'
+      expected: 'approved-email'
     },
     {
       reason:
         'the backend leaves deleteEligible out and only the approved-address rule refuses it in production',
       quote: { ...unapprovedQuote, deleteEligible: undefined },
       isProd: true,
-      expected: 'approvedEmail'
+      expected: 'approved-email'
     },
     {
       reason: 'nothing refuses it outside production, whatever its address',
@@ -144,14 +143,14 @@ describe('getDeleteBlockReason', () => {
   ])('returns $expected when $reason', ({ quote, isProd, expected }) => {
     const result = getDeleteBlockReason({ quote, patterns, isProd })
 
-    expect(result).toBe(expected === null ? null : deleteBlockReasons[expected])
+    expect(result).toBe(expected)
   })
 })
 
 describe('getDeleteEligibility', () => {
   it('says a quote the backend keeps cannot be deleted, for its commitment certificate', () => {
     expect(getDeleteEligibility(committedQuoteFixture[0])).toEqual({
-      deleteBlockReason: deleteBlockReasons.commitmentCertificate,
+      deleteBlockReason: 'commitment-certificate',
       deleteEligible: false
     })
   })

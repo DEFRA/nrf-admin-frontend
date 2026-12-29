@@ -9,7 +9,6 @@ import {
   singleQuoteFixture
 } from '#/test-utils/fixtures/quotes.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
-import { deleteBlockReasons } from '#/server/common/helpers/can-delete-quote.js'
 import { config } from '#/config/config.js'
 import { getQuote } from './get-quote.js'
 
@@ -65,7 +64,7 @@ describe('#getQuote', () => {
     const { quote } = await getQuote(committedQuoteFixture[0].reference)
 
     expect(quote).toMatchObject({
-      deleteBlockReason: deleteBlockReasons.commitmentCertificate,
+      deleteBlockReason: 'commitment-certificate',
       deleteEligible: false
     })
   })

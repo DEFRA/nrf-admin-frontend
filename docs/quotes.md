@@ -136,7 +136,7 @@ When the quote can be deleted, a "Delete quote" button under the tabs leads to t
 
 Two rules decide whether a quote can be deleted. The admin UI applies both where it offers a delete and again in each POST handler before anything is sent to the backend.
 
-The backend keeps a quote that has a commitment certificate, so that the certificate stays available to the planning authority:
+The backend keeps a quote that has a commitment certificate and no approved internal email address, so that the certificate stays available to the planning authority:
 
 1. The block is on in production.
 2. In another environment it is off, so the journey tests and testers can clear their quotes. Setting `QUOTE_DELETE_BLOCK_COMMITTED_QUOTES` to `true` on nrf-backend switches it on there.

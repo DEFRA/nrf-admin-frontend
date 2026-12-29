@@ -33,14 +33,14 @@ export const deleteBlockReasons = {
  * list in production disables deletion entirely (fail-safe).
  *
  * Ported from nrf-backend when the backend endpoint was opened to the
- * request-to-use journey — eligibility is now this app's
- * concern, applied wherever a delete is offered or attempted.
+ * request-to-use journey — the approved-address rule is this
+ * app's concern, applied wherever a delete is offered or attempted.
  *
  * @param {object} params
  * @param {Pick<import('#/server/common/types/quote.js').Quote, 'email' | 'user'>} params.quote
  * @param {string[]} params.patterns - approved email addresses or @domain suffixes
  * @param {boolean} params.isProd - whether the running environment is production
- * @returns {boolean} whether the quote is eligible for deletion
+ * @returns {boolean} whether the quote passes the approved-address rule
  */
 export const canDeleteQuote = ({ quote, patterns, isProd }) => {
   if (!isProd) {

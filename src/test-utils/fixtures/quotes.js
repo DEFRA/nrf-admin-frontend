@@ -132,8 +132,8 @@ export const multipleQuotesFixture = [
 ]
 
 // A quote created with an address outside the approved delete list. The
-// backend always reports deleteEligible true — the admin app's
-// own email check decides it is not deletable.
+// backend reports deleteEligible true — the admin app's own email check
+// decides it is not deletable.
 export const ineligibleQuoteFixture = [
   {
     ...singleQuoteFixture[0],
@@ -442,3 +442,9 @@ export const committedQuoteFixture = [
     deleteEligible: false
   }
 ]
+
+// Where the app sends the user when a commitment certificate stops a delete,
+// of one quote or of several, and when it and the address rule each do
+export const quoteDeleteCommittedUrl = '/?notification=quote-delete-committed'
+export const quotesDeleteCommittedUrl = '/?notification=quotes-delete-committed'
+export const quotesDeleteBlockedUrl = '/?notification=quotes-delete-blocked'

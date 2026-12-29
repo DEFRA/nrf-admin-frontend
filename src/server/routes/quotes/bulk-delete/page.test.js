@@ -14,7 +14,9 @@ import {
   quoteWithOnlyCustomerEmailsFixture,
   committedQuoteFixture,
   originalEmailLabel,
-  certificateEmailLabel
+  certificateEmailLabel,
+  quotesDeleteCommittedUrl,
+  quotesDeleteBlockedUrl
 } from '#/test-utils/fixtures/quotes.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { config } from '#/config/config.js'
@@ -34,8 +36,6 @@ const deleteEndpoint = (reference) => `${backendUrl}/quotes/${reference}`
 const bulkDeleteUrl = '/quotes/delete'
 const partialResultUrl =
   '/?notification=quotes-delete-partial&deletedCount=1&totalCount=2'
-const committedResultUrl = '/?notification=quotes-delete-committed'
-const blockedResultUrl = '/?notification=quotes-delete-blocked'
 
 const [committedQuote] = committedQuoteFixture
 const [deletableQuote] = singleQuoteFixture
@@ -102,48 +102,40 @@ describe('Bulk delete quotes confirmation page', () => {
     })
   })
 
-  it('omits selected quotes that are not eligible for deletion', async () => {
-    mswServer.use(
-      http.get(quotesEndpoint, () => HttpResponse.json(ineligibleQuoteFixture))
-    )
-
-    const response = await getServer().inject({
-      method: 'GET',
-      url: '/quotes/delete?references=NRL-000003',
-      auth: authenticatedRequest
-    })
-
-    expect(response.statusCode).toBe(302)
-    expect(response.headers.location).toBe(
-      '/?notification=quotes-bulk-none-selected'
-    )
-  })
-
-  it('sends the user back with the commitment certificate as the reason when every selected quote has one', async () => {
-    stubQuotes(committedQuoteFixture)
-
-    const response = await getServer().inject({
-      method: 'GET',
+  it.each([
+    {
+      refusal: 'the address rule refuses every selected quote',
+      quotes: ineligibleQuoteFixture,
+      url: `${bulkDeleteUrl}?references=${unapprovedQuote.reference}`,
+      location: '/?notification=quotes-bulk-none-selected'
+    },
+    {
+      refusal: 'every selected quote has a commitment certificate',
+      quotes: committedQuoteFixture,
       url: committedSelectionUrl,
-      auth: authenticatedRequest
-    })
-
-    expect(response.statusCode).toBe(302)
-    expect(response.headers.location).toBe(committedResultUrl)
-  })
-
-  it('sends the user back naming neither rule when a commitment certificate and an unapproved address each refused a quote', async () => {
-    stubQuotes([...committedQuoteFixture, ...ineligibleQuoteFixture])
-
-    const response = await getServer().inject({
-      method: 'GET',
+      location: quotesDeleteCommittedUrl
+    },
+    {
+      refusal: 'a commitment certificate and an address each refuse a quote',
+      quotes: [...committedQuoteFixture, ...ineligibleQuoteFixture],
       url: blockedSelectionUrl,
-      auth: authenticatedRequest
-    })
+      location: quotesDeleteBlockedUrl
+    }
+  ])(
+    'sends the user back to $location when $refusal',
+    async ({ quotes, url, location }) => {
+      stubQuotes(quotes)
 
-    expect(response.statusCode).toBe(302)
-    expect(response.headers.location).toBe(blockedResultUrl)
-  })
+      const response = await getServer().inject({
+        method: 'GET',
+        url,
+        auth: authenticatedRequest
+      })
+
+      expect(response.statusCode).toBe(302)
+      expect(response.headers.location).toBe(location)
+    }
+  )
 
   it('lists the quotes that can be deleted and keeps the commitment certificate ones with the form', async () => {
     stubQuotes([...singleQuoteFixture, ...committedQuoteFixture])
@@ -156,11 +148,14 @@ describe('Bulk delete quotes confirmation page', () => {
 
     expect(document.body).toHaveTextContent('Delete 1 quote?')
     expect(document.body).not.toHaveTextContent(committedQuote.reference)
-    expect(
-      document.querySelector(
-        `form[action="/quotes/delete"] input[name="references"][value="${committedQuote.reference}"]`
-      )
-    ).not.toBeNull()
+    const { form } = getByRole(document, 'button', {
+      name: 'Yes, delete 1 quote'
+    })
+    const { FormData } = document.defaultView
+    expect(new FormData(form).getAll('references')).toEqual([
+      deletableQuote.reference,
+      committedQuote.reference
+    ])
   })
 
   it('rejects references that do not match the NRL format', async () => {
@@ -289,67 +284,54 @@ describe('Bulk delete quotes confirmation page', () => {
     )
   })
 
-  it('deletes nothing and names the commitment certificates when every selected quote has one', async () => {
-    stubQuotes(committedQuoteFixture)
+  it.each([
+    {
+      outcome: 'every selected quote has a commitment certificate',
+      quotes: committedQuoteFixture,
+      references: [committedQuote.reference],
+      deletes: {},
+      location: quotesDeleteCommittedUrl
+    },
+    {
+      outcome: 'the backend keeps every quote it was asked to delete',
+      quotes: singleQuoteFixture,
+      references: [deletableQuote.reference],
+      deletes: { [deletableQuote.reference]: statusCodes.conflict },
+      location: quotesDeleteCommittedUrl
+    },
+    {
+      outcome: 'a commitment certificate and an address each refuse a quote',
+      quotes: [...committedQuoteFixture, ...ineligibleQuoteFixture],
+      references: [committedQuote.reference, unapprovedQuote.reference],
+      deletes: {},
+      location: quotesDeleteBlockedUrl
+    },
+    {
+      outcome: 'one of two quotes is kept for its commitment certificate',
+      quotes: [...singleQuoteFixture, ...committedQuoteFixture],
+      references: [deletableQuote.reference, committedQuote.reference],
+      deletes: { [deletableQuote.reference]: statusCodes.noContent },
+      location: partialResultUrl
+    }
+  ])(
+    'redirects to $location when $outcome',
+    async ({ quotes, references, deletes, location }) => {
+      stubQuotes(quotes)
+      Object.entries(deletes).forEach(([reference, status]) =>
+        stubDelete(reference, status)
+      )
 
-    const response = await getServer().inject({
-      method: 'POST',
-      url: bulkDeleteUrl,
-      payload: { references: [committedQuote.reference] },
-      auth: authenticatedRequest
-    })
+      const response = await getServer().inject({
+        method: 'POST',
+        url: bulkDeleteUrl,
+        payload: { references },
+        auth: authenticatedRequest
+      })
 
-    expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(committedResultUrl)
-  })
-
-  it('names the commitment certificates when the backend keeps every quote it was asked to delete', async () => {
-    stubQuotes()
-    stubDelete(deletableQuote.reference, statusCodes.conflict)
-
-    const response = await getServer().inject({
-      method: 'POST',
-      url: bulkDeleteUrl,
-      payload: { references: [deletableQuote.reference] },
-      auth: authenticatedRequest
-    })
-
-    expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(committedResultUrl)
-  })
-
-  it('names neither rule when a commitment certificate and an unapproved address each refused a quote', async () => {
-    stubQuotes([...committedQuoteFixture, ...ineligibleQuoteFixture])
-
-    const response = await getServer().inject({
-      method: 'POST',
-      url: bulkDeleteUrl,
-      payload: {
-        references: [committedQuote.reference, unapprovedQuote.reference]
-      },
-      auth: authenticatedRequest
-    })
-
-    expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(blockedResultUrl)
-  })
-
-  it('reports a quote kept for its commitment certificate among the quotes that could not be deleted', async () => {
-    stubQuotes([...singleQuoteFixture, ...committedQuoteFixture])
-    stubDelete(deletableQuote.reference, statusCodes.noContent)
-
-    const response = await getServer().inject({
-      method: 'POST',
-      url: bulkDeleteUrl,
-      payload: {
-        references: [deletableQuote.reference, committedQuote.reference]
-      },
-      auth: authenticatedRequest
-    })
-
-    expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(partialResultUrl)
-  })
+      expect(response.statusCode).toBe(303)
+      expect(response.headers.location).toBe(location)
+    }
+  )
 
   it('rejects a payload with no references', async () => {
     const response = await getServer().inject({

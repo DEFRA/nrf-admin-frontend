@@ -1,8 +1,8 @@
 import Boom from '@hapi/boom'
 
-import { deleteBlockReasons } from '#/server/common/helpers/can-delete-quote.js'
 import { getQuotes } from '../../home/get-quotes.js'
 import { homeNotifications } from '../../home/notifications.js'
+import { countCommitted, refusedByRuleNotification } from './refused-by-rule.js'
 import { referencesQuerySchema } from './schemas.js'
 
 /**
@@ -29,29 +29,6 @@ const splitSelection = ({ quotes, references }) => {
   }
 }
 
-/**
- * Where the user is sent when nothing selected can be deleted: the
- * commitment certificate as the reason when it refused every quote, a banner
- * that names neither rule when it and the approved-address rule each refused
- * some, and the prompt to select a quote otherwise.
- * @param {SplitSelection['blocked']} blockedQuotes - the selected quotes that cannot be deleted
- * @returns {string} the banner's notification key
- */
-const nothingDeletableNotification = (blockedQuotes) => {
-  const committed = blockedQuotes.filter(
-    (quote) =>
-      quote.deleteBlockReason === deleteBlockReasons.commitmentCertificate
-  ).length
-
-  if (committed === 0) {
-    return homeNotifications.quotesBulkNoneSelected
-  }
-
-  return committed === blockedQuotes.length
-    ? homeNotifications.quotesDeleteCommitted
-    : homeNotifications.quotesDeleteBlocked
-}
-
 export const bulkDeleteConfirmController = {
   options: {
     validate: {
@@ -74,9 +51,14 @@ export const bulkDeleteConfirmController = {
     })
 
     if (deletable.length === 0) {
-      return h.redirect(
-        `/?notification=${nothingDeletableNotification(blocked)}`
-      )
+      // Nothing blocked means nothing was selected that the backend knows
+      const notification = refusedByRuleNotification({
+        committed: countCommitted(blocked),
+        refused: blocked.length,
+        whenNoneCommitted: homeNotifications.quotesBulkNoneSelected
+      })
+
+      return h.redirect(`/?notification=${notification}`)
     }
 
     const quotePlural = deletable.length === 1 ? 'quote' : 'quotes'

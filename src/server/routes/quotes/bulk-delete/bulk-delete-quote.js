@@ -1,7 +1,7 @@
 import { statusCodes } from '#/server/common/constants/status-codes.js'
-import { deleteBlockReasons } from '#/server/common/helpers/can-delete-quote.js'
 import { deleteQuote } from '../../quote/delete/delete-quote.js'
 import { getQuotes } from '../../home/get-quotes.js'
+import { countCommitted } from './refused-by-rule.js'
 
 /**
  * The outcome of a bulk delete.
@@ -11,6 +11,30 @@ import { getQuotes } from '../../home/get-quotes.js'
  * @property {number} notEligible - the quotes refused because they have a commitment certificate or by the approved-address rule, and those the backend does not know, as distinct from server faults
  * @property {number} committed - of those, the quotes refused because they have a commitment certificate
  */
+
+/**
+ * @param {object} params
+ * @param {string[]} params.references - every selected NRL reference
+ * @param {import('#/server/common/types/quote.js').QuoteWithDeleteEligibility[]} params.selected - the selected quotes the backend knows
+ * @param {string[]} params.deletable - the references a delete was sent for
+ * @param {Array<{ deleted: boolean, statusCode?: number }>} params.results - what each of those deletes answered
+ * @returns {BulkDeleteOutcome}
+ */
+const countOutcome = ({ references, selected, deletable, results }) => {
+  const deleted = results.filter((result) => result.deleted).length
+  // A quote given a commitment certificate since the list was read is kept
+  // by the backend, like one the list already said it keeps
+  const refusedByBackend = results.filter(
+    (result) => result.statusCode === statusCodes.conflict
+  ).length
+
+  return {
+    deleted,
+    failed: references.length - deleted,
+    notEligible: references.length - deletable.length + refusedByBackend,
+    committed: countCommitted(selected) + refusedByBackend
+  }
+}
 
 /**
  * Deletes each quote via the backend delete endpoint. A quote the backend
@@ -55,22 +79,5 @@ export async function deleteQuotes(references) {
     outcome.status === 'fulfilled' ? outcome.value : { deleted: false }
   )
 
-  const deleted = results.filter((result) => result.deleted).length
-  // A quote given a commitment certificate since the list was read is kept
-  // by the backend, like one the list already said it keeps
-  const refusedByBackend = results.filter(
-    (result) => result.statusCode === statusCodes.conflict
-  ).length
-  const committed =
-    selected.filter(
-      (quote) =>
-        quote.deleteBlockReason === deleteBlockReasons.commitmentCertificate
-    ).length + refusedByBackend
-
-  return {
-    deleted,
-    failed: references.length - deleted,
-    notEligible: references.length - deletable.length + refusedByBackend,
-    committed
-  }
+  return countOutcome({ references, selected, deletable, results })
 }

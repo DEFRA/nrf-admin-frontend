@@ -25,6 +25,9 @@ import {
   committedQuoteFixture,
   deleteBlockedByCommitmentCertificateText,
   bulkDeleteBlockedByCommitmentCertificateText,
+  quoteDeleteCommittedUrl,
+  quotesDeleteCommittedUrl,
+  quotesDeleteBlockedUrl,
   requestToUseCertificateCreatedText,
   agentApplicantTypeText,
   individualApplicantTypeText,
@@ -237,7 +240,7 @@ describe('Home page', () => {
     {
       description:
         'a banner giving the commitment certificate as the reason a quote cannot be deleted',
-      url: '/?notification=quote-delete-committed',
+      url: quoteDeleteCommittedUrl,
       expectedText: [deleteBlockedByCommitmentCertificateText]
     },
     {
@@ -266,13 +269,13 @@ describe('Home page', () => {
     {
       description:
         'a banner giving commitment certificates as the reason no bulk-deleted quote was deleted',
-      url: '/?notification=quotes-delete-committed',
+      url: quotesDeleteCommittedUrl,
       expectedText: [bulkDeleteBlockedByCommitmentCertificateText]
     },
     {
       description:
         'a banner naming neither rule when commitment certificates and email addresses each stopped a bulk delete',
-      url: '/?notification=quotes-delete-blocked',
+      url: quotesDeleteBlockedUrl,
       expectedText: [
         'No quotes were deleted because none of the selected quotes can be deleted.'
       ]
