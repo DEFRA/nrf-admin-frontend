@@ -26,7 +26,13 @@ Every tile the frontend has cached in Redis, under keys starting `tile:`:
 - aerial imagery tiles up to zoom 14, cached for 30 days by default
 - sea mask tiles, cached for 1 day by default because they are derived from Ordnance Survey data
 
-Tiles already downloaded by a browser are not affected. The frontend tells browsers to keep a vector tile for a day and an aerial imagery tile for 30 days, so imagery that has already been viewed can take that long to refresh.
+Tiles already downloaded by a browser are not affected. By default, the frontend tells browsers to keep:
+
+- an EDP tile for 5 minutes, then check for a new version before showing it again
+- a sea mask tile for 1 day
+- an aerial imagery tile for 30 days
+
+Some browsers may show an expired sea mask tile (for up to 7 more days) or aerial imagery tile (for up to 30 more days) while they fetch a new copy.
 
 ## Result
 
