@@ -14,8 +14,8 @@ export const bulkDeleteController = {
     const { deleted, failed, notEligible } = await deleteQuotes(references)
 
     if (deleted === 0) {
-      // Every failure being a 403 means the backend's eligibility check — not
-      // a server fault — refused the quotes, so show the eligibility banner
+      // Every failure being ineligible means this app's own rule — not the
+      // backend — refused the quotes, so show the eligibility banner
       const notification =
         notEligible === failed
           ? homeNotifications.quotesDeleteNotEligible

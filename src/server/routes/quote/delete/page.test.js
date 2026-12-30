@@ -184,35 +184,26 @@ describe('Delete quote confirmation page', () => {
     expect(response.headers.location).toBe('/?notification=quote-delete-error')
   })
 
-  it('redirects with a not-eligible notification when the backend forbids the delete', async () => {
-    stubQuotes()
-    stubDeleteResponse(statusCodes.forbidden)
+  it.each([
+    ['refuses', statusCodes.conflict],
+    ['fails', statusCodes.internalServerError]
+  ])(
+    'redirects with an error notification when the backend %s the delete',
+    async (_outcome, status) => {
+      stubQuotes()
+      stubDeleteResponse(status)
 
-    const response = await getServer().inject({
-      method: 'POST',
-      url: '/quote/NRL-000001/delete',
-      payload: {},
-      auth: authenticatedRequest
-    })
+      const response = await getServer().inject({
+        method: 'POST',
+        url: '/quote/NRL-000001/delete',
+        payload: {},
+        auth: authenticatedRequest
+      })
 
-    expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(
-      '/?notification=quote-delete-not-eligible'
-    )
-  })
-
-  it('redirects with an error notification when the backend rejects the delete', async () => {
-    stubQuotes()
-    stubDeleteResponse(statusCodes.internalServerError)
-
-    const response = await getServer().inject({
-      method: 'POST',
-      url: '/quote/NRL-000001/delete',
-      payload: {},
-      auth: authenticatedRequest
-    })
-
-    expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe('/?notification=quote-delete-error')
-  })
+      expect(response.statusCode).toBe(303)
+      expect(response.headers.location).toBe(
+        '/?notification=quote-delete-error'
+      )
+    }
+  )
 })

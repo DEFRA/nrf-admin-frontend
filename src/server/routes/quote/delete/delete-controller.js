@@ -16,9 +16,8 @@ export const deleteQuoteController = {
   async handler(request, h) {
     const { reference } = request.params
 
-    // Eligibility is this app's check now the backend no longer gates the
-    // endpoint — verify before deleting, so a direct POST cannot bypass the
-    // confirmation page's guard. A quote we cannot fetch fails safe.
+    // Checked again before anything is sent, so a direct POST cannot bypass
+    // the confirmation page's guard. A quote we cannot fetch fails safe.
     const fetched = await getQuote(reference)
     if (fetched.errorMessage) {
       return h
@@ -32,12 +31,6 @@ export const deleteQuoteController = {
     }
 
     const result = await deleteQuote(reference)
-
-    if (result.statusCode === statusCodes.forbidden) {
-      return h
-        .redirect(`/?notification=${homeNotifications.quoteDeleteNotEligible}`)
-        .code(statusCodes.redirectAfterPost)
-    }
 
     if (result.errorMessage) {
       return h

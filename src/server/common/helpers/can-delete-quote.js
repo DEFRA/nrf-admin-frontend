@@ -10,9 +10,8 @@ import { matchesEmailPattern } from './matches-email-pattern.js'
  * only customer emails cannot be removed from the admin UI. An empty pattern
  * list in production disables deletion entirely (fail-safe).
  *
- * Ported from nrf-backend when the backend endpoint was opened to the
- * request-to-use journey — eligibility is now this app's
- * concern, applied wherever a delete is offered or attempted.
+ * Applied wherever this app offers or attempts a delete. nrf-backend has its
+ * own check, which only protects quotes that have a commitment certificate.
  *
  * @param {object} params
  * @param {Pick<import('#/server/common/types/quote.js').Quote, 'email' | 'user'>} params.quote
