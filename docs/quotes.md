@@ -163,11 +163,11 @@ Loading the confirmation page fails with a 502 if the backend cannot be reached,
 
 The result is a redirect to the quotes list with a banner:
 
-| Outcome                                                                        | Banner key                  |
-| ------------------------------------------------------------------------------ | --------------------------- |
-| Deleted                                                                        | `quote-deleted`             |
-| The quote is missing or no longer eligible, or the backend answered 403        | `quote-delete-not-eligible` |
-| The backend could not be reached, or the delete call failed for another reason | `quote-delete-error`        |
+| Outcome                                                              | Banner key                  |
+| -------------------------------------------------------------------- | --------------------------- |
+| Deleted                                                              | `quote-deleted`             |
+| The quote is missing or no longer eligible                           | `quote-delete-not-eligible` |
+| The backend could not be reached, or it refused or failed the delete | `quote-delete-error`        |
 
 ## Deleting several quotes
 

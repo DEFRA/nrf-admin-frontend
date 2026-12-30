@@ -32,12 +32,6 @@ export const deleteQuoteController = {
 
     const result = await deleteQuote(reference)
 
-    if (result.statusCode === statusCodes.forbidden) {
-      return h
-        .redirect(`/?notification=${homeNotifications.quoteDeleteNotEligible}`)
-        .code(statusCodes.redirectAfterPost)
-    }
-
     if (result.errorMessage) {
       return h
         .redirect(`/?notification=${homeNotifications.quoteDeleteError}`)
