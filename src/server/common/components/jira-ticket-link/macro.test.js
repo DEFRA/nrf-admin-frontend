@@ -1,4 +1,3 @@
-import { JSDOM } from 'jsdom'
 import { within } from '@testing-library/dom'
 
 import {
@@ -12,12 +11,12 @@ describe('Jira ticket link component', () => {
   const ticket = newerPrivateBetaUser.jiraTicket
 
   it('links to the ticket in Jira, in a new tab, and says so', () => {
-    const $link = renderComponent('jira-ticket-link', {
+    const document = renderComponent('jira-ticket-link', {
       ticket,
       url: jiraTicketPage(ticket)
     })
 
-    const page = within(new JSDOM($link.html()).window.document.body)
+    const page = within(document.body)
     const link = page.getByRole('link', {
       name: `${ticket} ${opensInNewTab}`
     })
@@ -27,9 +26,9 @@ describe('Jira ticket link component', () => {
   })
 
   it('shows the ticket as plain text when it has no page in Jira', () => {
-    const $ticket = renderComponent('jira-ticket-link', { ticket })
+    const document = renderComponent('jira-ticket-link', { ticket })
 
-    const page = within(new JSDOM($ticket.html()).window.document.body)
+    const page = within(document.body)
     expect(page.queryByRole('link')).toBeNull()
     expect(page.getByText(ticket)).toBeInTheDocument()
   })
