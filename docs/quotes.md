@@ -131,7 +131,7 @@ When the quote can be deleted, a "Delete quote" button under the tabs leads to t
 
 ## Who can delete a quote
 
-Whether a quote can be deleted is decided in the admin UI, not by the backend. The backend's delete endpoint does not apply this rule, so the admin UI applies it twice: in what the pages show, and again in each POST handler before anything is sent to the backend.
+The admin UI decides which quotes it offers to delete. It applies its rule twice: in what the pages show, and again in each POST handler before anything is sent to the backend.
 
 The rule:
 
@@ -141,6 +141,13 @@ The rule:
 4. In production, an empty pattern list means no quote can be deleted.
 
 "In production" means `ENVIRONMENT` is `prod`.
+
+nrf-backend also has a check of its own, which protects commitment certificates:
+
+1. It refuses to delete a quote that has a commitment certificate when neither its original email nor its certificate email is on nrf-backend's own `QUOTE_DELETE_ELIGIBLE_EMAIL_PATTERNS` list. It answers 409 and deletes nothing.
+2. The check is on in production. Elsewhere it is off, unless `QUOTE_DELETE_BLOCK_COMMITTED_QUOTES` is `true` on nrf-backend.
+3. The list needs the same value on both services. The admin UI's rule then already covers every quote the backend refuses in production.
+4. The admin UI does not use the backend's answer: `GET /quotes` returns `deleteEligible`, which it replaces with the result of its own rule. If the backend refuses, the delete is reported as a failure, like any other failed delete.
 
 ## Deleting one quote
 
@@ -156,11 +163,11 @@ Loading the confirmation page fails with a 502 if the backend cannot be reached,
 
 The result is a redirect to the quotes list with a banner:
 
-| Outcome                                                                        | Banner key                  |
-| ------------------------------------------------------------------------------ | --------------------------- |
-| Deleted                                                                        | `quote-deleted`             |
-| The quote is missing or no longer eligible, or the backend answered 403        | `quote-delete-not-eligible` |
-| The backend could not be reached, or the delete call failed for another reason | `quote-delete-error`        |
+| Outcome                                                              | Banner key                  |
+| -------------------------------------------------------------------- | --------------------------- |
+| Deleted                                                              | `quote-deleted`             |
+| The quote is missing or no longer eligible                           | `quote-delete-not-eligible` |
+| The backend could not be reached, or it refused or failed the delete | `quote-delete-error`        |
 
 ## Deleting several quotes
 

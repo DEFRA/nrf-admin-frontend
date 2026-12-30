@@ -2,11 +2,11 @@ import { deleteQuote } from '../../quote/delete/delete-quote.js'
 import { getQuotes } from '../../home/get-quotes.js'
 
 /**
- * Deletes each quote via the backend delete endpoint. Eligibility is this
- * app's check now the backend no longer gates the endpoint, so ineligible or
- * unknown references are filtered out before anything is sent — and when the
- * quotes cannot be fetched, nothing is deleted at all (fail safe). Failures
- * are counted rather than thrown so one bad quote does not block the rest.
+ * Deletes each quote via the backend delete endpoint. References this app's
+ * own rule refuses, or that are unknown, are filtered out before anything is
+ * sent — and when the quotes cannot be fetched, nothing is deleted at all
+ * (fail safe). Failures, including a delete the backend refuses, are counted
+ * rather than thrown so one bad quote does not block the rest.
  *
  * @param {string[]} references - NRL references, e.g. ['NRL-000001']
  * @returns {Promise<{ deleted: number, failed: number, notEligible: number }>}

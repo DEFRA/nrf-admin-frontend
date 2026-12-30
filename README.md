@@ -142,6 +142,8 @@ The table lists the variables that change how the service behaves.
 | `AZURE_CLIENT_ID`, `OIDC_WELL_KNOWN_CONFIGURATION_URL`, `AZURE_IDENTITY_POOL_ID`, `ENTRA_ID_TEAM_ADMIN_EMAILS` | Entra ID sign-in: the app registration, the discovery document, the federated credential, and the email addresses allowed to sign in                                                                                          |
 | `REDIS_HOST`, `REDIS_USERNAME`, `REDIS_PASSWORD`                                                               | Redis, used for the sign-in session cache in production                                                                                                                                                                       |
 
+nrf-backend has its own `QUOTE_DELETE_ELIGIBLE_EMAIL_PATTERNS`, which needs the same value. See [Who can delete a quote](docs/quotes.md#who-can-delete-a-quote).
+
 The service refuses to start in production without `BACKEND_API_KEY`, `FRONTEND_API_KEY`, `IMPACT_ASSESSOR_API_KEY`, `DATA_SYNC_TOKEN`, `UPLOAD_API_BEARER_TOKEN`, `CDP_UPLOADER_URL`, `CDP_UPLOADER_S3_BUCKET` and `AZURE_IDENTITY_POOL_ID`.
 
 Every setting is defined in [`src/config/config.js`](./src/config/config.js), with a description and its default. That file is the source of truth for the defaults. The settings for each deployed environment are held in [cdp-app-config](https://github.com/DEFRA/cdp-app-config), under `services/nrf-admin-frontend/<environment>/nrf-admin-frontend.env`.

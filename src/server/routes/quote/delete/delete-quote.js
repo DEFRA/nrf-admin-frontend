@@ -5,7 +5,7 @@ const logger = createLogger()
 
 /**
  * @param {string} reference - NRL reference, e.g. NRL-000001
- * @returns {Promise<{ deleted: boolean } | { errorMessage: string, statusCode: number }>}
+ * @returns {Promise<{ deleted: boolean } | { errorMessage: string }>}
  */
 export async function deleteQuote(reference) {
   try {
@@ -13,9 +13,6 @@ export async function deleteQuote(reference) {
     return { deleted: true }
   } catch (error) {
     logger.error(error, 'Failed to delete quote in backend')
-    return {
-      errorMessage: 'An error occurred deleting the quote',
-      statusCode: error.output?.statusCode
-    }
+    return { errorMessage: 'An error occurred deleting the quote' }
   }
 }

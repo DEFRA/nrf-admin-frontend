@@ -132,8 +132,8 @@ export const multipleQuotesFixture = [
 ]
 
 // A quote created with an address outside the approved delete list. The
-// backend always reports deleteEligible true — the admin app's
-// own email check decides it is not deletable.
+// backend reports deleteEligible true — the admin app's own email check
+// decides it is not deletable.
 export const ineligibleQuoteFixture = [
   {
     ...singleQuoteFixture[0],
