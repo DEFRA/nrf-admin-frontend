@@ -62,8 +62,8 @@
 
       <form method="post" action="/quotes/delete">
         {% include "partials/csrf-token.njk" %}
-        {% for reference in references %}
-          <input type="hidden" name="references" value="{{ reference }}">
+        {% for quote in quotes %}
+          <input type="hidden" name="references" value="{{ quote.reference }}">
         {% endfor %}
         {{ govukButton({
           text: "Yes, delete " + quotes.length + " quote" + ("s" if quotes.length != 1 else ""),

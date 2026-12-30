@@ -1,21 +1,10 @@
 import Joi from 'joi'
 
 import { statusCodes } from '#/server/common/constants/status-codes.js'
-import { deleteBlockReasons } from '#/server/common/helpers/can-delete-quote.js'
 import { homeNotifications } from '../../home/notifications.js'
 import { deleteQuote } from './delete-quote.js'
 import { getQuote } from '../get-quote.js'
 import { referenceParamSchema } from './schemas.js'
-
-/**
- * The list page's banner for a quote this app refuses to delete.
- * @param {import('#/server/common/helpers/can-delete-quote.js').DeleteBlockReason | null | undefined} reason - why the quote cannot be deleted; undefined when the quote is unknown
- * @returns {string} the banner's notification key
- */
-const blockedNotification = (reason) =>
-  reason === deleteBlockReasons.commitmentCertificate
-    ? homeNotifications.quoteDeleteCommitted
-    : homeNotifications.quoteDeleteNotEligible
 
 export const deleteQuoteController = {
   options: {
@@ -37,9 +26,7 @@ export const deleteQuoteController = {
     }
     if (fetched.quote === null || !fetched.quote.deleteEligible) {
       return h
-        .redirect(
-          `/?notification=${blockedNotification(fetched.quote?.deleteBlockReason)}`
-        )
+        .redirect(`/?notification=${homeNotifications.quoteDeleteNotEligible}`)
         .code(statusCodes.redirectAfterPost)
     }
 
@@ -48,13 +35,6 @@ export const deleteQuoteController = {
     if (result.statusCode === statusCodes.forbidden) {
       return h
         .redirect(`/?notification=${homeNotifications.quoteDeleteNotEligible}`)
-        .code(statusCodes.redirectAfterPost)
-    }
-
-    // The quote was given a commitment certificate since it was read
-    if (result.statusCode === statusCodes.conflict) {
-      return h
-        .redirect(`/?notification=${homeNotifications.quoteDeleteCommitted}`)
         .code(statusCodes.redirectAfterPost)
     }
 

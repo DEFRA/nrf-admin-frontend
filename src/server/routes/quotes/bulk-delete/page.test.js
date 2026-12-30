@@ -12,13 +12,8 @@ import {
   ineligibleQuoteFixture,
   customerQuoteCompletedByApprovedUserFixture,
   quoteWithOnlyCustomerEmailsFixture,
-  committedQuoteFixture,
   originalEmailLabel,
-  certificateEmailLabel,
-  quotesDeleteCommittedUrl,
-  quotesDeleteNotEligibleUrl,
-  quotesDeletePartialUrl,
-  quotesBulkNoneSelectedUrl
+  certificateEmailLabel
 } from '#/test-utils/fixtures/quotes.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { config } from '#/config/config.js'
@@ -36,13 +31,6 @@ const backendUrl = config.get('backend.apiUrl')
 const quotesEndpoint = `${backendUrl}/quotes`
 const deleteEndpoint = (reference) => `${backendUrl}/quotes/${reference}`
 const bulkDeleteUrl = '/quotes/delete'
-
-const [committedQuote] = committedQuoteFixture
-const [deletableQuote] = singleQuoteFixture
-const [unapprovedQuote] = ineligibleQuoteFixture
-const committedSelectionUrl = `${bulkDeleteUrl}?references=${committedQuote.reference}`
-const mixedSelectionUrl = `${bulkDeleteUrl}?references=${deletableQuote.reference}&references=${committedQuote.reference}`
-const blockedSelectionUrl = `${bulkDeleteUrl}?references=${committedQuote.reference}&references=${unapprovedQuote.reference}`
 
 const mswServer = setupMswServer()
 
@@ -102,60 +90,21 @@ describe('Bulk delete quotes confirmation page', () => {
     })
   })
 
-  it.each([
-    {
-      refusal: 'the address rule refuses every selected quote',
-      quotes: ineligibleQuoteFixture,
-      url: `${bulkDeleteUrl}?references=${unapprovedQuote.reference}`,
-      location: quotesBulkNoneSelectedUrl
-    },
-    {
-      refusal: 'every selected quote has a commitment certificate',
-      quotes: committedQuoteFixture,
-      url: committedSelectionUrl,
-      location: quotesDeleteCommittedUrl
-    },
-    {
-      refusal: 'a commitment certificate and an address each refuse a quote',
-      quotes: [...committedQuoteFixture, ...ineligibleQuoteFixture],
-      url: blockedSelectionUrl,
-      location: quotesDeleteNotEligibleUrl
-    }
-  ])(
-    'sends the user back to $location when $refusal',
-    async ({ quotes, url, location }) => {
-      stubQuotes(quotes)
+  it('omits selected quotes that are not eligible for deletion', async () => {
+    mswServer.use(
+      http.get(quotesEndpoint, () => HttpResponse.json(ineligibleQuoteFixture))
+    )
 
-      const response = await getServer().inject({
-        method: 'GET',
-        url,
-        auth: authenticatedRequest
-      })
-
-      expect(response.statusCode).toBe(302)
-      expect(response.headers.location).toBe(location)
-    }
-  )
-
-  it('lists the quotes that can be deleted and keeps the commitment certificate ones with the form', async () => {
-    stubQuotes([...singleQuoteFixture, ...committedQuoteFixture])
-
-    const document = await loadPage({
-      requestUrl: mixedSelectionUrl,
-      server: getServer(),
+    const response = await getServer().inject({
+      method: 'GET',
+      url: '/quotes/delete?references=NRL-000003',
       auth: authenticatedRequest
     })
 
-    expect(document.body).toHaveTextContent('Delete 1 quote?')
-    expect(document.body).not.toHaveTextContent(committedQuote.reference)
-    const { form } = getByRole(document, 'button', {
-      name: 'Yes, delete 1 quote'
-    })
-    const { FormData } = document.defaultView
-    expect(new FormData(form).getAll('references')).toEqual([
-      deletableQuote.reference,
-      committedQuote.reference
-    ])
+    expect(response.statusCode).toBe(302)
+    expect(response.headers.location).toBe(
+      '/?notification=quotes-bulk-none-selected'
+    )
   })
 
   it('rejects references that do not match the NRL format', async () => {
@@ -199,7 +148,9 @@ describe('Bulk delete quotes confirmation page', () => {
     })
 
     expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(quotesDeletePartialUrl)
+    expect(response.headers.location).toBe(
+      '/?notification=quotes-delete-partial&deletedCount=1&totalCount=2'
+    )
   })
 
   it('reports a not-eligible banner and deletes nothing when every quote fails the eligibility check', async () => {
@@ -213,7 +164,9 @@ describe('Bulk delete quotes confirmation page', () => {
     })
 
     expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(quotesDeleteNotEligibleUrl)
+    expect(response.headers.location).toBe(
+      '/?notification=quotes-delete-not-eligible'
+    )
   })
 
   it('deletes a quote when only its certificate email is approved', async () => {
@@ -245,7 +198,9 @@ describe('Bulk delete quotes confirmation page', () => {
     })
 
     expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(quotesDeleteNotEligibleUrl)
+    expect(response.headers.location).toBe(
+      '/?notification=quotes-delete-not-eligible'
+    )
   })
 
   it('deletes only the eligible quotes and reports a partial result', async () => {
@@ -260,7 +215,9 @@ describe('Bulk delete quotes confirmation page', () => {
     })
 
     expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(quotesDeletePartialUrl)
+    expect(response.headers.location).toBe(
+      '/?notification=quotes-delete-partial&deletedCount=1&totalCount=2'
+    )
   })
 
   it('reports a failure when no quotes could be deleted', async () => {
@@ -279,62 +236,6 @@ describe('Bulk delete quotes confirmation page', () => {
       '/?notification=quotes-delete-failed'
     )
   })
-
-  it.each([
-    {
-      outcome: 'every selected quote has a commitment certificate',
-      quotes: committedQuoteFixture,
-      references: [committedQuote.reference],
-      deletes: {},
-      location: quotesDeleteCommittedUrl
-    },
-    {
-      outcome: 'the backend keeps every quote it was asked to delete',
-      quotes: singleQuoteFixture,
-      references: [deletableQuote.reference],
-      deletes: { [deletableQuote.reference]: statusCodes.conflict },
-      location: quotesDeleteCommittedUrl
-    },
-    {
-      outcome: 'a commitment certificate and an address each refuse a quote',
-      quotes: [...committedQuoteFixture, ...ineligibleQuoteFixture],
-      references: [committedQuote.reference, unapprovedQuote.reference],
-      deletes: {},
-      location: quotesDeleteNotEligibleUrl
-    },
-    {
-      outcome: 'a committed quote is selected with a reference that has gone',
-      quotes: committedQuoteFixture,
-      references: [committedQuote.reference, unapprovedQuote.reference],
-      deletes: {},
-      location: quotesDeleteCommittedUrl
-    },
-    {
-      outcome: 'one of two quotes is kept for its commitment certificate',
-      quotes: [...singleQuoteFixture, ...committedQuoteFixture],
-      references: [deletableQuote.reference, committedQuote.reference],
-      deletes: { [deletableQuote.reference]: statusCodes.noContent },
-      location: quotesDeletePartialUrl
-    }
-  ])(
-    'redirects to $location when $outcome',
-    async ({ quotes, references, deletes, location }) => {
-      stubQuotes(quotes)
-      Object.entries(deletes).forEach(([reference, status]) =>
-        stubDelete(reference, status)
-      )
-
-      const response = await getServer().inject({
-        method: 'POST',
-        url: bulkDeleteUrl,
-        payload: { references },
-        auth: authenticatedRequest
-      })
-
-      expect(response.statusCode).toBe(303)
-      expect(response.headers.location).toBe(location)
-    }
-  )
 
   it('rejects a payload with no references', async () => {
     const response = await getServer().inject({

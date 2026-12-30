@@ -22,16 +22,6 @@ import {
   originalEmailLabel,
   certificateEmailLabel,
   quoteNotDeletableText,
-  committedQuoteFixture,
-  deleteBlockedByCommitmentCertificateText,
-  bulkDeleteBlockedByCommitmentCertificateText,
-  quoteDeleteCommittedUrl,
-  quotesDeleteCommittedUrl,
-  quotesDeleteNotEligibleUrl,
-  quoteDeleteNotEligibleUrl,
-  quoteDeleteErrorUrl,
-  quotesDeletePartialUrl,
-  quotesBulkNoneSelectedUrl,
   requestToUseCertificateCreatedText,
   agentApplicantTypeText,
   individualApplicantTypeText,
@@ -232,20 +222,14 @@ describe('Home page', () => {
     },
     {
       description: 'an error banner when a quote delete fails',
-      url: quoteDeleteErrorUrl,
+      url: '/?notification=quote-delete-error',
       expectedText: [problemBannerTitle, 'Failed to delete the quote']
     },
     {
       description:
         'a banner explaining when a quote is not eligible for deletion',
-      url: quoteDeleteNotEligibleUrl,
+      url: '/?notification=quote-delete-not-eligible',
       expectedText: [quoteNotDeletableText]
-    },
-    {
-      description:
-        'a banner giving the commitment certificate as the reason a quote cannot be deleted',
-      url: quoteDeleteCommittedUrl,
-      expectedText: [deleteBlockedByCommitmentCertificateText]
     },
     {
       description: 'a success banner after quotes are bulk deleted',
@@ -255,7 +239,7 @@ describe('Home page', () => {
     {
       description:
         'a partial failure banner when only some quotes were deleted',
-      url: quotesDeletePartialUrl,
+      url: '/?notification=quotes-delete-partial&deletedCount=1&totalCount=2',
       expectedText: [problemBannerTitle, '1 of 2 selected quotes were deleted']
     },
     {
@@ -265,20 +249,14 @@ describe('Home page', () => {
     },
     {
       description: 'a banner when no bulk-deleted quote was eligible',
-      url: quotesDeleteNotEligibleUrl,
+      url: '/?notification=quotes-delete-not-eligible',
       expectedText: [
         'No quotes were deleted because neither their original emails nor their certificate emails are approved internal addresses.'
       ]
     },
     {
-      description:
-        'a banner giving commitment certificates as the reason no bulk-deleted quote was deleted',
-      url: quotesDeleteCommittedUrl,
-      expectedText: [bulkDeleteBlockedByCommitmentCertificateText]
-    },
-    {
       description: 'a banner prompting a selection when no quote was ticked',
-      url: quotesBulkNoneSelectedUrl,
+      url: '/?notification=quotes-bulk-none-selected',
       expectedText: ['Select at least one quote to delete.']
     }
   ])('announces $description', async ({ url, expectedText }) => {
@@ -330,32 +308,9 @@ describe('Home page', () => {
 
     const checkboxes = table.querySelectorAll('input[name="references"]')
     expect(checkboxes).toHaveLength(1)
-    expect(checkboxes[0].getAttribute('value')).toBe(
-      singleQuoteFixture[0].reference
-    )
+    expect(checkboxes[0].getAttribute('value')).toBe('NRL-000001')
     expect(
-      getByRole(table, 'checkbox', {
-        name: `Select quote ${singleQuoteFixture[0].reference}`
-      })
-    ).toBeInTheDocument()
-  })
-
-  it('renders no checkbox for a committed quote the backend keeps', async () => {
-    const [committedQuote] = committedQuoteFixture
-    const table = await loadHomeTable([
-      ...singleQuoteFixture,
-      ...committedQuoteFixture
-    ])
-
-    expect(
-      queryByRole(table, 'checkbox', {
-        name: `Select quote ${committedQuote.reference}`
-      })
-    ).not.toBeInTheDocument()
-    expect(
-      getByRole(table, 'checkbox', {
-        name: `Select quote ${singleQuoteFixture[0].reference}`
-      })
+      getByRole(table, 'checkbox', { name: 'Select quote NRL-000001' })
     ).toBeInTheDocument()
   })
 

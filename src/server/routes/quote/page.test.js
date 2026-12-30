@@ -32,8 +32,6 @@ import {
   ineligibleQuoteFixture,
   quoteCreatedLabel,
   quoteNotDeletableText,
-  committedQuoteFixture,
-  deleteBlockedByCommitmentCertificateText,
   LPA_BROADLAND,
   LPA_NORTH_NORFOLK,
   LPA_WITH_MARKUP,
@@ -60,7 +58,6 @@ vi.mock('#/config/config.js', async (importOriginal) => {
 const backendUrl = config.get('backend.apiUrl')
 const quotesEndpoint = `${backendUrl}/quotes`
 const emailsSentTabName = 'Emails sent'
-const deleteQuoteButtonName = 'Delete quote'
 const nitrogenTotalLabel = 'Nitrogen total (kg per year)'
 const impactNotReceivedText = 'The impact assessment has not been received yet.'
 
@@ -667,7 +664,7 @@ describe('Quote page', () => {
     const document = await loadQuotePageWithQuotes(singleQuoteFixture)
 
     expect(
-      getByRole(document, 'button', { name: deleteQuoteButtonName })
+      getByRole(document, 'button', { name: 'Delete quote' })
     ).toHaveAttribute('href', '/quote/NRL-000001/delete')
   })
 
@@ -678,34 +675,9 @@ describe('Quote page', () => {
     )
 
     expect(
-      queryByRole(document, 'button', { name: deleteQuoteButtonName })
+      queryByRole(document, 'button', { name: 'Delete quote' })
     ).not.toBeInTheDocument()
     expect(document.body).toHaveTextContent(quoteNotDeletableText)
-  })
-
-  it('gives the commitment certificate as the reason when the backend keeps a quote that has one', async () => {
-    const document = await loadQuotePageWithQuotes(
-      committedQuoteFixture,
-      committedQuoteFixture[0].reference
-    )
-
-    expect(
-      queryByRole(document, 'button', { name: deleteQuoteButtonName })
-    ).not.toBeInTheDocument()
-    expect(document.body).toHaveTextContent(
-      deleteBlockedByCommitmentCertificateText
-    )
-  })
-
-  it('renders a delete button for a quote with a commitment certificate when the backend does not keep it', async () => {
-    const document = await loadQuotePageWithQuotes(
-      [quoteWithRequestToUseFixture],
-      quoteWithRequestToUseFixture.reference
-    )
-
-    expect(
-      getByRole(document, 'button', { name: deleteQuoteButtonName })
-    ).toHaveAttribute('href', '/quote/NRL-000001/delete')
   })
 
   it('renders the email delivery section with type, status, retry count, send date and Notify link', async () => {

@@ -9,12 +9,8 @@ import {
   singleQuoteFixture,
   ineligibleQuoteFixture,
   customerQuoteCompletedByApprovedUserFixture,
-  committedQuoteFixture,
   originalEmailLabel,
-  certificateEmailLabel,
-  quoteDeleteCommittedUrl,
-  quoteDeleteNotEligibleUrl,
-  quoteDeleteErrorUrl
+  certificateEmailLabel
 } from '#/test-utils/fixtures/quotes.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { config } from '#/config/config.js'
@@ -122,22 +118,6 @@ describe('Delete quote confirmation page', () => {
     expect(response.statusCode).toBe(403)
   })
 
-  it('returns a 403 page naming the commitment certificate when the backend keeps the quote', async () => {
-    const [{ reference }] = committedQuoteFixture
-    stubQuotes(committedQuoteFixture)
-
-    const response = await getServer().inject({
-      method: 'GET',
-      url: `/quote/${reference}/delete`,
-      auth: authenticatedRequest
-    })
-
-    expect(response.statusCode).toBe(403)
-    expect(response.payload).toContain(
-      `Quote ${reference} has a commitment certificate`
-    )
-  })
-
   it('returns a 400 page when the reference format is invalid', async () => {
     const getResponse = await getServer().inject({
       method: 'GET',
@@ -183,21 +163,9 @@ describe('Delete quote confirmation page', () => {
     })
 
     expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(quoteDeleteNotEligibleUrl)
-  })
-
-  it('refuses to delete a quote the backend keeps for its commitment certificate', async () => {
-    stubQuotes(committedQuoteFixture)
-
-    const response = await getServer().inject({
-      method: 'POST',
-      url: `/quote/${committedQuoteFixture[0].reference}/delete`,
-      payload: {},
-      auth: authenticatedRequest
-    })
-
-    expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(quoteDeleteCommittedUrl)
+    expect(response.headers.location).toBe(
+      '/?notification=quote-delete-not-eligible'
+    )
   })
 
   it('fails safe with an error banner when eligibility cannot be checked', async () => {
@@ -213,40 +181,38 @@ describe('Delete quote confirmation page', () => {
     })
 
     expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(quoteDeleteErrorUrl)
+    expect(response.headers.location).toBe('/?notification=quote-delete-error')
   })
 
-  it.each([
-    {
-      answer: 'refuses it for its commitment certificate',
-      status: statusCodes.conflict,
-      location: quoteDeleteCommittedUrl
-    },
-    {
-      answer: 'forbids it',
-      status: statusCodes.forbidden,
-      location: quoteDeleteNotEligibleUrl
-    },
-    {
-      answer: 'fails to delete it',
-      status: statusCodes.internalServerError,
-      location: quoteDeleteErrorUrl
-    }
-  ])(
-    'redirects to $location when the backend $answer',
-    async ({ status, location }) => {
-      stubQuotes()
-      stubDeleteResponse(status)
+  it('redirects with a not-eligible notification when the backend forbids the delete', async () => {
+    stubQuotes()
+    stubDeleteResponse(statusCodes.forbidden)
 
-      const response = await getServer().inject({
-        method: 'POST',
-        url: '/quote/NRL-000001/delete',
-        payload: {},
-        auth: authenticatedRequest
-      })
+    const response = await getServer().inject({
+      method: 'POST',
+      url: '/quote/NRL-000001/delete',
+      payload: {},
+      auth: authenticatedRequest
+    })
 
-      expect(response.statusCode).toBe(303)
-      expect(response.headers.location).toBe(location)
-    }
-  )
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe(
+      '/?notification=quote-delete-not-eligible'
+    )
+  })
+
+  it('redirects with an error notification when the backend rejects the delete', async () => {
+    stubQuotes()
+    stubDeleteResponse(statusCodes.internalServerError)
+
+    const response = await getServer().inject({
+      method: 'POST',
+      url: '/quote/NRL-000001/delete',
+      payload: {},
+      auth: authenticatedRequest
+    })
+
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe('/?notification=quote-delete-error')
+  })
 })

@@ -16,11 +16,6 @@
       role: 'alert',
       text: 'This quote cannot be deleted because neither its original email nor its certificate email is an approved internal address.'
     }) }}
-  {% elif notification == notifications.quoteDeleteCommitted %}
-    {{ govukNotificationBanner({
-      role: 'alert',
-      text: 'This quote cannot be deleted because it has a commitment certificate.'
-    }) }}
   {% elif notification == notifications.quoteDeleteError %}
     {{ govukNotificationBanner({
       role: 'alert',
@@ -49,11 +44,6 @@
     {{ govukNotificationBanner({
       role: 'alert',
       text: 'No quotes were deleted because neither their original emails nor their certificate emails are approved internal addresses.'
-    }) }}
-  {% elif notification == notifications.quotesDeleteCommitted %}
-    {{ govukNotificationBanner({
-      role: 'alert',
-      text: 'No quotes were deleted because they have commitment certificates.'
     }) }}
   {% elif notification == notifications.quotesBulkNoneSelected %}
     {{ govukNotificationBanner({

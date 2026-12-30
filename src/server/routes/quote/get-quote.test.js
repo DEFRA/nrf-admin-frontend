@@ -3,7 +3,6 @@ import { setupMswServer } from '#/test-utils/setup-msw-server.js'
 import {
   NE_OPERATIONS_EMAIL_TYPE,
   NE_OPERATIONS_RECIPIENT,
-  committedQuoteFixture,
   quoteWithCertificateEmailFixture,
   quoteWithOperationsEmailFixture,
   singleQuoteFixture
@@ -29,7 +28,6 @@ describe('#getQuote', () => {
     expect(result).toEqual({
       quote: {
         ...singleQuoteFixture[0],
-        deleteBlockReason: null,
         edps: [
           {
             ...singleQuoteFixture[0].edps[0],
@@ -55,17 +53,6 @@ describe('#getQuote', () => {
           }
         ]
       }
-    })
-  })
-
-  it('should say the commitment certificate is why a quote the backend keeps cannot be deleted', async () => {
-    stubQuotesResponse(committedQuoteFixture)
-
-    const { quote } = await getQuote(committedQuoteFixture[0].reference)
-
-    expect(quote).toMatchObject({
-      deleteBlockReason: 'commitment-certificate',
-      deleteEligible: false
     })
   })
 

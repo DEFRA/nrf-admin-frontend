@@ -49,13 +49,11 @@ The delete pages redirect back to the list with a `notification` query parameter
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `quote-deleted`, with `reference`                             | Success. For example "Quote NRL-000001 was deleted."                                                                                 |
 | `quote-delete-not-eligible`                                   | "This quote cannot be deleted because neither its original email nor its certificate email is an approved internal address."         |
-| `quote-delete-committed`                                      | "This quote cannot be deleted because it has a commitment certificate."                                                              |
 | `quote-delete-error`                                          | "There is a problem". "Failed to delete the quote. Check the logs for details."                                                      |
 | `quotes-deleted`, with `deletedCount`                         | Success. For example "3 quotes were deleted."                                                                                        |
 | `quotes-delete-partial`, with `deletedCount` and `totalCount` | "There is a problem". For example "2 of 3 selected quotes were deleted. The rest could not be deleted — check the logs for details." |
 | `quotes-delete-failed`                                        | "There is a problem". "No quotes were deleted. Check the logs for details."                                                          |
 | `quotes-delete-not-eligible`                                  | "No quotes were deleted because neither their original emails nor their certificate emails are approved internal addresses."         |
-| `quotes-delete-committed`                                     | "No quotes were deleted because they have commitment certificates."                                                                  |
 | `quotes-bulk-none-selected`                                   | "There is a problem". "Select at least one quote to delete."                                                                         |
 
 ## Quote detail
@@ -129,21 +127,13 @@ When the quote has no EDPs, the tab says "No EDPs have been recorded for this qu
 
 ### Delete link
 
-When the quote can be deleted, a "Delete quote" button under the tabs leads to the confirmation page. When it cannot, the page shows inset text instead, giving the reason: "This quote cannot be deleted because it has a commitment certificate." or "This quote cannot be deleted because neither its original email nor its certificate email is an approved internal address."
+When the quote can be deleted, a "Delete quote" button under the tabs leads to the confirmation page. When it cannot, the page shows inset text instead: "This quote cannot be deleted because neither its original email nor its certificate email is an approved internal address."
 
 ## Who can delete a quote
 
-Two rules decide whether a quote can be deleted. The admin UI applies both where it offers a delete and again in each POST handler before anything is sent to the backend.
+The admin UI decides which quotes it offers to delete. It applies its rule twice: in what the pages show, and again in each POST handler before anything is sent to the backend.
 
-The backend keeps a quote that has a commitment certificate and no approved internal email address, so that the certificate stays available to the planning authority:
-
-1. The block is on in production.
-2. In another environment it is off, so the journey tests and testers can clear their quotes. Setting `QUOTE_DELETE_BLOCK_COMMITTED_QUOTES` to `true` on nrf-backend switches it on there.
-3. A quote whose original email or certificate email is on nrf-backend's `QUOTE_DELETE_ELIGIBLE_EMAIL_PATTERNS` list is not kept, so internal test quotes can still be cleared. Set it to the same value on both services.
-4. `GET /quotes` returns `deleteEligible` as `false` for a quote the backend keeps. The admin UI reads that and nothing else: it does not know whether the block is on.
-5. The backend's delete endpoint refuses such a quote with a 409, so a delete sent by any other route fails as well.
-
-The admin UI's own rule is about who created the quote:
+The rule:
 
 1. Outside production, every quote can be deleted.
 2. In production, a quote can be deleted only when its original email or its certificate email matches an entry in `QUOTE_DELETE_ELIGIBLE_EMAIL_PATTERNS`. An entry is either a full email address or a domain suffix starting with `@`, such as `@example.gov.uk`. Matching ignores case.
@@ -152,7 +142,12 @@ The admin UI's own rule is about who created the quote:
 
 "In production" means `ENVIRONMENT` is `prod`.
 
-When both rules refuse a quote, the commitment certificate is given as the reason.
+nrf-backend also has a check of its own, which protects commitment certificates:
+
+1. It refuses to delete a quote that has a commitment certificate when neither its original email nor its certificate email is on nrf-backend's own `QUOTE_DELETE_ELIGIBLE_EMAIL_PATTERNS` list. It answers 409 and deletes nothing.
+2. The check is on in production. Elsewhere it is off, unless `QUOTE_DELETE_BLOCK_COMMITTED_QUOTES` is `true` on nrf-backend.
+3. The list needs the same value on both services. The admin UI's rule then already covers every quote the backend refuses in production.
+4. The admin UI does not use the backend's answer: `GET /quotes` returns `deleteEligible`, which it replaces with the result of its own rule. If the backend refuses, the delete is reported as a failure, like any other failed delete.
 
 ## Deleting one quote
 
@@ -162,35 +157,33 @@ When both rules refuse a quote, the commitment certificate is given as the reaso
    - the levy (EDP) results for the quote
    - any quote link access tokens
    - email notification records for the quote
-3. "Yes, delete this quote" posts to the same path. The handler fetches the quote again and checks that it can still be deleted, then calls `DELETE /quotes/{reference}` on the backend.
+3. "Yes, delete this quote" posts to the same path. The handler fetches the quote again and checks eligibility again, then calls `DELETE /quotes/{reference}` on the backend.
 
-Loading the confirmation page fails with a 502 if the backend cannot be reached, a 404 if the quote does not exist, and a 403 if the quote cannot be deleted.
+Loading the confirmation page fails with a 502 if the backend cannot be reached, a 404 if the quote does not exist, and a 403 if the quote is not eligible.
 
 The result is a redirect to the quotes list with a banner:
 
-| Outcome                                                                                         | Banner key                  |
-| ----------------------------------------------------------------------------------------------- | --------------------------- |
-| Deleted                                                                                         | `quote-deleted`             |
-| The backend keeps the quote for its commitment certificate, which it can say by answering 409   | `quote-delete-committed`    |
-| The quote is missing or no longer passes the approved-address rule, or the backend answered 403 | `quote-delete-not-eligible` |
-| The backend could not be reached, or the delete call failed for another reason                  | `quote-delete-error`        |
+| Outcome                                                                        | Banner key                  |
+| ------------------------------------------------------------------------------ | --------------------------- |
+| Deleted                                                                        | `quote-deleted`             |
+| The quote is missing or no longer eligible, or the backend answered 403        | `quote-delete-not-eligible` |
+| The backend could not be reached, or the delete call failed for another reason | `quote-delete-error`        |
 
 ## Deleting several quotes
 
 1. Tick quotes on the quotes list and choose "Delete selected". The form is a GET to `/quotes/delete` with the ticked `references`. It accepts up to 100 references, each in the form `NRL-000001`.
-2. The confirmation page lists only the selected quotes that can be deleted, with both emails of each. Unknown references are dropped. The selected quotes that cannot be deleted go with the form, so that the result reports them. If nothing can be deleted, the user is sent back to the list: with the commitment certificate as the reason when every quote left out has one, with the approved-address reason when commitment certificates and that rule each left one out, otherwise with "Select at least one quote to delete."
+2. The confirmation page shows only the selected quotes that can be deleted, with both emails of each. Unknown or ineligible references are dropped. If none are left, the user is sent back to the list with "Select at least one quote to delete."
 3. As well as the warning and the list above, the confirmation page says: "If any did not have analytics disabled, then audit and Google Analytics events would have been created and will need to be cleaned up or filtered out of reports."
-4. "Yes, delete N quotes" posts the references to `/quotes/delete`. The handler fetches the list again and deletes each selected quote that can be. If the list cannot be fetched, nothing is deleted. A quote the backend then keeps, by answering 409, is counted among the quotes that could not be deleted.
+4. "Yes, delete N quotes" posts the references to `/quotes/delete`. The handler fetches the list again and deletes each eligible selected quote. If the list cannot be fetched, nothing is deleted.
 
 One quote failing does not stop the others. The result is a redirect to the quotes list with a banner:
 
-| Outcome                                                                                   | Banner key                   |
-| ----------------------------------------------------------------------------------------- | ---------------------------- |
-| Every selected quote deleted                                                              | `quotes-deleted`             |
-| Some deleted, others failed or could not be deleted                                       | `quotes-delete-partial`      |
-| None deleted, because every quote has a commitment certificate                            | `quotes-delete-committed`    |
-| None deleted, because of the approved-address rule, alone or with commitment certificates | `quotes-delete-not-eligible` |
-| None deleted, for any other reason                                                        | `quotes-delete-failed`       |
+| Outcome                                   | Banner key                   |
+| ----------------------------------------- | ---------------------------- |
+| Every selected quote deleted              | `quotes-deleted`             |
+| Some deleted, others failed or ineligible | `quotes-delete-partial`      |
+| None deleted, because none was eligible   | `quotes-delete-not-eligible` |
+| None deleted, for any other reason        | `quotes-delete-failed`       |
 
 Every deletion leaves the same record, whether one quote was deleted on its own or several together. nrf-backend writes an audit event naming the quote by its reference. The event does not say which staff member made the deletion, and the admin UI writes no audit event of its own.
 
@@ -200,7 +193,7 @@ Every deletion leaves the same record, whether one quote was deleted on its own 
 - [src/server/routes/quote/](../src/server/routes/quote/): the quote detail page
 - [src/server/routes/quote/delete/](../src/server/routes/quote/delete/): deleting one quote
 - [src/server/routes/quotes/bulk-delete/](../src/server/routes/quotes/bulk-delete/): deleting several quotes
-- [src/server/common/helpers/can-delete-quote.js](../src/server/common/helpers/can-delete-quote.js): the approved-address rule, and why a quote cannot be deleted
+- [src/server/common/helpers/can-delete-quote.js](../src/server/common/helpers/can-delete-quote.js): the eligibility rule
 - [src/server/common/helpers/build-levy-history.js](../src/server/common/helpers/build-levy-history.js): the levy calculation history
 - [src/server/common/helpers/email-status-tag.js](../src/server/common/helpers/email-status-tag.js): the Notify status tags
 - [src/server/common/services/nrf-backend.js](../src/server/common/services/nrf-backend.js): calls to nrf-backend

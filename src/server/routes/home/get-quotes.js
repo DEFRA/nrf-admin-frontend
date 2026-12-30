@@ -3,8 +3,9 @@ import { yesNo } from '@defra/nrf-library'
 import { getRequestFromBackend } from '#/server/common/services/nrf-backend.js'
 import { createLogger } from '#/server/common/helpers/logging/logger.js'
 import { emailStatusTag } from '#/server/common/helpers/email-status-tag.js'
-import { getDeleteEligibility } from '#/server/common/helpers/can-delete-quote.js'
+import { canDeleteQuote } from '#/server/common/helpers/can-delete-quote.js'
 import { applicantTypeText } from '#/server/common/helpers/applicant-type.js'
+import { config } from '#/config/config.js'
 
 const logger = createLogger()
 
@@ -19,7 +20,7 @@ const logger = createLogger()
  */
 
 /**
- * @typedef {import('#/server/common/types/quote.js').QuoteWithDeleteEligibility & QuoteTableColumns} QuoteTableRow
+ * @typedef {Quote & QuoteTableColumns & { deleteEligible: boolean }} QuoteTableRow
  */
 
 /**
@@ -39,7 +40,6 @@ const requestToUseColumns = ({ user, organisation, amendment }) => ({
 const transformQuotes = (quotes) =>
   quotes.map((quote) => ({
     ...quote,
-    ...getDeleteEligibility(quote),
     ...requestToUseColumns(quote),
     email: {
       ...quote.email,
@@ -47,7 +47,12 @@ const transformQuotes = (quotes) =>
         quote.email?.notifySendStatus,
         quote.email?.emailType
       )
-    }
+    },
+    deleteEligible: canDeleteQuote({
+      quote,
+      patterns: config.get('quoteDelete.eligibleEmailPatterns'),
+      isProd: config.get('cdpEnvironment') === 'prod'
+    })
   }))
 
 /**

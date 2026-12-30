@@ -7,7 +7,5 @@ export const homeNotifications = {
   quotesDeletePartial: 'quotes-delete-partial',
   quotesDeleteFailed: 'quotes-delete-failed',
   quotesDeleteNotEligible: 'quotes-delete-not-eligible',
-  quoteDeleteCommitted: 'quote-delete-committed',
-  quotesDeleteCommitted: 'quotes-delete-committed',
   quotesBulkNoneSelected: 'quotes-bulk-none-selected'
 }
