@@ -11,7 +11,15 @@ const YEAR_PATTERN = /^\d{4}$/
  */
 
 /**
- * @param {{ date: { day: string, month: string, year: string }, subject: string }} params
+ * A date as typed into its day, month and year inputs.
+ * @typedef {object} DateInputs
+ * @property {string} day
+ * @property {string} month
+ * @property {string} year
+ */
+
+/**
+ * @param {{ date: DateInputs, subject: string }} params
  * @returns {{ value?: LocalDate, error?: string }}
  */
 function validateDate({ date: { day, month, year }, subject }) {
@@ -58,8 +66,24 @@ function validateTime({ rawTime, subject }) {
 }
 
 /**
- * @param {{ date: LocalDate, time: LocalTime, now: Date }} params
- * @returns {{ value?: string, dateError?: string, timeError?: string }}
+ * A real date and time to check against now.
+ * @typedef {object} FutureCheck
+ * @property {LocalDate} date
+ * @property {LocalTime} time
+ * @property {Date} now
+ */
+
+/**
+ * The instant entered, or the problem to show against each input.
+ * @typedef {object} FutureDateTimeResult
+ * @property {string} [value]
+ * @property {string} [dateError]
+ * @property {string} [timeError]
+ */
+
+/**
+ * @param {FutureCheck} params
+ * @returns {FutureDateTimeResult}
  */
 function validateFuture({ date, time, now }) {
   const instant = ukLocalToUtc({ ...date, ...time })
@@ -81,11 +105,11 @@ function validateFuture({ date, time, now }) {
  * with the time as `timeError`, so each can be shown against its own input.
  *
  * @param {object} params
- * @param {{ day: string, month: string, year: string }} params.date
+ * @param {DateInputs} params.date
  * @param {string} params.time
  * @param {Date} params.now
  * @param {string} params.subject What takes effect, for error messages, e.g. "base price"
- * @returns {{ value?: string, dateError?: string, timeError?: string }} `value` is the UTC instant as an ISO string, and only for a time in the future
+ * @returns {FutureDateTimeResult} `value` is the UTC instant as an ISO string, and only for a time in the future
  */
 export function validateFutureUkDateTime({ date, time, now, subject }) {
   const dateResult = validateDate({ date, subject })

@@ -29,7 +29,15 @@ export function auditSignOut(user) {
  */
 
 /**
- * @param {{ id: string, displayName: string, email: string }} credentials The signed-in admin
+ * A signed-in admin, as the session holds them.
+ * @typedef {object} SignedInAdmin
+ * @property {string} id
+ * @property {string} displayName
+ * @property {string} email
+ */
+
+/**
+ * @param {SignedInAdmin} credentials The signed-in admin
  * @returns {AuditedAdmin}
  */
 const toAuditedAdmin = ({ id, displayName, email }) => ({

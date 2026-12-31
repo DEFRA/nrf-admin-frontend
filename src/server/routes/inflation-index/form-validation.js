@@ -63,6 +63,16 @@ const validateChargingYear = ({ chargingYear, now }) => {
 }
 
 /**
+ * A valid form, ready to save. The change form leaves out the year.
+ * @typedef {object} InflationIndexFormValue
+ * @property {number} [chargingYear]
+ * @property {number} cilIndex
+ * @property {string} requestor
+ * @property {string} jiraTicket
+ * @property {string} comment
+ */
+
+/**
  * Checks every field of the add form. The change form fixes the year, so it
  * validates with requireYear false.
  *
@@ -70,7 +80,7 @@ const validateChargingYear = ({ chargingYear, now }) => {
  * @param {Record<string, string>} params.payload Validated by inflationIndexFormPayloadSchema
  * @param {Date} params.now
  * @param {{ requireYear?: boolean }} [params.options] requireYear is true on the add form
- * @returns {{ errors: InflationIndexFormErrors, value?: { chargingYear?: number, cilIndex: number, requestor: string, jiraTicket: string, comment: string } }}
+ * @returns {{ errors: InflationIndexFormErrors, value?: InflationIndexFormValue }}
  */
 export function validateInflationIndexForm(
   { payload, now },

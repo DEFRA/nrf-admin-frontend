@@ -3,7 +3,7 @@ import { certificateAccessPath } from './constants.js'
 
 const problemTitle = 'There is a problem'
 
-/** @type {Record<string, { type?: 'success', titleText?: string, text: string }>} */
+/** @type {Record<string, import('#/server/common/helpers/notification-for.js').NotificationBanner>} */
 export const notifications = {
   'access-added': { type: 'success', text: 'Email address added.' },
   'access-removed': { type: 'success', text: 'Email address removed.' },

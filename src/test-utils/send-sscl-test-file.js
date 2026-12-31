@@ -21,10 +21,18 @@ export const backendSsclTestPullEndpoint = `${config.get('backend.apiUrl')}/sftp
  */
 
 /**
+ * The page a form redirected to.
+ * @typedef {object} SubmittedPage
+ * @property {Document} document
+ * @property {string} cookie
+ * @property {string} location
+ */
+
+/**
  * Stubs the backend endpoint with the result given, sends one of the page's
  * forms with no fields, and loads the page it redirects to.
  * @param {SubmitAndLoadParams & { backendEndpoint: string, formPath: string }} params
- * @returns {Promise<{ document: Document, cookie: string, location: string }>}
+ * @returns {Promise<SubmittedPage>}
  */
 const submitAndLoadPage = async ({
   mswServer,

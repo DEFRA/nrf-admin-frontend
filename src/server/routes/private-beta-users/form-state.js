@@ -52,9 +52,17 @@ export const formViewOf = ({ request, defaultValues }) => {
 }
 
 /**
+ * A rejected submission and its problems.
+ * @typedef {object} RejectedForm
+ * @property {import('@hapi/hapi').Request} request
+ * @property {import('@hapi/hapi').ResponseToolkit} h
+ * @property {FormState['errors']} errors
+ */
+
+/**
  * Sends a rejected submission back to the form it came from.
  *
- * @param {{ request: import('@hapi/hapi').Request, h: import('@hapi/hapi').ResponseToolkit, errors: FormState['errors'] }} params
+ * @param {RejectedForm} params
  */
 export function redirectToFormWithErrors({ request, h, errors }) {
   saveFormState({ request, state: { values: request.payload, errors } })

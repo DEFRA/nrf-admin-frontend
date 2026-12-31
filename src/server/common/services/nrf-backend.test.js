@@ -1,13 +1,17 @@
-import { vi } from 'vitest'
-import Wreck from '@hapi/wreck'
+import { HttpResponse } from 'msw'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { config } from '../../../config/config.js'
+import { captureOn, failWith } from '../../../test-utils/msw-capture.js'
+import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
 import { callBackend, getRequestFromBackend } from './nrf-backend.js'
+
+const capture = captureOn(setupMswServer())
 
 const backendUrl = config.get('backend.apiUrl')
 const API_KEY_CONFIG = 'backend.apiKey'
-
-vi.mock('@hapi/wreck')
+const originalApiKey = config.get(API_KEY_CONFIG)
+const apiKey = 'secret-key'
 
 const mockLogger = vi.hoisted(() => ({
   error: vi.fn(),
@@ -19,107 +23,94 @@ vi.mock('../helpers/logging/logger.js', () => ({
   createLogger: () => mockLogger
 }))
 
+afterEach(() => config.set(API_KEY_CONFIG, originalApiKey))
+
 describe('getRequestFromBackend', () => {
-  it('calls the correct URL and returns the response', async () => {
-    const mockResponse = { payload: [{ reference: 'NRL-000001' }] }
-    vi.mocked(Wreck.get).mockResolvedValue(mockResponse)
+  const endpointPath = '/quotes'
+  const quotesUrl = `${backendUrl}${endpointPath}`
 
-    const result = await getRequestFromBackend({ endpointPath: '/quotes' })
+  it('calls the correct URL, with no API key when none is set, and returns the response', async () => {
+    config.set(API_KEY_CONFIG, '')
+    const quotes = [{ reference: 'NRL-000001' }]
+    const requests = capture('get', quotesUrl, () => HttpResponse.json(quotes))
 
-    expect(Wreck.get).toHaveBeenCalledWith(`${backendUrl}/quotes`, {
-      json: true,
-      headers: {}
-    })
-    expect(result).toBe(mockResponse)
+    const { payload } = await getRequestFromBackend({ endpointPath })
+
+    expect(payload).toEqual(quotes)
+    expect(requests[0].headers.has('x-api-key')).toBe(false)
   })
 
   it('includes the x-api-key header when backend.apiKey is set', async () => {
-    vi.mocked(Wreck.get).mockResolvedValue({ payload: [] })
+    config.set(API_KEY_CONFIG, apiKey)
+    const requests = capture('get', quotesUrl, () => HttpResponse.json([]))
 
-    const original = config.get(API_KEY_CONFIG)
-    config.set(API_KEY_CONFIG, 'secret-key')
-    try {
-      await getRequestFromBackend({ endpointPath: '/quotes' })
-    } finally {
-      config.set(API_KEY_CONFIG, original)
-    }
+    await getRequestFromBackend({ endpointPath })
 
-    expect(Wreck.get).toHaveBeenCalledWith(`${backendUrl}/quotes`, {
-      json: true,
-      headers: { 'x-api-key': 'secret-key' }
-    })
+    expect(requests[0].headers.get('x-api-key')).toBe(apiKey)
   })
 
   it('logs and rethrows when the request fails', async () => {
-    const error = new Error('Network error')
-    vi.mocked(Wreck.get).mockRejectedValue(error)
+    capture('get', quotesUrl, () => HttpResponse.error())
 
-    await expect(
-      getRequestFromBackend({ endpointPath: '/quotes' })
-    ).rejects.toThrow('Network error')
+    await expect(getRequestFromBackend({ endpointPath })).rejects.toThrow(
+      'Client request error'
+    )
 
     expect(mockLogger.error).toHaveBeenCalledWith(
-      error,
+      expect.any(Error),
       'Backend request failed'
     )
   })
 })
 
 describe('callBackend', () => {
+  const endpointPath = '/things'
+  const thingsUrl = `${backendUrl}${endpointPath}`
+
+  beforeEach(() => config.set(API_KEY_CONFIG, apiKey))
+
   it('returns the payload, sending the body as JSON with the api key', async () => {
-    vi.mocked(Wreck.post).mockResolvedValue({ payload: { id: 1 } })
-    const original = config.get(API_KEY_CONFIG)
-    config.set(API_KEY_CONFIG, 'secret-key')
+    const requests = capture('post', thingsUrl, () =>
+      HttpResponse.json({ id: 1 })
+    )
 
     const result = await callBackend({
       method: 'post',
-      endpointPath: '/things',
+      endpointPath,
       body: { name: 'x' },
       action: 'Unable to add thing'
     })
 
-    config.set(API_KEY_CONFIG, original)
     expect(result).toEqual({ payload: { id: 1 } })
-    expect(Wreck.post).toHaveBeenCalledWith(
-      `${backendUrl}/things`,
-      expect.objectContaining({
-        json: true,
-        payload: { name: 'x' },
-        headers: expect.objectContaining({ 'x-api-key': 'secret-key' })
-      })
-    )
+    expect(JSON.parse(requests[0].body)).toEqual({ name: 'x' })
+    expect(requests[0].headers.get('x-api-key')).toBe(apiKey)
   })
 
   it('sends no payload when there is no body', async () => {
-    vi.mocked(Wreck.delete).mockResolvedValue({ payload: {} })
+    const requests = capture('delete', `${thingsUrl}/1`, () =>
+      HttpResponse.json({})
+    )
 
     await callBackend({
       method: 'delete',
-      endpointPath: '/things/1',
+      endpointPath: `${endpointPath}/1`,
       action: 'Unable to delete thing'
     })
 
-    expect(Wreck.delete).toHaveBeenCalledWith(
-      `${backendUrl}/things/1`,
-      expect.not.objectContaining({ payload: expect.anything() })
-    )
+    expect(requests).toHaveLength(1)
+    expect(requests[0].body).toBeUndefined()
   })
 
   it('returns the failure and its status code instead of throwing', async () => {
-    vi.mocked(Wreck.get).mockRejectedValue(
-      Object.assign(new Error('conflict'), {
-        isBoom: true,
-        output: { statusCode: 409 }
-      })
+    const action = 'Unable to fetch things'
+    capture('get', thingsUrl, failWith(409, {}))
+
+    const result = await callBackend({ method: 'get', endpointPath, action })
+
+    expect(result).toEqual({ error: action, statusCode: 409 })
+    expect(mockLogger.error).toHaveBeenCalledWith(
+      expect.any(Error),
+      `${action} failed - statusCode: 409`
     )
-
-    const result = await callBackend({
-      method: 'get',
-      endpointPath: '/things',
-      action: 'Unable to fetch things'
-    })
-
-    expect(result).toEqual({ error: 'Unable to fetch things', statusCode: 409 })
-    expect(mockLogger.error).toHaveBeenCalled()
   })
 })

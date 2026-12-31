@@ -1,24 +1,11 @@
-import { describe, it, expect, vi } from 'vitest'
-import { StatusCodes } from 'http-status-codes'
+import { Readable } from 'node:stream'
 
-vi.mock('@hapi/wreck', () => ({
-  default: { post: vi.fn(), get: vi.fn(), request: vi.fn() }
-}))
-vi.mock('@defra/hapi-tracing', () => ({
-  withTraceId: (_h, headers = {}) => headers
-}))
-vi.mock('#/config/config.js', async (importOriginal) => {
-  const actual = await importOriginal()
-  const realGet = actual.config.get.bind(actual.config)
-  return {
-    config: {
-      get: (key) =>
-        key === 'cdpUploader.url' ? 'http://localhost:7337' : realGet(key)
-    }
-  }
-})
+import { HttpResponse } from 'msw'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import Wreck from '@hapi/wreck'
+import { config } from '#/config/config.js'
+import { captureOn, failWith } from '#/test-utils/msw-capture.js'
+import { setupMswServer } from '#/test-utils/setup-msw-server.js'
 import {
   initiateUpload,
   proxyUpload,
@@ -27,102 +14,110 @@ import {
   getCdpUploaderUrl
 } from './cdp-uploader.js'
 
+const capture = captureOn(setupMswServer())
+
+const urlSetting = 'cdpUploader.url'
+const uploaderUrl = 'http://localhost:7337'
+const originalUrl = config.get(urlSetting)
+const uploadId = 'u1'
+const statusUrl = `${uploaderUrl}/status/${uploadId}`
+const unreachable = () => HttpResponse.error()
+
+beforeAll(() => config.set(urlSetting, uploaderUrl))
+afterAll(() => config.set(urlSetting, originalUrl))
+
 describe('getCdpUploaderUrl', () => {
   it('returns the configured cdpUploader.url', () => {
-    expect(getCdpUploaderUrl()).toBe('http://localhost:7337')
+    expect(getCdpUploaderUrl()).toBe(uploaderUrl)
   })
 })
 
 describe('initiateUpload', () => {
+  const initiateUrl = `${uploaderUrl}/initiate`
+  const upload = {
+    redirect: 'https://r',
+    s3Bucket: 'bucket',
+    s3Path: 'p',
+    metadata: { a: 1 },
+    maxFileSize: 10
+  }
+
   it('posts payload and returns ids', async () => {
-    Wreck.post.mockResolvedValue({
-      payload: { uploadId: 'u1', uploadUrl: 'http://x/upload-and-scan/u1' }
-    })
-    const result = await initiateUpload({
-      redirect: 'https://r',
-      s3Bucket: 'bucket',
-      s3Path: 'p',
-      metadata: { a: 1 },
-      maxFileSize: 10
-    })
-    expect(result).toEqual({
-      uploadId: 'u1',
-      uploadUrl: '/upload-and-scan/u1'
-    })
-    const [, opts] = Wreck.post.mock.calls[0]
-    expect(JSON.parse(opts.payload)).toMatchObject({
-      redirect: 'https://r',
-      s3Bucket: 'bucket',
-      s3Path: 'p',
-      maxFileSize: 10
-    })
+    const uploadUrl = `/upload-and-scan/${uploadId}`
+    const requests = capture('post', initiateUrl, () =>
+      HttpResponse.json({ uploadId, uploadUrl: `http://x${uploadUrl}` })
+    )
+
+    expect(await initiateUpload(upload)).toEqual({ uploadId, uploadUrl })
+    expect(JSON.parse(requests[0].body)).toEqual(upload)
   })
 
-  it('returns error object on Wreck failure', async () => {
-    Wreck.post.mockRejectedValue(new Error('boom'))
-    const result = await initiateUpload({ redirect: 'r', s3Bucket: 'b' })
-    expect(result).toEqual({ error: 'Unable to initiate upload' })
+  it('returns an error when the uploader cannot be reached', async () => {
+    capture('post', initiateUrl, unreachable)
+
+    expect(await initiateUpload(upload)).toEqual({
+      error: 'Unable to initiate upload'
+    })
   })
 })
 
 describe('proxyUpload', () => {
-  it('streams the body and relays the upstream response', async () => {
-    const upstream = {
-      statusCode: 302,
-      headers: { location: '/upload-received/u1' }
+  const uploadUrl = `${uploaderUrl}/upload-and-scan/${uploadId}`
+
+  it('streams the body and relays the upstream response without following its redirect', async () => {
+    const location = `/upload-received/${uploadId}`
+    const fileContent = 'the file'
+    const forwarded = {
+      'content-type': 'multipart/form-data; boundary=x',
+      'content-length': String(fileContent.length),
+      'x-filename': 'map.geojson'
     }
-    Wreck.request.mockResolvedValue(upstream)
-    const stream = { fake: 'stream' }
+    const requests = capture(
+      'post',
+      uploadUrl,
+      () => new HttpResponse('moved', { status: 302, headers: { location } })
+    )
 
     const result = await proxyUpload({
-      uploadId: 'u1',
-      stream,
-      headers: {
-        'content-type': 'multipart/form-data; boundary=x',
-        'content-length': '123',
-        'x-filename': 'map.geojson',
-        authorization: 'Bearer secret'
-      }
+      uploadId,
+      stream: Readable.from([fileContent]),
+      headers: { ...forwarded, authorization: 'Bearer secret' }
     })
 
-    expect(result).toEqual({
-      statusCode: 302,
-      headers: { location: '/upload-received/u1' },
-      stream: upstream
-    })
-
-    const [method, url, opts] = Wreck.request.mock.calls[0]
-    expect(method).toBe('POST')
-    expect(url).toBe('http://localhost:7337/upload-and-scan/u1')
-    expect(opts.payload).toBe(stream)
-    // Only the allow-listed headers are forwarded (no Authorization).
-    expect(opts.headers).toEqual({
-      'content-type': 'multipart/form-data; boundary=x',
-      'content-length': '123',
-      'x-filename': 'map.geojson'
-    })
+    expect(result.statusCode).toBe(302)
+    expect(result.headers.location).toBe(location)
+    expect(Buffer.concat(await result.stream.toArray()).toString()).toBe(
+      'moved'
+    )
+    const [{ headers, body }] = requests
+    expect(body).toBe(fileContent)
+    expect(Object.fromEntries(headers)).toMatchObject(forwarded)
+    // Only the allow-listed headers are forwarded
+    expect(headers.has('authorization')).toBe(false)
   })
 
-  it('returns an error object on Wreck failure', async () => {
-    Wreck.request.mockRejectedValue(new Error('boom'))
-    const result = await proxyUpload({
-      uploadId: 'u1',
-      stream: {},
-      headers: {}
-    })
-    expect(result).toEqual({ error: 'Unable to proxy upload' })
+  it('returns an error when the uploader cannot be reached', async () => {
+    capture('post', uploadUrl, unreachable)
+
+    expect(
+      await proxyUpload({ uploadId, stream: Readable.from(['x']) })
+    ).toEqual({ error: 'Unable to proxy upload' })
   })
 })
 
 describe('getUploadStatus', () => {
   it('returns uploadStatus from payload', async () => {
-    Wreck.get.mockResolvedValue({ payload: { uploadStatus: 'ready' } })
-    expect(await getUploadStatus('id1')).toEqual({ uploadStatus: 'ready' })
+    capture('get', statusUrl, () =>
+      HttpResponse.json({ uploadStatus: 'ready' })
+    )
+
+    expect(await getUploadStatus(uploadId)).toEqual({ uploadStatus: 'ready' })
   })
 
-  it('returns error on failure', async () => {
-    Wreck.get.mockRejectedValue(new Error('nope'))
-    expect(await getUploadStatus('id1')).toEqual({
+  it('returns an error when the uploader cannot be reached', async () => {
+    capture('get', statusUrl, unreachable)
+
+    expect(await getUploadStatus(uploadId)).toEqual({
       uploadStatus: 'error',
       error: 'Unable to check upload status'
     })
@@ -131,24 +126,19 @@ describe('getUploadStatus', () => {
 
 describe('getUploadDetails', () => {
   it('returns full upstream payload', async () => {
-    Wreck.get.mockResolvedValue({
-      payload: { uploadStatus: 'ready', form: { file: {} } }
-    })
-    expect(await getUploadDetails('id1')).toEqual({
-      uploadStatus: 'ready',
-      form: { file: {} }
-    })
+    const details = { uploadStatus: 'ready', form: { file: {} } }
+    capture('get', statusUrl, () => HttpResponse.json(details))
+
+    expect(await getUploadDetails(uploadId)).toEqual(details)
   })
 
   it('returns error shape with statusCode on failure', async () => {
-    const err = Object.assign(new Error('x'), {
-      output: { statusCode: StatusCodes.NOT_FOUND }
-    })
-    Wreck.get.mockRejectedValue(err)
-    expect(await getUploadDetails('id1')).toEqual({
+    capture('get', statusUrl, failWith(404, {}))
+
+    expect(await getUploadDetails(uploadId)).toEqual({
       uploadStatus: 'error',
       error: 'Unable to fetch upload details',
-      statusCode: StatusCodes.NOT_FOUND
+      statusCode: 404
     })
   })
 })
