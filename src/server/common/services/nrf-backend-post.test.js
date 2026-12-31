@@ -3,6 +3,7 @@ import { delay, HttpResponse } from 'msw'
 import { postRequestToBackend } from './nrf-backend.js'
 import { config } from '#/config/config.js'
 import { setupMswServer } from '#/test-utils/setup-msw-server.js'
+import { serviceApiKey } from '#/test-utils/fixtures/service-api-key.js'
 import { captureRequests } from '#/test-utils/msw-capture.js'
 
 const mockLogger = vi.hoisted(() => ({ error: vi.fn() }))
@@ -16,7 +17,7 @@ const url = `${config.get('backend.apiUrl')}/sftp/test-file`
 describe('postRequestToBackend', () => {
   it('posts to the backend with its API key and no body, and returns the parsed payload', async () => {
     const original = config.get('backend.apiKey')
-    config.set('backend.apiKey', 'secret-key')
+    config.set('backend.apiKey', serviceApiKey)
     const requests = captureRequests({
       mswServer,
       method: 'post',
@@ -32,7 +33,7 @@ describe('postRequestToBackend', () => {
 
       expect(payload).toEqual({ ok: true })
       expect(requests).toHaveLength(1)
-      expect(requests[0].headers.get('x-api-key')).toBe('secret-key')
+      expect(requests[0].headers.get('x-api-key')).toBe(serviceApiKey)
       expect(requests[0].body).toBeUndefined()
     } finally {
       config.set('backend.apiKey', original)

@@ -22,7 +22,7 @@ import { callImpactAssessor } from './impact-assessor.js'
  * @property {BasePrice[]} basePrices Newest effectiveFrom first
  */
 
-/** @returns {Promise<{ edps?: EdpBasePrices[], error?: string, statusCode?: number }>} */
+/** @returns {Promise<{ edps?: EdpBasePrices[] } & Partial<import('./impact-assessor.js').ImpactAssessorFailure>>} */
 export async function getBasePrices() {
   const { payload, ...failure } = await callImpactAssessor({
     method: 'get',

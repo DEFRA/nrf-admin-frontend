@@ -7,9 +7,17 @@ export const ssclTestOtherFilename = 'SSCL_OTHER.pgp'
 export const ssclTestOtherContent = 'REPORT|NRL|second\n'
 
 /**
+ * Which steps of the test exchange worked, and whether files come with content.
+ * @typedef {object} TestExchangeOptions
+ * @property {boolean} [pushOk]
+ * @property {boolean} [pullOk]
+ * @property {boolean} [content]
+ */
+
+/**
  * A backend POST /sftp/test-file response. With content, the first file
  * received comes back with its content, as it does outside prod.
- * @param {{ pushOk?: boolean, pullOk?: boolean, content?: boolean }} [options]
+ * @param {TestExchangeOptions} [options]
  * @returns {import('#/server/routes/sscl-file-exchange/schemas.js').SsclTestExchange}
  */
 export const ssclTestExchangeResult = ({

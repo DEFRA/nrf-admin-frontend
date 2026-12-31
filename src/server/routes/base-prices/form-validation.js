@@ -49,12 +49,22 @@ export const basePriceFormPayloadSchema = Joi.object({
  */
 
 /**
+ * A valid form, ready to save.
+ * @typedef {object} BasePriceFormValue
+ * @property {number} basePrice
+ * @property {string} effectiveFrom
+ * @property {string} requestor
+ * @property {string} jiraTicket
+ * @property {string} comment
+ */
+
+/**
  * Checks every field of the add and change forms, entered in UK local time.
  *
  * @param {object} params
  * @param {Record<string, string>} params.payload Validated by basePriceFormPayloadSchema
  * @param {Date} params.now
- * @returns {{ errors: BasePriceFormErrors, value?: { basePrice: number, effectiveFrom: string, requestor: string, jiraTicket: string, comment: string } }}
+ * @returns {{ errors: BasePriceFormErrors, value?: BasePriceFormValue }}
  */
 export function validateBasePriceForm({ payload, now }) {
   const price = validatePrice({

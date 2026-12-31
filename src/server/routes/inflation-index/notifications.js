@@ -4,7 +4,7 @@ import { inflationIndexPath } from './constants.js'
 const problemTitle = 'There is a problem'
 const errorNotification = 'inflation-index-error'
 
-/** @type {Record<string, { type?: 'success', titleText?: string, text: string }>} */
+/** @type {Record<string, import('#/server/common/helpers/notification-for.js').NotificationBanner>} */
 export const notifications = {
   'inflation-index-added': {
     type: 'success',
@@ -80,7 +80,7 @@ const deleteConflictNotifications = {
  * Maps the impact assessor's answer to a delete, telling the two 409s apart.
  *
  * @param {object} params
- * @param {{ error?: string, statusCode?: number, code?: string }} params.result
+ * @param {Partial<import('#/server/common/services/impact-assessor.js').ImpactAssessorFailure>} params.result
  * @returns {string} A key of `notifications`
  */
 export function notificationForDelete({ result }) {

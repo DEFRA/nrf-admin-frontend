@@ -2,6 +2,14 @@ import { deleteQuote } from '../../quote/delete/delete-quote.js'
 import { getQuotes } from '../../home/get-quotes.js'
 
 /**
+ * How many quotes a bulk delete deleted, and how many it could not.
+ * @typedef {object} BulkDeleteResult
+ * @property {number} deleted
+ * @property {number} failed
+ * @property {number} notEligible
+ */
+
+/**
  * Deletes each quote via the backend delete endpoint. References this app's
  * own rule refuses, or that are unknown, are filtered out before anything is
  * sent — and when the quotes cannot be fetched, nothing is deleted at all
@@ -9,7 +17,7 @@ import { getQuotes } from '../../home/get-quotes.js'
  * rather than thrown so one bad quote does not block the rest.
  *
  * @param {string[]} references - NRL references, e.g. ['NRL-000001']
- * @returns {Promise<{ deleted: number, failed: number, notEligible: number }>}
+ * @returns {Promise<BulkDeleteResult>}
  *   notEligible counts the references refused by the local eligibility check
  *   (or unknown to the backend), as distinct from server faults
  */

@@ -80,7 +80,7 @@ const apiKeyHeaders = () =>
  * @param {string} params.path
  * @param {Record<string, unknown>} [params.body] the JSON body, in camelCase
  * @param {string} params.action Describes the call in log messages
- * @returns {Promise<{ payload?: any, error?: string, statusCode?: number, detail?: string, code?: string }>}
+ * @returns {Promise<{ payload?: any } & Partial<ImpactAssessorFailure>>}
  */
 export async function callImpactAssessor({ method, path, body, action }) {
   const url = `${config.get(API_URL_KEY)}${path}`

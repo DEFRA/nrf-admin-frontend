@@ -3,7 +3,7 @@ import { basePricesPath } from './constants.js'
 
 const problemTitle = 'There is a problem'
 
-/** @type {Record<string, { type?: 'success', titleText?: string, text: string }>} */
+/** @type {Record<string, import('#/server/common/helpers/notification-for.js').NotificationBanner>} */
 export const notifications = {
   'base-price-added': { type: 'success', text: 'Base price added.' },
   'base-price-changed': { type: 'success', text: 'Base price changed.' },

@@ -32,7 +32,7 @@ import { callImpactAssessor } from './impact-assessor.js'
  * @property {string} createdAt When the index was added
  */
 
-/** @returns {Promise<{ inflationIndexes?: InflationIndex[], error?: string, statusCode?: number, detail?: string }>} */
+/** @returns {Promise<{ inflationIndexes?: InflationIndex[] } & Partial<import('./impact-assessor.js').ImpactAssessorFailure>>} */
 export async function getInflationIndexes() {
   const { payload, ...failure } = await callImpactAssessor({
     method: 'get',
@@ -42,7 +42,7 @@ export async function getInflationIndexes() {
   return payload ? { inflationIndexes: payload } : failure
 }
 
-/** @returns {Promise<{ history?: InflationIndexHistoryEntry[], error?: string, statusCode?: number, detail?: string }>} */
+/** @returns {Promise<{ history?: InflationIndexHistoryEntry[] } & Partial<import('./impact-assessor.js').ImpactAssessorFailure>>} */
 export async function getInflationIndexHistory() {
   const { payload, ...failure } = await callImpactAssessor({
     method: 'get',
